@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_leather": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "minecraft:leather"}]}},
+    "has_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipes": "profets_backpack:leather_backpack"}}
+  },
+  "requirements": [["has_leather", "has_recipe"]],
+  "rewards": {"recipes": ["profets_backpack:leather_backpack"]}
+}

@@ -10,3 +10,8 @@ dist/
 *.iml
 **/.work/
 __pycache__/
+dev/clips/
+dev/art/candidates/
+dev/art/pack_*.png
+dev/art/leather_compare.png
+__pycache__/

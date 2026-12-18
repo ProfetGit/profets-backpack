@@ -55,10 +55,15 @@ public final class SelfTest {
             if (WARM && keepWorld && mc.level != null) {
                 record("boot", true, "warm client, world kept");
             } else {
-                if (WARM && !leftWorld(mc)) return;
-                if (!mc.isGameLoadFinished() || !(mc.gui.screen() instanceof TitleScreen) || ++titleTicks < 20) return;
+                // multiplayer: the client joins the server straight away, there is no title screen to wait for
+                if (mode.equals("mp")) {
+                    if (mc.player == null || mc.gui.screen() != null || ++titleTicks < 40) return;
+                } else {
+                    if (WARM && !leftWorld(mc)) return;
+                    if (!mc.isGameLoadFinished() || !(mc.gui.screen() instanceof TitleScreen) || ++titleTicks < 20) return;
+                }
                 ModTestHook.audit();
-                record("boot", true, "title screen reached");
+                record("boot", true, mode.equals("mp") ? "joined the server" : "title screen reached");
             }
             if (mode.equals("boot")) {
                 finish(mc);

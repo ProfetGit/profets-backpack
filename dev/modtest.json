@@ -25,44 +25,44 @@
       "unit": [],
       "jobs": [
         {
-          "mc": "26.3",
+          "mc": "26.4",
           "loader": "fabric"
         }
       ]
     },
     "full": {
       "unit": [
-        ":26.3-fabric:test"
+        ":26.4-fabric:test"
       ],
       "jobs": [
         {
-          "mc": "26.3",
+          "mc": "26.4",
           "loader": "fabric"
         }
       ],
       "mp": [
-        "join"
+        "two"
       ]
     },
     "release": {
       "unit": [
-        ":26.3-fabric:test"
+        ":26.4-fabric:test"
       ],
       "jobs": [
         {
-          "mc": "26.3",
+          "mc": "26.4",
           "loader": "fabric"
         }
       ],
       "mp": [
-        "join"
+        "two"
       ]
     }
   },
   "addons": {
     "fa": {
       "profile": {
-        "26.3": "Fabric 26.3"
+        "26.4": "Fabric 26.4"
       },
       "mods": [
         "entity_model_features-*.jar",
@@ -76,27 +76,49 @@
   },
   "mp": {
     "cases": {
-      "join": {
+      "two": {
+        "mc": "26.4",
+        "loader": "fabric",
         "clients": [
           {
             "user": "Host",
             "role": "host",
-            "seconds": 60
+            "seconds": 200,
+            "vars": {
+              "mode": "mp",
+              "scene": "mp-host"
+            }
           },
           {
             "user": "Guest",
             "role": "guest",
-            "seconds": 60,
-            "after": "Host joined the game"
+            "seconds": 200,
+            "after": "Host joined the game",
+            "vars": {
+              "mode": "mp",
+              "scene": "mp-guest"
+            }
           }
         ],
         "steps": [
           {
             "wait": "Host joined the game",
-            "timeout": 240
+            "timeout": 240,
+            "send": [
+              "gamemode survival Host",
+              "tp Host 0.5 -60 0.5 0 40"
+            ]
           },
           {
             "wait": "Guest joined the game",
+            "timeout": 240,
+            "send": [
+              "tp Guest 1.5 -60 -0.5 45 35",
+              "give Host profets_backpack:leather_backpack[container=[{slot:0,item:{id:\"minecraft:diamond\",count:5}}]]"
+            ]
+          },
+          {
+            "wait": "Host left the game",
             "timeout": 240
           }
         ]

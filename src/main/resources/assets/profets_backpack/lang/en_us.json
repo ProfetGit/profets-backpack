@@ -1,3 +1,8 @@
 {
-  "profets_backpack.name": "Profet's Backpack"
+  "item.profets_backpack.leather_backpack": "Leather Backpack",
+  "block.profets_backpack.leather_backpack": "Leather Backpack",
+  "key.profets_backpack.open": "Open backpack (sneak: set it down)",
+  "key.category.profets_backpack.keys": "Profet's Backpack",
+  "message.profets_backpack.back_full": "You are already wearing a backpack",
+  "message.profets_backpack.no_room": "No room to set the backpack down"
 }

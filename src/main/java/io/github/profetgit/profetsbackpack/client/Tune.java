@@ -1,0 +1,54 @@
+package io.github.profetgit.profetsbackpack.client;
+
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import net.fabricmc.loader.api.FabricLoader;
+
+/** The swing's knobs, in config/profets_backpack.json; re-read while the game runs. */
+final class Tune {
+    static float stiffness = 90.0F;
+    static float damping = 4.5F;
+    static float bounce = 1.0F;
+    static float swing = 1.0F;
+
+    private static FileTime seen;
+    private static long checked;
+
+    private Tune() {}
+
+    static void reload() {
+        long now = System.currentTimeMillis();
+        if (now - checked < 500) return;
+        checked = now;
+        Path file = FabricLoader.getInstance().getConfigDir().resolve("profets_backpack.json");
+        try {
+            if (!Files.exists(file)) {
+                JsonObject json = new JsonObject();
+                json.addProperty("stiffness", stiffness);
+                json.addProperty("damping", damping);
+                json.addProperty("bounce", bounce);
+                json.addProperty("swing", swing);
+                Files.writeString(file, new GsonBuilder().setPrettyPrinting().create().toJson(json));
+            }
+            FileTime time = Files.getLastModifiedTime(file);
+            if (time.equals(seen)) return;
+            seen = time;
+            JsonObject json = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+            stiffness = read(json, "stiffness", stiffness, 10, 400);
+            damping = read(json, "damping", damping, 0.5F, 40);
+            bounce = read(json, "bounce", bounce, 0, 4);
+            swing = read(json, "swing", swing, 0, 4);
+        } catch (IOException | RuntimeException e) {
+            ProfetsBackpackClient.LOG.warn("Could not read {}: {}", file, e.toString());
+        }
+    }
+
+    private static float read(JsonObject json, String key, float fallback, float min, float max) {
+        return json.has(key) ? Math.clamp(json.get(key).getAsFloat(), min, max) : fallback;
+    }
+}
