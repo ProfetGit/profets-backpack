@@ -37,7 +37,23 @@
       "jobs": [
         {
           "mc": "26.4",
-          "loader": "fabric"
+          "loader": "fabric",
+          "scenes": [
+            "smoke",
+            "wear",
+            "place",
+            "death",
+            "tiers",
+            "lantern",
+            "hopper",
+            "armour",
+            "magnet",
+            "refill",
+            "button",
+            "bedroll",
+            "wash",
+            "owner"
+          ]
         }
       ],
       "mp": [
@@ -51,7 +67,23 @@
       "jobs": [
         {
           "mc": "26.4",
-          "loader": "fabric"
+          "loader": "fabric",
+          "scenes": [
+            "smoke",
+            "wear",
+            "place",
+            "death",
+            "tiers",
+            "lantern",
+            "hopper",
+            "armour",
+            "magnet",
+            "refill",
+            "button",
+            "bedroll",
+            "wash",
+            "owner"
+          ]
         }
       ],
       "mp": [
