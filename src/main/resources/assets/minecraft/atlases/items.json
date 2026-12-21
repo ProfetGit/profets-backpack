@@ -1,0 +1,31 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:paletted_permutations",
+      "palette_key": "profets_backpack:canvas",
+      "textures": [
+        "profets_backpack:item/leather_backpack",
+        "profets_backpack:item/iron_backpack",
+        "profets_backpack:item/netherite_backpack"
+      ],
+      "permutations": {
+        "white": "profets_backpack:dye/white",
+        "orange": "profets_backpack:dye/orange",
+        "magenta": "profets_backpack:dye/magenta",
+        "light_blue": "profets_backpack:dye/light_blue",
+        "yellow": "profets_backpack:dye/yellow",
+        "lime": "profets_backpack:dye/lime",
+        "pink": "profets_backpack:dye/pink",
+        "gray": "profets_backpack:dye/gray",
+        "light_gray": "profets_backpack:dye/light_gray",
+        "cyan": "profets_backpack:dye/cyan",
+        "purple": "profets_backpack:dye/purple",
+        "blue": "profets_backpack:dye/blue",
+        "brown": "profets_backpack:dye/brown",
+        "green": "profets_backpack:dye/green",
+        "red": "profets_backpack:dye/red",
+        "black": "profets_backpack:dye/black"
+      }
+    }
+  ]
+}

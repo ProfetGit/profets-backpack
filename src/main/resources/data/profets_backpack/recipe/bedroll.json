@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["WWW", "LS "],
+  "key": {"W": "#minecraft:wool", "L": "minecraft:leather", "S": "minecraft:string"},
+  "result": {"id": "profets_backpack:bedroll"}
+}

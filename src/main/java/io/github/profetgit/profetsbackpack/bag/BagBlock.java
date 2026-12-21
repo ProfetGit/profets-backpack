@@ -6,12 +6,20 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.attribute.BedRule;
+import net.minecraft.world.attribute.EnvironmentAttribute;
+import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.AbstractBedBlock;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -26,20 +34,57 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A bag standing on the ground. FACING is where its outer face looks. */
-public final class BagBlock extends BaseEntityBlock {
+public final class BagBlock extends AbstractBedBlock implements EntityBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
-    private static final VoxelShape NS = Block.box(3, 0, 5, 13, 11, 11);
-    private static final VoxelShape EW = Block.box(5, 0, 3, 11, 11, 13);
+    /** What the hung lantern gives; the block lights up like it. */
+    public static final net.minecraft.world.level.block.state.properties.IntegerProperty LIGHT = net.minecraft.world.level.block.state.properties.IntegerProperty.create("light", 0, 15);
+    private final Tier tier;
+    private final VoxelShape ns, ew;
 
-    public BagBlock(Properties properties) {
+    public BagBlock(Tier tier, Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(OPEN, false));
+        this.tier = tier;
+        BagDims d = tier.dims;
+        // model units are half pixels
+        double w = (d.x1 - d.x0) / 4, deep = (d.z1 - d.z0) / 4, h = d.top / 2;
+        ns = Block.box(8 - w, 0, 8 - deep, 8 + w, h, 8 + deep);
+        ew = Block.box(8 - deep, 0, 8 - w, 8 + deep, h, 8 + w);
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(PART, BedPart.FOOT)
+            .setValue(OCCUPIED, false).setValue(OPEN, false).setValue(LIGHT, 0));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, OPEN);
+        super.createBlockStateDefinition(builder);
+        builder.add(OPEN, LIGHT);
+    }
+
+    // a bag is a one-block "bed" so the game's sleeping code accepts it; it never joins a second half and never sets the spawn
+    @Override
+    protected EnvironmentAttribute<BedRule> getBedEnvironmentAttribute() {
+        return EnvironmentAttributes.BED_RULE;
+    }
+
+    @Override
+    public BedRule getBedRule(Level level, BlockPos pos) {
+        return Bedroll.rule(super.getBedRule(level, pos));
+    }
+
+    @Override
+    protected InteractionResult destroyOnUse(BlockState state, Level level, BlockPos pos, Player player) {
+        return InteractionResult.FAIL;
+    }
+
+    @Override
+    protected void destroyOnLeave(Level level, BlockPos pos) {}
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity by, ItemStack stack) {}
+
+
+    public Tier tier() {
+        return tier;
     }
 
     @Override
@@ -54,7 +99,7 @@ public final class BagBlock extends BaseEntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return state.getValue(FACING).getAxis() == Direction.Axis.Z ? NS : EW;
+        return state.getValue(FACING).getAxis() == Direction.Axis.Z ? ns : ew;
     }
 
     @Override
@@ -73,10 +118,29 @@ public final class BagBlock extends BaseEntityBlock {
         if (player.isSpectator()) return InteractionResult.PASS;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (player instanceof ServerPlayer server && level.getBlockEntity(pos) instanceof BagBlockEntity bag) {
-            if (player.isShiftKeyDown()) Carry.pickUp(server, bag);
+            if (!player.isShiftKeyDown() && Gadgets.has(bag.bag(), Gadgets.BEDROLL) && onRoll(state, level, pos, hit)) sleep(server, state, pos);
+            else if (player.isShiftKeyDown()) Carry.pickUp(server, bag);
             else Carry.openPlaced(server, bag);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /** The rolled mat is the top rim of the bag: a click on its top face or the top two pixels of a side. */
+    private boolean onRoll(BlockState state, Level level, BlockPos pos, BlockHitResult hit) {
+        double top = getShape(state, level, pos, CollisionContext.empty()).max(Direction.Axis.Y);
+        return hit.getLocation().y - pos.getY() >= top - 2.0 / 16;
+    }
+
+    private void sleep(ServerPlayer player, BlockState state, BlockPos pos) {
+        ServerLevel level = player.level();
+        boolean taken = state.getValue(OCCUPIED) && level.players().stream().anyMatch(p -> p.getSleepingPos().filter(pos::equals).isPresent());
+        if (taken) {
+            player.sendOverlayMessage(Component.translatable("block.minecraft.bed.occupied"));
+            return;
+        }
+        player.startSleepInBed(this, state, getBedRule(level, pos), pos).ifLeft(problem -> {
+            if (problem.message() != null) player.sendOverlayMessage(problem.message());
+        });
     }
 
     /** Closes the flap if the last viewer went without saying so (crash, restart). */

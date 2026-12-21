@@ -43,6 +43,10 @@ public final class ProfetsBackpackClient implements ClientModInitializer {
         Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
             ResourceKey.create(ClientRegistries.BLOCK_ENTITY_RENDERER, ProfetsBackpack.id("leather_backpack")),
             placed);
+        net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<io.github.profetgit.profetsbackpack.bag.BagMenu, BagScreen> screen = BagScreen::new;
+        Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.MENU_SCREEN,
+            ResourceKey.create(ClientRegistries.MENU_SCREEN, ProfetsBackpack.id("bag")), screen);
+        BagButton.register();
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof AvatarRenderer<?> avatar) helper.register(new BagLayer(avatar));
         });

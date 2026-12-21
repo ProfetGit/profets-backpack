@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "profets_backpack:leather_backpack",
+  "material": "minecraft:iron_ingot",
+  "material_count": 8,
+  "result": {"id": "profets_backpack:iron_backpack"}
+}

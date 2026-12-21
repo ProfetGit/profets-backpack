@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "group": "backpack_dye",
+  "input": "#profets_backpack:bags",
+  "material": "minecraft:yellow_dye",
+  "result": {
+    "components": {
+      "profets_backpack:color": "yellow"
+    }
+  }
+}

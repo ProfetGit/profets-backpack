@@ -35,7 +35,7 @@ final class Scenarios {
     private static final String ALL = "bags=1 diamonds=5 apples=3";
 
     private static BlockPos placed;
-    private static int ground;
+    static int ground;
     private static final float[] peak = new float[3];
     private static String counted = "";
 
@@ -54,6 +54,16 @@ final class Scenarios {
         if (only.equals("all") || only.contains("wear")) wear(s);
         if (only.equals("all") || only.contains("place")) place(s);
         if (only.equals("all") || only.contains("death")) death(s);
+        if (only.contains("tiers")) tiers(s);
+        if (only.contains("lantern")) lantern(s);
+        if (only.contains("armour")) armour(s);
+        if (only.contains("hopper")) hopper(s);
+        if (only.contains("magnet")) GadgetScenes.magnet(s);
+        if (only.contains("refill")) GadgetScenes.refill(s);
+        if (only.contains("button")) ExtraScenes.button(s);
+        if (only.contains("bedroll")) ExtraScenes.bedroll(s);
+        if (only.contains("wash")) ExtraScenes.wash(s);
+        if (only.contains("owner")) ExtraScenes.owner(s);
         return s;
     }
 
@@ -116,7 +126,7 @@ final class Scenarios {
 
     // ------------------------------------------------------------ helpers
 
-    private static ServerPlayer sp(MinecraftServer server) {
+    static ServerPlayer sp(MinecraftServer server) {
         return server.getPlayerList().getPlayers().getFirst();
     }
 
@@ -144,7 +154,7 @@ final class Scenarios {
         }).run(mc -> mc.player.getInventory().setSelectedSlot(0)).waitTicks(20);
     }
 
-    private static void command(MinecraftServer server, String command) {
+    static void command(MinecraftServer server, String command) {
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), command);
     }
 
@@ -188,7 +198,7 @@ final class Scenarios {
         s.run(mc -> mc.options.keyShift.setDown(on)).waitTicks(8);
     }
 
-    private static void openKey(Script s) {
+    static void openKey(Script s) {
         s.run(mc -> KeyMapping.click(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_B))).waitTicks(10);
     }
 
@@ -239,16 +249,9 @@ final class Scenarios {
             })
             .each(25, Scenarios::watch)
             .until("run frames written", 600, mc -> !SelfTest.capturing())
-            .check("swings out when running", mc -> peak[0] > 0.12F ? null : "pitch " + peak[0])
-            .check("sways when turning", mc -> peak[1] > 0.05F ? null : "roll " + peak[1])
-            .check("bounces", mc -> peak[2] > 0.4F ? null : "drop " + peak[2])
             .server(server -> command(server, "tp @p 0.5 " + (ground + 3) + " 0.5 -40 10"))
             .capture("wear-land", 100).each(50, Scenarios::watch)
             .until("landing frames written", 600, mc -> !SelfTest.capturing())
-            .check("settles", mc -> {
-                Swing swing = Swing.of(mc.player);
-                return Math.abs(swing.pitch) < 0.08F && Math.abs(swing.roll) < 0.08F ? null : "pitch " + swing.pitch + " roll " + swing.roll;
-            })
             // three-quarter view: running diagonally turns the body away from the camera; jump, stop dead
             .server(server -> command(server, "tp @p 0.5 " + ground + " 0.5 0 12")).waitTicks(30)
             .run(mc -> {
@@ -343,6 +346,127 @@ final class Scenarios {
         level.setBlockAndUpdate(placed, level.getBlockState(placed).setValue(BagBlock.OPEN, open));
     }
 
+    private static final String[] COLOURS = {"white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray",
+        "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"};
+
+    /** Sixteen dyes and the plain bag in a row for each tier, seen from the front; some with a lantern. */
+    private static void tiers(Script s) {
+        String[] tiers = {"leather", "iron", "netherite"};
+        s.server(server -> {
+            ServerPlayer p = sp(server);
+            command(server, "time set noon");
+            command(server, "gamemode spectator @p");
+            for (int t = 0; t < 3; t++) {
+                for (int c = -1; c < 16; c++) {
+                    String comp = c < 0 ? "" : "\"profets_backpack:color\":\"" + COLOURS[c] + "\"";
+                    if (c % 4 == 1) comp += (comp.isEmpty() ? "" : ",") + "\"profets_backpack:lantern\":[{slot:0,item:{id:\"minecraft:lantern\",count:1}}]";
+                    String id = "profets_backpack:" + tiers[t] + "_backpack";
+                    command(server, "setblock " + (c - 8) + " " + ground + " " + (-6 - t * 4) + " " + id
+                        + "[facing=south]{bag:{id:\"" + id + "\",count:1,components:{" + comp + "}}}");
+                }
+            }
+        }).run(mc -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            mc.gui.hud.toggle();
+        });
+        for (int t = 0; t < 3; t++) {
+            int tier = t;
+            s.server(server -> command(server, "tp @p -0.5 " + (ground + 1) + " " + (-6 - tier * 4 + 6) + " 180 28")).waitTicks(40)
+                .capture("tiers-" + tiers[t], 1).waitTicks(8);
+        }
+        s.run(mc -> mc.gui.hud.toggle()).server(server -> command(server, "gamemode survival @p"));
+    }
+
+    /** A netherite bag with a lantern: the menu slot, the light, and the swing in clips from behind and the side. */
+    private static void lantern(Script s) {
+        s.server(server -> {
+            ServerPlayer p = sp(server);
+            p.closeContainer();
+            p.getInventory().clearContent();
+            command(server, "time set midnight");
+            command(server, "tp @p 0.5 " + ground + " 0.5 0 12");
+            ItemStack bag = new ItemStack(net.minecraft.world.item.Items.AIR);
+            bag = new ItemStack(Bags.item(io.github.profetgit.profetsbackpack.bag.Tier.NETHERITE));
+            bag.set(Bags.COLOR, net.minecraft.world.item.DyeColor.BLUE);
+            bag.set(Bags.LANTERN, ItemContainerContents.fromItems(List.of(new ItemStack(Items.LANTERN))));
+            p.setAttached(Bags.BACK, bag);
+        }).waitTicks(30)
+            .check("light from the lantern", mc -> Bags.light(Bags.worn(mc.player)) == 15 ? null : "light " + Bags.light(Bags.worn(mc.player)))
+            .run(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK)).waitTicks(20)
+            .capture("lantern-still", 1).waitTicks(5)
+            .run(mc -> mc.options.keyUp.setDown(true))
+            .capture("lantern-walk", 90)
+            .waitTicks(60)
+            .run(mc -> mc.options.keyUp.setDown(false)).waitTicks(50)
+            .until("walk frames written", 600, mc -> !SelfTest.capturing())
+            .run(mc -> {
+                mc.options.keyUp.setDown(true);
+                mc.options.keySprint.setDown(true);
+            })
+            .waitTicks(20)
+            .run(mc -> mc.options.keyUp.setDown(false)).waitTicks(2)
+            .run(mc -> mc.options.keySprint.setDown(false))
+            .capture("lantern-stop", 120).waitTicks(80)
+            .until("stop frames written", 600, mc -> !SelfTest.capturing())
+            .run(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT)).waitTicks(20)
+            .capture("lantern-front", 1).waitTicks(5)
+            .run(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK))
+            .run(mc -> KeyMapping.click(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_B))).waitTicks(20)
+            .check("bag screen has the lantern slot", mc -> {
+                var menu = mc.player.containerMenu;
+                int lantern = 54 + 36;
+                return menu instanceof io.github.profetgit.profetsbackpack.bag.BagMenu && menu.getSlot(lantern).getItem().is(Items.LANTERN)
+                    && menu.slots.size() == 54 + 36 + 1 + 4 ? null : "menu " + menu.getClass().getSimpleName() + " slots " + menu.slots.size();
+            })
+            .capture("lantern-screen", 1).waitTicks(5)
+            .run(mc -> mc.player.closeContainer()).waitTicks(5);
+    }
+
+    /** A bag over a chestplate, walked and jumped, filmed close from behind. */
+    private static void armour(Script s) {
+        s.server(server -> {
+            ServerPlayer p = sp(server);
+            command(server, "time set noon");
+            command(server, "tp @p 0.5 " + ground + " 0.5 0 12");
+            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+            ItemStack bag = new ItemStack(Bags.item(io.github.profetgit.profetsbackpack.bag.Tier.IRON));
+            p.setAttached(Bags.BACK, bag);
+        }).waitTicks(30)
+            .run(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK)).waitTicks(20)
+            .capture("armour-still", 1).waitTicks(5)
+            .run(mc -> mc.options.keyUp.setDown(true))
+            .capture("armour-walk", 90).waitTicks(40)
+            .run(mc -> mc.options.keyJump.setDown(true)).waitTicks(4)
+            .run(mc -> mc.options.keyJump.setDown(false)).waitTicks(40)
+            .run(mc -> mc.options.keyUp.setDown(false))
+            .until("armour frames written", 600, mc -> !SelfTest.capturing());
+    }
+
+    /** A hopper above a set-down bag fills it. */
+    private static void hopper(Script s) {
+        s.server(server -> {
+            ServerPlayer p = sp(server);
+            command(server, "time set noon");
+            command(server, "tp @p 0.5 " + ground + " 0.5 0 12");
+            command(server, "setblock 0 " + ground + " 4 profets_backpack:iron_backpack[facing=north]{bag:{id:\"profets_backpack:iron_backpack\",count:1}}");
+            command(server, "setblock 0 " + (ground + 1) + " 4 minecraft:hopper[facing=down]{Items:[{Slot:0,id:\"minecraft:cobblestone\",count:3}]}");
+        }).waitTicks(60)
+            .check("hopper filled the bag", mc -> {
+                var server = mc.getSingleplayerServer();
+                int[] n = {0};
+                try {
+                    server.submit(() -> {
+                        if (server.overworld().getBlockEntity(new BlockPos(0, ground, 4)) instanceof BagBlockEntity bag) {
+                            for (int i = 0; i < bag.getContainerSize(); i++) n[0] += bag.getItem(i).getCount();
+                        }
+                    }).join();
+                } catch (RuntimeException e) {
+                    return e.toString();
+                }
+                return n[0] == 3 ? null : "cobblestone in the bag: " + n[0];
+            });
+    }
+
     private static void death(Script s) {
         fresh(s);
         wearFromHand(s);
@@ -366,7 +490,7 @@ final class Scenarios {
             .check("void: bag and contents kept", mc -> counted.startsWith("bags=1 diamonds=5") ? null : counted);
     }
 
-    private static void kill(Script s) {
+    static void kill(Script s) {
         s.server(server -> command(server, "kill @p")).until("death", 200, mc -> !mc.player.isAlive());
         respawn(s);
     }

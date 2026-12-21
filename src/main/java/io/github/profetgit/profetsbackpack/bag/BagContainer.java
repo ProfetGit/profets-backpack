@@ -8,19 +8,25 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 
-/** The nine slots of one bag stack; every change is written straight back onto the stack. */
+/** The slots of one bag stack; every change is written straight back onto the stack. */
 public class BagContainer extends SimpleContainer {
-    public static final int SIZE = 9;
     private final ItemStack bag;
     private final Runnable changed;
     private final java.util.function.Predicate<Player> valid;
 
-    public BagContainer(ItemStack bag, java.util.function.Predicate<Player> valid, Runnable changed) {
-        super(SIZE);
+    private final Tier tier;
+
+    public BagContainer(Tier tier, ItemStack bag, java.util.function.Predicate<Player> valid, Runnable changed) {
+        super(tier.size());
+        this.tier = tier;
         this.bag = bag;
         this.valid = valid;
         this.changed = changed;
         bag.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(getItems());
+    }
+
+    public Tier tier() {
+        return tier;
     }
 
     public ItemStack bag() {

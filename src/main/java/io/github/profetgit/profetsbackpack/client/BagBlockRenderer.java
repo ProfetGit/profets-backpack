@@ -4,6 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.profetgit.profetsbackpack.bag.BagBlock;
 import io.github.profetgit.profetsbackpack.bag.BagBlockEntity;
+import io.github.profetgit.profetsbackpack.bag.BagDims;
+import io.github.profetgit.profetsbackpack.bag.Bags;
+import io.github.profetgit.profetsbackpack.bag.Tier;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
@@ -17,6 +20,10 @@ final class BagBlockRenderer implements BlockEntityRenderer<BagBlockEntity, BagB
 
     static final class State extends BlockEntityRenderState {
         float yaw, flap, squash;
+        Tier tier = Tier.LEATHER;
+        net.minecraft.world.item.DyeColor color;
+        net.minecraft.world.item.ItemStack lantern = net.minecraft.world.item.ItemStack.EMPTY;
+        float swingA, swingB;
     }
 
     @Override
@@ -29,9 +36,16 @@ final class BagBlockRenderer implements BlockEntityRenderer<BagBlockEntity, BagB
                                    ModelFeatureRenderer.CrumblingOverlay breaking) {
         BlockEntityRenderer.super.extractRenderState(bag, state, partial, camera, breaking);
         state.yaw = bag.getBlockState().getValue(BagBlock.FACING).toYRot();
+        state.tier = bag.tier();
+        state.color = Bags.color(bag.bag());
+        state.lantern = Bags.lantern(bag.bag());
 
         float age = bag.getLevel().getGameTime() - bag.placedAt() + partial;
         state.squash = age >= 0 && age < 12 ? (float) (Math.exp(-age / 3.5F) * Math.cos(age * 0.9F)) * 0.22F : 0;
+
+        // a lantern sways for a while after the bag lands
+        state.swingA = age >= 0 ? (float) (0.22 * Math.exp(-age / 28.0) * Math.sin(age * 0.42)) : 0;
+        state.swingB = age >= 0 ? (float) (0.16 * Math.exp(-age / 34.0) * Math.cos(age * 0.31)) : 0;
 
         float target = bag.getBlockState().getValue(BagBlock.OPEN) ? OPEN : 0;
         long now = System.nanoTime();
@@ -57,8 +71,18 @@ final class BagBlockRenderer implements BlockEntityRenderer<BagBlockEntity, BagB
         pose.pushPose();
         pose.translate(0.5F, 0.0F, 0.5F);
         pose.rotateDegrees(Axis.YP, -state.yaw);
-        pose.scale(-(1 + state.squash * 0.6F), -(1 - state.squash), 1 + state.squash * 0.6F);
-        BagDraw.body(out, pose, state.flap, state.lightCoords, 0);
+        pose.scale(-0.5F * (1 + state.squash * 0.6F), -0.5F * (1 - state.squash), 0.5F * (1 + state.squash * 0.6F));
+        // the bag's own middle, front to back, over the block's middle
+        BagDims d = state.tier.dims;
+        pose.translate(0.0F, 0.0F, -(d.z0 + d.z1) / 2 / 16.0F);
+        BagDraw.body(out, pose, state.tier, BagDraw.type(state.tier, state.color), !state.lantern.isEmpty(), state.flap, state.lightCoords, 0);
+        if (!state.lantern.isEmpty()) {
+            BagModel model = BagDraw.model(state.tier);
+            pose.pushPose();
+            pose.translate(-model.lanternX() / 16.0F, -model.lanternY() / 16.0F, model.lanternZ() / 16.0F);
+            LanternDraw.draw(out, pose, state.lantern, state.swingA, state.swingB, state.swingA * 1.4F, state.swingB * 1.4F, state.lightCoords, 0);
+            pose.popPose();
+        }
         pose.popPose();
     }
 }

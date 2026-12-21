@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_wool": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "#minecraft:wool"}]}},
+    "has_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipes": "profets_backpack:bedroll"}}
+  },
+  "requirements": [["has_wool", "has_recipe"]],
+  "rewards": {"recipes": ["profets_backpack:bedroll"]}
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_bag": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "profets_backpack:leather_backpack"}]}},
+    "has_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipes": "profets_backpack:iron_backpack"}}
+  },
+  "requirements": [["has_bag", "has_recipe"]],
+  "rewards": {"recipes": ["profets_backpack:iron_backpack"]}
+}

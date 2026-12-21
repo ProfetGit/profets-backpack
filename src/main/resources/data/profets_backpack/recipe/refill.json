@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": ["minecraft:hopper", "minecraft:string", "minecraft:leather"],
+  "result": {"id": "profets_backpack:refill"}
+}

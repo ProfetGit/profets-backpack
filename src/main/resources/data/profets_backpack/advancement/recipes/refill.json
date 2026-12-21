@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_hopper": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "minecraft:hopper"}]}},
+    "has_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipes": "profets_backpack:refill"}}
+  },
+  "requirements": [["has_hopper", "has_recipe"]],
+  "rewards": {"recipes": ["profets_backpack:refill"]}
+}

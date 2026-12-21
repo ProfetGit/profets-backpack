@@ -1,30 +1,51 @@
-"""Writes client/BagModel.java from leather_backpack.bbmodel (Blockbench modded-entity coords -> ModelPart coords)."""
+"""Writes client/BagModels.java and bag/BagDims.java from dev/art/designs/final/{tier}_lantern.bbmodel.
+
+Blockbench modded-entity coords -> ModelPart coords (x and y flip, z stays). Units are model units: one block is 32
+of them (double density), so the renderer scales by 0.5. The chain and lamp are drawn in code from the vanilla
+chain and lantern, so only the bag, flap, straps and hook bracket are exported; the lantern joint positions are.
+Run: python3 -I dev/art/to_java.py
+"""
 import json, pathlib
+
 root = pathlib.Path(__file__).resolve().parents[2]
-m = json.loads((root / "dev/art/leather_backpack.bbmodel").read_text())
-els = {e["uuid"]: e for e in m["elements"]}
-groups = {g["uuid"]: g for g in m.get("groups", [])}
-parts = {}
+pkg = root / "src/main/java/io/github/profetgit/profetsbackpack"
+TIERS = ["leather", "iron", "netherite"]
 
-def walk(node, part):
-    if isinstance(node, str):
-        parts[part][1].append(els[node])
-        return
-    g = {**groups.get(node.get("uuid"), {}), **node}
-    parts[g["name"]] = (g["origin"], [])
-    for c in g["children"]:
-        walk(c, g["name"])
-
-for n in m["outliner"]:
-    walk(n, None)
 
 def num(v):
     return f"{float(v):g}F"
 
-body = []
-for name, (o, cubes) in parts.items():
+
+def load(tier):
+    m = json.loads((root / f"dev/art/designs/final/{tier}_lantern.bbmodel").read_text())
+    els = {e["uuid"]: e for e in m["elements"]}
+    groups = {g["uuid"]: g for g in m["groups"]}
+    found = {}
+
+    def walk(node, path, part):
+        if isinstance(node, str):
+            e = els[node]
+            assert e.get("box_uv", True), (tier, e["name"], "needs box uv")
+            found.setdefault(part, []).append((path, e))
+            return
+        g = groups[node["uuid"]]
+        name = g["name"]
+        sub = {"flap": "flap", "straps": "straps", "hook": "hook"}.get(name, part)
+        if name in ("lantern", "chain_low", "lamp"):
+            return
+        for c in node["children"]:
+            walk(c, path + [name], sub)
+
+    for n in m["outliner"]:
+        walk(n, [], "bag")
+    origins = {g["name"]: g["origin"] for g in m["groups"]}
+    return m, found, origins
+
+
+def part_java(name, cubes, origin):
+    o = origin
     boxes = []
-    for c in cubes:
+    for _, c in cubes:
         f, t = c["from"], c["to"]
         u, v = c.get("uv_offset", [0, 0])
         x, y, z = o[0] - t[0], o[1] - t[1], f[2] - o[2]
@@ -32,10 +53,43 @@ for name, (o, cubes) in parts.items():
         inf = f", new CubeDeformation({num(c['inflate'])})" if c.get("inflate") else ""
         boxes.append(f"            .texOffs({u}, {v}).addBox({num(x)}, {num(y)}, {num(z)}, {num(w)}, {num(h)}, {num(d)}{inf})")
     pivot = f"PartPose.offset({num(-o[0])}, {num(-o[1])}, {num(o[2])})"
-    body.append(f'        root.addOrReplaceChild("{name}", CubeListBuilder.create()\n' + "\n".join(boxes) + f", {pivot});")
+    return f'        root.addOrReplaceChild("{name}", CubeListBuilder.create()\n' + "\n".join(boxes) + f", {pivot});"
 
-res = m["resolution"]
-(root / "src/main/java/io/github/profetgit/profetsbackpack/client/BagModel.java").write_text(f"""package io.github.profetgit.profetsbackpack.client;
+
+models, dims = [], []
+for tier in TIERS:
+    m, found, origins = load(tier)
+    zero = [0, 0, 0]
+    body = [
+        part_java("bag", found["bag"], zero),
+        part_java("flap", found["flap"], origins["flap"]),
+        part_java("straps", found["straps"], origins["straps"]),
+        part_java("hook", found["hook"], zero),
+    ]
+    body_cubes = [e for _, e in found["bag"] + found["flap"]]
+    x0 = min(e["from"][0] for e in body_cubes)
+    x1 = max(e["to"][0] for e in body_cubes)
+    z0 = min(e["from"][2] for e in body_cubes)
+    z1 = max(e["to"][2] for e in body_cubes)
+    y1 = max(e["to"][1] for e in body_cubes)
+    strap = [e for _, e in found["straps"]]
+    sy1 = max(e["to"][1] for e in strap)
+    web = min(e["from"][2] for e in strap)
+    lan = origins["lantern"]
+    res = m["resolution"]
+    name = tier.upper()
+    models.append(f"""    private static BagModel {tier}() {{
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+{chr(10).join(body)}
+        ModelPart baked = LayerDefinition.create(mesh, {res['width']}, {res['height']}).bakeRoot();
+        return new BagModel(baked.getChild("bag"), baked.getChild("flap"), baked.getChild("straps"), baked.getChild("hook"),
+            {num(y1)}, {num(sy1)}, {num(web)}, {num(lan[0])}, {num(lan[1])}, {num(lan[2])});
+    }}
+""")
+    dims.append((tier, x0, x1, z0, z1, y1))
+
+java = f"""package io.github.profetgit.profetsbackpack.client;
 
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -45,14 +99,36 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
-/** Generated by dev/art/to_java.py from dev/art/leather_backpack.bbmodel. Don't edit. */
-public record BagModel(ModelPart bag, ModelPart flap, ModelPart straps) {{
-    public static BagModel bake() {{
-        MeshDefinition mesh = new MeshDefinition();
-        PartDefinition root = mesh.getRoot();
-{chr(10).join(body)}
-        ModelPart baked = LayerDefinition.create(mesh, {res['width']}, {res['height']}).bakeRoot();
-        return new BagModel(baked.getChild("bag"), baked.getChild("flap"), baked.getChild("straps"));
+/** Generated by dev/art/to_java.py from dev/art/designs/final/*_lantern.bbmodel. Don't edit. Units: 32 per block. */
+final class BagModels {{
+{chr(10).join(models)}
+    static final BagModel LEATHER = leather();
+    static final BagModel IRON = iron();
+    static final BagModel NETHERITE = netherite();
+
+    private BagModels() {{}}
+}}
+"""
+(pkg / "client/BagModels.java").write_text(java)
+
+rows = "\n".join(
+    f"        {t.upper()}({num(a)}, {num(b)}, {num(c)}, {num(d)}, {num(e)})," for t, a, b, c, d, e in dims
+)
+(pkg / "bag/BagDims.java").write_text(f"""package io.github.profetgit.profetsbackpack.bag;
+
+/** Generated by dev/art/to_java.py. Body extents in model units (32 per block): x, z and height of bag and flap. */
+public enum BagDims {{
+{rows.rstrip(',')};
+
+    public final float x0, x1, z0, z1, top;
+
+    BagDims(float x0, float x1, float z0, float z1, float top) {{
+        this.x0 = x0;
+        this.x1 = x1;
+        this.z0 = z0;
+        this.z1 = z1;
+        this.top = top;
     }}
 }}
-""")
+""".replace("(\n", "(\n").replace("),\n    ;", ");"))
+print("ok")

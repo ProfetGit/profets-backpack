@@ -18,6 +18,8 @@ public final class ProfetsBackpack implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        Config.load();
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTING.register(server -> Config.load());
         Bags.register();
         Carry.register();
     }

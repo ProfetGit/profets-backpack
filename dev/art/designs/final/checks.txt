@@ -1,0 +1,302 @@
+leather PASS | original geometry, groups, clips | symmetry | embedded PNG | 1784 unchanged dye positions | 294 changed texels | layer composite + 16x16 icon
+leather_lantern PASS | original geometry, groups, clips | symmetry | embedded PNG | 1784 unchanged dye positions | 294 changed texels | vanilla chain + lantern and original hook
+iron PASS | original geometry, groups, clips | symmetry | embedded PNG | 2240 unchanged dye positions | 370 changed texels | layer composite + 16x16 icon
+iron_lantern PASS | original geometry, groups, clips | symmetry | embedded PNG | 2240 unchanged dye positions | 370 changed texels | vanilla chain + lantern and original hook
+netherite PASS | original geometry, groups, clips | symmetry | embedded PNG | 3224 unchanged dye positions | 506 changed texels | layer composite + 16x16 icon
+netherite_lantern PASS | original geometry, groups, clips | symmetry | embedded PNG | 3224 unchanged dye positions | 506 changed texels | vanilla chain + lantern and original hook
+iron.bbmodel: clean
+iron.bbmodel
+  note: box UV: texture iron.png 128x128 px over uv 128x128 -> 1 x 1 px/unit (checked once per texture)
+  note: 17 elements use inflate; raw from/to size used
+402 faces, 0 off-density, 0 stretched, 0 unchecked (texture unknown), PASS
+iron_lantern.bbmodel: clean
+iron_lantern.bbmodel
+  note: box UV: texture iron_lantern.png 128x128 px over uv 128x128 -> 1 x 1 px/unit (checked once per texture)
+  note: 18 elements use inflate; raw from/to size used
+488 faces, 0 off-density, 0 stretched, 0 unchecked (texture unknown), PASS
+leather.bbmodel: clean
+leather.bbmodel
+  note: box UV: texture leather.png 128x128 px over uv 128x128 -> 1 x 1 px/unit (checked once per texture)
+  note: 17 elements use inflate; raw from/to size used
+306 faces, 0 off-density, 0 stretched, 0 unchecked (texture unknown), PASS
+leather_lantern.bbmodel: clean
+leather_lantern.bbmodel
+  note: box UV: texture leather_lantern.png 128x128 px over uv 128x128 -> 1 x 1 px/unit (checked once per texture)
+  note: 18 elements use inflate; raw from/to size used
+392 faces, 0 off-density, 0 stretched, 0 unchecked (texture unknown), PASS
+netherite.bbmodel: clean
+netherite.bbmodel
+  note: box UV: texture netherite.png 128x128 px over uv 128x128 -> 1 x 1 px/unit (checked once per texture)
+  note: 17 elements use inflate; raw from/to size used
+450 faces, 0 off-density, 0 stretched, 0 unchecked (texture unknown), PASS
+netherite_lantern.bbmodel: clean
+netherite_lantern.bbmodel
+  note: box UV: texture netherite_lantern.png 128x128 px over uv 128x128 -> 1 x 1 px/unit (checked once per texture)
+  note: 18 elements use inflate; raw from/to size used
+536 faces, 0 off-density, 0 stretched, 0 unchecked (texture unknown), PASS
+leather.png
+  colours 20 (limit 36), semi-alpha px 0
+  L* steps: min 0.5 mean 4.4 max 12.8
+  hue shift dark->light +24.4 deg, warm highlights: False (flat_ramp advisory below 0.5 deg)
+  chroma max 48.9 vs refs 81.5 (sat 0.69 vs 0.88); mean dE 10.7 max dE 22.6 over 8 refs (far_from_refs flag above 20.0)
+    #241719 -> #271c1d (netherite_ingot) dE 2.6
+    #262831 -> #252c3d (lantern) dE 5.9
+    #412421 -> #3d1c10 (leather) dE 8.0
+    #343d24 -> #32420e (green_bundle) dE 15.4
+    #633626 -> #542716 (leather) dE 6.7
+    #424652 -> #3e4453 (lantern) dE 2.3
+    #505c30 -> #3f5312 (green_bundle) dE 12.3
+    #8c4c2b -> #8b5230 (lantern) dE 4.0
+    #89603e -> #815634 (green_bundle) dE 4.1
+    #707686 -> #737173 (netherite_ingot) dE 8.8
+    #738144 -> #4a6313 (green_bundle) dE 16.6
+    #b36b38 -> #9e492a (leather) dE 15.0
+    #b78752 -> #b79963 (green_bundle) dE 10.1
+    #8c984e -> #608116 (green_bundle) dE 19.6
+    #d89151 -> #f09149 (lantern) dE 12.6
+    #aba9a4 -> #a8a8a8 (iron_ingot) dE 2.9
+    #a7b25f -> #b79963 (green_bundle) dE 22.6
+    #d2a96c -> #b79963 (green_bundle) dE 9.0
+    #ecd092 -> #dfc38d (green_bundle) dE 5.9
+    #ffe6b1 -> #dfc38d (green_bundle) dE 12.4
+  flags: none  -> PASS
+leather_lantern.png
+  colours 32 (limit 36), semi-alpha px 0
+  L* steps: min 0.2 mean 2.9 max 11.7
+  hue shift dark->light +26.1 deg, warm highlights: False (flat_ramp advisory below 0.5 deg)
+  chroma max 61.7 vs refs 81.5 (sat 0.83 vs 0.88); mean dE 9.8 max dE 22.6 over 8 refs (far_from_refs flag above 20.0)
+    #241719 -> #271c1d (netherite_ingot) dE 2.6
+    #262831 -> #252c3d (lantern) dE 5.9
+    #412421 -> #3d1c10 (leather) dE 8.0
+    #252c3d -> #252c3d (lantern) dE 0.0
+    #343d24 -> #32420e (green_bundle) dE 15.4
+    #633626 -> #542716 (leather) dE 6.7
+    #3e4453 -> #3e4453 (lantern) dE 0.0
+    #424652 -> #3e4453 (lantern) dE 2.3
+    #424a5e -> #424a5e (lantern) dE 0.0
+    #495065 -> #495065 (lantern) dE 0.0
+    #814023 -> #814023 (lantern) dE 0.0
+    #505c30 -> #3f5312 (green_bundle) dE 12.3
+    #844c2e -> #8b5230 (lantern) dE 3.2
+    #8c4c2b -> #8b5230 (lantern) dE 4.0
+    #8b5230 -> #8b5230 (lantern) dE 0.0
+    #89603e -> #815634 (green_bundle) dE 4.1
+    #707686 -> #737173 (netherite_ingot) dE 8.8
+    #738144 -> #4a6313 (green_bundle) dE 16.6
+    #b36b38 -> #9e492a (leather) dE 15.0
+    #c36322 -> #c36322 (lantern) dE 0.0
+    #b78752 -> #b79963 (green_bundle) dE 10.1
+    #8c984e -> #608116 (green_bundle) dE 19.6
+    #d89151 -> #f09149 (lantern) dE 12.6
+    #f09149 -> #f09149 (lantern) dE 0.0
+    #aba9a4 -> #a8a8a8 (iron_ingot) dE 2.9
+    #a7b25f -> #b79963 (green_bundle) dE 22.6
+    #d2a96c -> #b79963 (green_bundle) dE 9.0
+    #f9c966 -> #f9c966 (lantern) dE 0.0
+    #ecd092 -> #dfc38d (green_bundle) dE 5.9
+    #ffe6b1 -> #dfc38d (green_bundle) dE 12.4
+    #fdfd8b -> #fdfd8b (lantern) dE 0.0
+    #ffffd5 -> #ffffd5 (lantern) dE 0.0
+  flags: none  -> PASS
+iron.png
+  colours 19 (limit 36), semi-alpha px 0
+  L* steps: min 0.5 mean 4.9 max 9.7
+  hue shift dark->light +21.4 deg, warm highlights: False (flat_ramp advisory below 0.5 deg)
+  chroma max 46.8 vs refs 81.5 (sat 0.69 vs 0.88); mean dE 10.5 max dE 22.6 over 8 refs (far_from_refs flag above 20.0)
+    #241719 -> #271c1d (netherite_ingot) dE 2.6
+    #412421 -> #3d1c10 (leather) dE 8.0
+    #343d24 -> #32420e (green_bundle) dE 15.4
+    #633626 -> #542716 (leather) dE 6.7
+    #494850 -> #4d494d (netherite_ingot) dE 2.9
+    #505c30 -> #3f5312 (green_bundle) dE 12.3
+    #8c4c2b -> #8b5230 (lantern) dE 4.0
+    #89603e -> #815634 (green_bundle) dE 4.1
+    #738144 -> #4a6313 (green_bundle) dE 16.6
+    #b36b38 -> #9e492a (leather) dE 15.0
+    #858591 -> #878787 (paper) dE 6.9
+    #b78752 -> #b79963 (green_bundle) dE 10.1
+    #8c984e -> #608116 (green_bundle) dE 19.6
+    #a7b25f -> #b79963 (green_bundle) dE 22.6
+    #d2a96c -> #b79963 (green_bundle) dE 9.0
+    #c2c6d0 -> #c1c1c1 (paper) dE 5.8
+    #ecd092 -> #dfc38d (green_bundle) dE 5.9
+    #ffe6b1 -> #dfc38d (green_bundle) dE 12.4
+    #f9f8f3 -> #fcfcf2 (paper) dE 2.8
+  flags: none  -> PASS
+iron_lantern.png
+  colours 34 (limit 36), semi-alpha px 0
+  L* steps: min 0.2 mean 2.7 max 8.5
+  hue shift dark->light +23.5 deg, warm highlights: False (flat_ramp advisory below 0.5 deg)
+  chroma max 61.7 vs refs 81.5 (sat 0.83 vs 0.88); mean dE 9.8 max dE 22.6 over 8 refs (far_from_refs flag above 20.0)
+    #241719 -> #271c1d (netherite_ingot) dE 2.6
+    #262831 -> #252c3d (lantern) dE 5.9
+    #412421 -> #3d1c10 (leather) dE 8.0
+    #252c3d -> #252c3d (lantern) dE 0.0
+    #343d24 -> #32420e (green_bundle) dE 15.4
+    #633626 -> #542716 (leather) dE 6.7
+    #3e4453 -> #3e4453 (lantern) dE 0.0
+    #424652 -> #3e4453 (lantern) dE 2.3
+    #494850 -> #4d494d (netherite_ingot) dE 2.9
+    #424a5e -> #424a5e (lantern) dE 0.0
+    #495065 -> #495065 (lantern) dE 0.0
+    #814023 -> #814023 (lantern) dE 0.0
+    #505c30 -> #3f5312 (green_bundle) dE 12.3
+    #844c2e -> #8b5230 (lantern) dE 3.2
+    #8c4c2b -> #8b5230 (lantern) dE 4.0
+    #8b5230 -> #8b5230 (lantern) dE 0.0
+    #89603e -> #815634 (green_bundle) dE 4.1
+    #707686 -> #737173 (netherite_ingot) dE 8.8
+    #738144 -> #4a6313 (green_bundle) dE 16.6
+    #b36b38 -> #9e492a (leather) dE 15.0
+    #c36322 -> #c36322 (lantern) dE 0.0
+    #858591 -> #878787 (paper) dE 6.9
+    #b78752 -> #b79963 (green_bundle) dE 10.1
+    #8c984e -> #608116 (green_bundle) dE 19.6
+    #f09149 -> #f09149 (lantern) dE 0.0
+    #a7b25f -> #b79963 (green_bundle) dE 22.6
+    #d2a96c -> #b79963 (green_bundle) dE 9.0
+    #c2c6d0 -> #c1c1c1 (paper) dE 5.8
+    #f9c966 -> #f9c966 (lantern) dE 0.0
+    #ecd092 -> #dfc38d (green_bundle) dE 5.9
+    #ffe6b1 -> #dfc38d (green_bundle) dE 12.4
+    #fdfd8b -> #fdfd8b (lantern) dE 0.0
+    #f9f8f3 -> #fcfcf2 (paper) dE 2.8
+    #ffffd5 -> #ffffd5 (lantern) dE 0.0
+  flags: none  -> PASS
+netherite.png
+  colours 21 (limit 36), semi-alpha px 0
+  L* steps: min 0.1 mean 3.8 max 12.8
+  hue shift dark->light +21.7 deg, warm highlights: True (flat_ramp advisory below 0.5 deg)
+  chroma max 46.8 vs refs 81.5 (sat 0.69 vs 0.88); mean dE 11.4 max dE 22.6 over 8 refs (far_from_refs flag above 20.0)
+    #241719 -> #271c1d (netherite_ingot) dE 2.6
+    #3a1218 -> #3d1c10 (leather) dE 11.0
+    #29232c -> #31292a (netherite_ingot) dE 6.4
+    #412421 -> #3d1c10 (leather) dE 8.0
+    #581b21 -> #542716 (leather) dE 13.2
+    #343d24 -> #32420e (green_bundle) dE 15.4
+    #493d49 -> #4c4143 (netherite_ingot) dE 6.6
+    #76262a -> #893b25 (leather) dE 15.1
+    #633626 -> #542716 (leather) dE 6.7
+    #505c30 -> #3f5312 (green_bundle) dE 12.3
+    #973a34 -> #893b25 (leather) dE 9.1
+    #8c4c2b -> #8b5230 (lantern) dE 4.0
+    #675969 -> #5a575a (netherite_ingot) dE 9.4
+    #b45446 -> #9e492a (leather) dE 11.0
+    #738144 -> #4a6313 (green_bundle) dE 16.6
+    #b36b38 -> #9e492a (leather) dE 15.0
+    #968594 -> #878787 (paper) dE 10.9
+    #8c984e -> #608116 (green_bundle) dE 19.6
+    #a7b25f -> #b79963 (green_bundle) dE 22.6
+    #d2a96c -> #b79963 (green_bundle) dE 9.0
+    #ecd092 -> #dfc38d (green_bundle) dE 5.9
+  flags: none  -> PASS
+netherite_lantern.png
+  colours 36 (limit 36), semi-alpha px 0
+  L* steps: min 0.1 mean 2.6 max 12.7
+  hue shift dark->light +23.0 deg, warm highlights: True (flat_ramp advisory below 0.5 deg)
+  chroma max 61.7 vs refs 81.5 (sat 0.83 vs 0.88); mean dE 10.8 max dE 22.6 over 8 refs (far_from_refs flag above 20.0)
+    #241719 -> #271c1d (netherite_ingot) dE 2.6
+    #3a1218 -> #3d1c10 (leather) dE 11.0
+    #29232c -> #31292a (netherite_ingot) dE 6.4
+    #262831 -> #252c3d (lantern) dE 5.9
+    #412421 -> #3d1c10 (leather) dE 8.0
+    #252c3d -> #252c3d (lantern) dE 0.0
+    #581b21 -> #542716 (leather) dE 13.2
+    #343d24 -> #32420e (green_bundle) dE 15.4
+    #493d49 -> #4c4143 (netherite_ingot) dE 6.6
+    #76262a -> #893b25 (leather) dE 15.1
+    #633626 -> #542716 (leather) dE 6.7
+    #3e4453 -> #3e4453 (lantern) dE 0.0
+    #424652 -> #3e4453 (lantern) dE 2.3
+    #424a5e -> #424a5e (lantern) dE 0.0
+    #495065 -> #495065 (lantern) dE 0.0
+    #814023 -> #814023 (lantern) dE 0.0
+    #505c30 -> #3f5312 (green_bundle) dE 12.3
+    #973a34 -> #893b25 (leather) dE 9.1
+    #844c2e -> #8b5230 (lantern) dE 3.2
+    #8c4c2b -> #8b5230 (lantern) dE 4.0
+    #675969 -> #5a575a (netherite_ingot) dE 9.4
+    #8b5230 -> #8b5230 (lantern) dE 0.0
+    #b45446 -> #9e492a (leather) dE 11.0
+    #707686 -> #737173 (netherite_ingot) dE 8.8
+    #738144 -> #4a6313 (green_bundle) dE 16.6
+    #b36b38 -> #9e492a (leather) dE 15.0
+    #c36322 -> #c36322 (lantern) dE 0.0
+    #968594 -> #878787 (paper) dE 10.9
+    #8c984e -> #608116 (green_bundle) dE 19.6
+    #f09149 -> #f09149 (lantern) dE 0.0
+    #a7b25f -> #b79963 (green_bundle) dE 22.6
+    #d2a96c -> #b79963 (green_bundle) dE 9.0
+    #f9c966 -> #f9c966 (lantern) dE 0.0
+    #ecd092 -> #dfc38d (green_bundle) dE 5.9
+    #fdfd8b -> #fdfd8b (lantern) dE 0.0
+    #ffffd5 -> #ffffd5 (lantern) dE 0.0
+  flags: none  -> PASS
+icons/iron_backpack.png
+  colours 17 (limit 36), semi-alpha px 0
+  L* steps: min 0.5 mean 5.0 max 12.1
+  hue shift dark->light +12.9 deg, warm highlights: False (flat_ramp advisory below 0.5 deg)
+  chroma max 46.8 vs refs 81.5 (sat 0.69 vs 0.88); mean dE 11.0 max dE 22.6 over 8 refs (far_from_refs flag above 20.0)
+    #412421 -> #3d1c10 (leather) dE 8.0
+    #343d24 -> #32420e (green_bundle) dE 15.4
+    #633626 -> #542716 (leather) dE 6.7
+    #494850 -> #4d494d (netherite_ingot) dE 2.9
+    #505c30 -> #3f5312 (green_bundle) dE 12.3
+    #8c4c2b -> #8b5230 (lantern) dE 4.0
+    #738144 -> #4a6313 (green_bundle) dE 16.6
+    #b36b38 -> #9e492a (leather) dE 15.0
+    #858591 -> #878787 (paper) dE 6.9
+    #b78752 -> #b79963 (green_bundle) dE 10.1
+    #8c984e -> #608116 (green_bundle) dE 19.6
+    #a7b25f -> #b79963 (green_bundle) dE 22.6
+    #d2a96c -> #b79963 (green_bundle) dE 9.0
+    #c2c6d0 -> #c1c1c1 (paper) dE 5.8
+    #ecd092 -> #dfc38d (green_bundle) dE 5.9
+    #ffe6b1 -> #dfc38d (green_bundle) dE 12.4
+    #f9f8f3 -> #fcfcf2 (paper) dE 2.8
+  flags: none  -> PASS
+icons/leather_backpack.png
+  colours 14 (limit 36), semi-alpha px 0
+  L* steps: min 0.5 mean 5.7 max 12.8
+  hue shift dark->light +19.9 deg, warm highlights: False (flat_ramp advisory below 0.5 deg)
+  chroma max 46.8 vs refs 81.5 (sat 0.69 vs 0.88); mean dE 11.1 max dE 22.6 over 8 refs (far_from_refs flag above 20.0)
+    #412421 -> #3d1c10 (leather) dE 8.0
+    #343d24 -> #32420e (green_bundle) dE 15.4
+    #633626 -> #542716 (leather) dE 6.7
+    #505c30 -> #3f5312 (green_bundle) dE 12.3
+    #8c4c2b -> #8b5230 (lantern) dE 4.0
+    #738144 -> #4a6313 (green_bundle) dE 16.6
+    #b36b38 -> #9e492a (leather) dE 15.0
+    #b78752 -> #b79963 (green_bundle) dE 10.1
+    #8c984e -> #608116 (green_bundle) dE 19.6
+    #aba9a4 -> #a8a8a8 (iron_ingot) dE 2.9
+    #a7b25f -> #b79963 (green_bundle) dE 22.6
+    #d2a96c -> #b79963 (green_bundle) dE 9.0
+    #ecd092 -> #dfc38d (green_bundle) dE 5.9
+    #ffe6b1 -> #dfc38d (green_bundle) dE 12.4
+  flags: none  -> PASS
+icons/netherite_backpack.png
+  colours 19 (limit 36), semi-alpha px 0
+  L* steps: min 0.1 mean 3.4 max 9.7
+  hue shift dark->light +27.2 deg, warm highlights: True (flat_ramp advisory below 0.5 deg)
+  chroma max 46.8 vs refs 81.5 (sat 0.69 vs 0.88); mean dE 11.5 max dE 22.6 over 8 refs (far_from_refs flag above 20.0)
+    #241719 -> #271c1d (netherite_ingot) dE 2.6
+    #3a1218 -> #3d1c10 (leather) dE 11.0
+    #29232c -> #31292a (netherite_ingot) dE 6.4
+    #412421 -> #3d1c10 (leather) dE 8.0
+    #581b21 -> #542716 (leather) dE 13.2
+    #343d24 -> #32420e (green_bundle) dE 15.4
+    #493d49 -> #4c4143 (netherite_ingot) dE 6.6
+    #76262a -> #893b25 (leather) dE 15.1
+    #633626 -> #542716 (leather) dE 6.7
+    #505c30 -> #3f5312 (green_bundle) dE 12.3
+    #973a34 -> #893b25 (leather) dE 9.1
+    #8c4c2b -> #8b5230 (lantern) dE 4.0
+    #675969 -> #5a575a (netherite_ingot) dE 9.4
+    #b45446 -> #9e492a (leather) dE 11.0
+    #738144 -> #4a6313 (green_bundle) dE 16.6
+    #b36b38 -> #9e492a (leather) dE 15.0
+    #968594 -> #878787 (paper) dE 10.9
+    #8c984e -> #608116 (green_bundle) dE 19.6
+    #a7b25f -> #b79963 (green_bundle) dE 22.6
+  flags: none  -> PASS

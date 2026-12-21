@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "minecraft:netherite_upgrade_smithing_template",
+  "base": "profets_backpack:iron_backpack",
+  "addition": "minecraft:netherite_ingot",
+  "result": {"id": "profets_backpack:netherite_backpack"}
+}
