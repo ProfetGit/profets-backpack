@@ -44,6 +44,7 @@ final class Scenarios {
         String scene = System.getProperty("profets_backpack.selftest.scene", "all");
         if (scene.equals("mp-host")) return host(s);
         if (scene.equals("mp-guest")) return guest(s);
+        if (scene.startsWith("film-")) return PageFilm.build(s, scene);
         s.run(mc -> TestCompat.createWorld(mc, "profets_backpacktest-" + System.currentTimeMillis()))
             .until("world to load", 2400, mc -> mc.player != null && mc.level != null && mc.gui.screen() == null)
             .waitTicks(40)

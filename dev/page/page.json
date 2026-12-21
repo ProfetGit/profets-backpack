@@ -1,0 +1,42 @@
+{
+  "name": "Profet's Backpack",
+  "repo": "profets-backpack",
+  "promo_page": "profets_backpack",
+  "bisect": "REPLACE-AFTER-PROJECT-EXISTS",
+  "theme": {
+    "ink": "#0F1D28", "panel": "#34566B", "panel_hi": "#4F7791", "panel_lo": "#284459",
+    "headline": ["#FFE7B0", "#FFC46B", "#FFC46B", "#FFC46B", "#F59A3A", "#F59A3A", "#F59A3A", "#DE6A2A", "#DE6A2A", "#DE6A2A"]
+  },
+  "tags": {
+    "rows": [["FABRIC"], ["26.4"]],
+    "alt": "Fabric. Minecraft 26.4."
+  },
+  "clips": [
+    {"id": "hero", "take": "mods/ProfetsBackpack/dev/page/takes/hero.mp4", "start": 0.0, "end": 5.75, "crop": [1858, 1046, 31, 0],
+     "title": "WEAR IT ON YOUR BACK", "sub": "HANG A LANTERN. IT SWINGS.",
+     "alt": "Wear it on your back. Hang a lantern from it and it swings as you run and stop."},
+    {"id": "dyes", "take": "mods/ProfetsBackpack/dev/page/takes/dyes.mp4", "start": 0.0, "end": 4.4, "crop": [1858, 1046, 31, 0],
+     "title": "EVERY SIZE IN EVERY DYE", "sub": "LEATHER, IRON, NETHERITE. 16 DYES.",
+     "alt": "Three sizes, sixteen colours: leather, iron and netherite bags in every dye."},
+    {"id": "down", "take": "mods/ProfetsBackpack/dev/page/takes/down.mp4", "start": 0.0, "end": 4.8, "crop": [1858, 1046, 31, 0],
+     "title": "SET IT DOWN LIKE A CHEST", "sub": "OPEN IT AND DROP ITEMS IN.",
+     "alt": "Set it down like a chest, open it and drop items in."},
+    {"id": "gear", "take": "mods/ProfetsBackpack/dev/page/takes/gear.mp4", "start": 0.0, "end": 5.95, "crop": [1858, 1046, 31, 0],
+     "title": "MAGNET PULLS DROPS IN", "sub": "ALSO REFILL AND BEDROLL",
+     "alt": "A magnet gadget pulls dropped items into the bag. Refill and bedroll gadgets too."}
+  ],
+  "strips": {
+    "also": {"cols": [["HOPPERS FILL IT"], ["INVENTORY BUTTON"], ["UPGRADES KEEP ITEMS"]],
+             "alt": "Hoppers fill it. An inventory button. Upgrades keep your items."},
+    "facts": {"cols": [["DROPS AS ONE BAG", "WHEN YOU DIE"], ["OPTIONAL: OWNER-ONLY", "BAGS FOR SERVERS"], ["BEDROLL NEVER", "MOVES YOUR SPAWN"]],
+              "alt": "Drops as one bag when you die. Optional owner-only bags for servers. The bedroll never moves your spawn."}
+  },
+  "install": [
+    "**Install:** put the jar in the **mods** folder of the game and of the server. It needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api). Minecraft 26.4, Fabric.",
+    "It adds new items and blocks, so empty your bags before you remove the mod.",
+    "Mod by **Profet**, developed with the help of an AI assistant."
+  ],
+  "license": "All rights reserved. Free on any server. Modpacks: credit Profet and link here. No re-uploading or selling.",
+  "layout": ["tags", "clip:hero", "title:Features", "clip:dyes", "clip:down", "clip:gear", "strip:also", "strip:facts",
+             "install", "title:More from Profet", "promo", "title:Support", "support", "title:License", "license", "divider"]
+}
