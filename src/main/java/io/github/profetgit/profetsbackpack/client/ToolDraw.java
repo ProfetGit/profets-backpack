@@ -3,7 +3,6 @@ package io.github.profetgit.profetsbackpack.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.profetgit.profetsbackpack.bag.Tier;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -14,7 +13,6 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 /** The tool strapped to the bag's side, away from the lantern: the item's own model hung in a strap right under its heavy end, with a loop
@@ -58,9 +56,7 @@ final class ToolDraw {
         if (TABS[tier.ordinal()] != null) BagDraw.part(out, pose, type, TABS[tier.ordinal()], light, outline);
         pose.popPose();
 
-        ItemStackRenderState item = new ItemStackRenderState();
-        Minecraft mc = Minecraft.getInstance();
-        mc.getItemModelResolver().updateForTopItem(item, tool, ItemDisplayContext.FIXED, mc.level, null, 0);
+        ItemStackRenderState item = BagDraw.item(tool);
         pose.pushPose();
         pose.translate((side - SCALE / 2 - 0.05F) / 16, -HEIGHT / 16, (DEPTH + (beside ? HANDLE : 0)) / 16);
         // this space has y pointing down; a sword hangs point down, everything else stands on its handle

@@ -54,9 +54,7 @@ dependencies {
 def generated = file('../versions/1.20.1-fabric/build/generated/legacy/main/java')
 def prep = tasks.register('prepSources', Sync) {
     from generated
-    exclude 'io/github/profetgit/profetsbackpack/platform/fabric/**', 'io/github/profetgit/profetsbackpack/platform/neoforge/**',
-        'io/github/profetgit/profetsbackpack/client/ModMenuEntry.java', '**/selftest/*Scene.java', '**/selftest/LookScenes.java',
-        '**/selftest/Stage.java', '**/selftest/Arena.java', '**/selftest/Scenarios.java'
+    exclude '**/platform/**/*Entry.java', '**/platform/**/*Client.java', '**/platform/fabric/**'
     into layout.buildDirectory.dir('src')
 }
 sourceSets.main.java.srcDirs = [layout.buildDirectory.dir('src'), file('src')]
@@ -76,15 +74,6 @@ processResources {
     inputs.file(buildFile)
     filesMatching('META-INF/mods.toml') { expand(p) }
     filesMatching('*.mixins.json') { filter { it.replace('JAVA_21', 'JAVA_17').replace('"required": true,', '"required": true,\n  "refmap": "profets_backpack.refmap.json",') } }
-    // 1.20.1: plural data folders, ingredient objects, "item" as the crafted result
-    filesMatching('data/*/recipe/*.json') {
-        filter { it.replaceAll('"([A-Z])": "([^"]+)"', '"$1": {"item": "$2"}').replace('"result": {"id":', '"result": {"item":') }
-        path = path.replace('/recipe/', '/recipes/')
-    }
-    filesMatching('data/*/advancement/recipes/*.json') {
-        filter { it.replace('{"recipes": "', '{"recipe": "') }
-        path = path.replace('/advancement/', '/advancements/')
-    }
     filesMatching('pack.mcmeta') { filter { it.replace('"pack_format": 34', '"pack_format": 15') } }
 }
 
@@ -117,3 +106,6 @@ tasks.register('publishNeoForgeCopy', Copy) {
 }
 tasks.named('publishForTests') { finalizedBy 'publishNeoForgeCopy' }
 
+ext.mcVersion = '1.20.1'
+ext.loader = 'forge'
+apply from: '../dev/port.gradle.kts'

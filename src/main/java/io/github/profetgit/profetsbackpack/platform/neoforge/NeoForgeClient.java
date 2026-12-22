@@ -2,8 +2,10 @@ package io.github.profetgit.profetsbackpack.platform.neoforge;
 
 import io.github.profetgit.profetsbackpack.ProfetsBackpack;
 import io.github.profetgit.profetsbackpack.bag.Bags;
+//? if >=26.1 {
 import io.github.profetgit.profetsbackpack.client.BagBlockRenderer;
 import io.github.profetgit.profetsbackpack.client.BagItemRenderer;
+//?}
 import io.github.profetgit.profetsbackpack.client.BagScreen;
 import io.github.profetgit.profetsbackpack.client.ProfetsBackpackClient;
 import net.minecraft.client.Minecraft;
@@ -27,8 +29,12 @@ final class NeoForgeClient {
             e.register(net.minecraft.client.core.registries.ClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, ProfetsBackpack.id("backpack"), () -> BagItemRenderer.Unbaked.CODEC);
             e.register(net.minecraft.client.core.registries.ClientRegistries.MENU_SCREEN, ProfetsBackpack.id("bag"), BagScreen::constructor);
         });
-//?} else {
+//?} else if >=26.1 {
 /*        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerBlockEntityRenderer(Bags.BLOCK_ENTITY, context -> new BagBlockRenderer()));
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) -> e.register(Bags.MENU, BagScreen::new));
+*///?} else {
+/*        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerBlockEntityRenderer(Bags.BLOCK_ENTITY,
+            context -> new io.github.profetgit.profetsbackpack.old.client.OldBagBlockRenderer()));
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent e) -> e.register(Bags.MENU, BagScreen::new));
 *///?}
 //? if >=1.21.4 <26.4 {

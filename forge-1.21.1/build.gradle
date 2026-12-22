@@ -47,9 +47,7 @@ dependencies {
 def generated = file('../versions/1.21.1-fabric/build/generated/legacy/main/java')
 def prep = tasks.register('prepSources', Sync) {
     from generated
-    exclude 'io/github/profetgit/profetsbackpack/platform/fabric/**', 'io/github/profetgit/profetsbackpack/platform/neoforge/**',
-        'io/github/profetgit/profetsbackpack/client/ModMenuEntry.java',
-        '**/selftest/*Scene.java', '**/selftest/LookScenes.java', '**/selftest/Stage.java', '**/selftest/Arena.java', '**/selftest/Scenarios.java'
+    exclude '**/platform/**/*Entry.java', '**/platform/**/*Client.java', '**/platform/fabric/**'
     into layout.buildDirectory.dir('src')
 }
 sourceSets.main.java.srcDirs = [layout.buildDirectory.dir('src'), file('src')]
@@ -67,9 +65,6 @@ processResources {
              description: props['mod.description'], author: props['mod.author'], homepage: props['mod.homepage']]
     inputs.properties(p)
     filesMatching('META-INF/mods.toml') { expand(p) }
-    // 1.21.1 writes ingredients as objects and names the unlocked recipe in the singular
-    filesMatching('data/*/recipe/*.json') { filter { it.replaceAll('"([A-Z])": "([^"]+)"', '"$1": {"item": "$2"}') } }
-    filesMatching('data/*/advancement/recipes/*.json') { filter { it.replace('{"recipes": "', '{"recipe": "') } }
 }
 
 jar {
@@ -91,3 +86,6 @@ tasks.register('publishForTests', Copy) {
     into file('../versions/1.21.1-forge/build/libs')
 }
 
+ext.mcVersion = '1.21.1'
+ext.loader = 'forge'
+apply from: '../dev/port.gradle.kts'

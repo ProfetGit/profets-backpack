@@ -9,14 +9,10 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.ArmorStandRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.item.ItemStack;
 
 /** The bag on an armour stand: the same bag as on a player, everything on it hanging still. */
 public final class StandBagLayer extends RenderLayer<ArmorStandRenderState, ArmorStandArmorModel> {
-    /** The shoulder bar is thinner than a torso: pixels to its back and front. */
-    private static final float BACK_WOOD = 1.6F, FRONT_WOOD = 1.8F;
-
     public StandBagLayer(RenderLayerParent<ArmorStandRenderState, ArmorStandArmorModel> parent) {
         super(parent);
     }
@@ -27,22 +23,10 @@ public final class StandBagLayer extends RenderLayer<ArmorStandRenderState, Armo
         ItemStack worn = ((DrawnState) state).profets_backpack$bag();
         if (!(worn.getItem() instanceof BagItem item)) return;
         Tier tier = item.tier();
-        RenderType type = BagDraw.type(tier, Bags.color(worn));
-        BagModel model = BagDraw.model(tier);
-        BagLayer.Fit fit = BagLayer.fit(state.chestEquipment, BACK_WOOD, FRONT_WOOD);
         pose.pushPose();
         getParentModel().root().translateAndRotate(pose);
         getParentModel().body.translateAndRotate(pose);
-        BagLayer.seat(out, pose, model, type, fit, light, state.outlineColor);
-        ItemStack lantern = Bags.lantern(worn);
-        if (!lantern.isEmpty()) {
-            pose.pushPose();
-            pose.translate(-model.lanternX() / 16.0F, -model.lanternY() / 16.0F, model.lanternZ() / 16.0F);
-            LanternDraw.draw(out, pose, lantern, 0.0F, 0.0F, 0.0F, 0.0F, light, state.outlineColor);
-            pose.popPose();
-        }
-        ToolDraw.draw(out, pose, tier, type, Bags.tool(worn), light, state.outlineColor);
-        BagDraw.body(out, pose, tier, type, !lantern.isEmpty(), false, true, 0.0F, 0.0F, light, state.outlineColor);
+        WornDraw.stand(out, pose, worn, tier, state.chestEquipment, light, state.outlineColor);
         pose.popPose();
     }
 }

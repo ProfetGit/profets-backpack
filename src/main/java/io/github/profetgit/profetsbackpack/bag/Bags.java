@@ -184,7 +184,17 @@ public final class Bags {
         return stack.getItem() instanceof BagItem;
     }
 
+    /** A click that worked: the client swings the arm, the server says so without a second swing. */
+    static net.minecraft.world.InteractionResult done(Level level) {
+//? if >=26.1 {
+        return net.minecraft.world.InteractionResult.SUCCESS;
+//?} else {
+/*        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide());
+*///?}
+    }
+
     /** A held dyed bag in a water cauldron loses its colour and costs one layer, like leather armour. */
+//? if >=26.1 {
     private static net.minecraft.world.InteractionResult wash(BlockState state, Level level, BlockPos pos, Player player,
                                                               net.minecraft.world.InteractionHand hand, ItemStack stack) {
         if (!COLOR.has(stack)) return net.minecraft.world.InteractionResult.TRY_WITH_EMPTY_HAND;
@@ -195,6 +205,29 @@ public final class Bags {
         }
         return net.minecraft.world.InteractionResult.SUCCESS;
     }
+//?} else if >=1.21 {
+/*    private static net.minecraft.world.ItemInteractionResult wash(BlockState state, Level level, BlockPos pos, Player player,
+                                                                  net.minecraft.world.InteractionHand hand, ItemStack stack) {
+        if (!COLOR.has(stack)) return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!level.isClientSide()) {
+            COLOR.remove(stack);
+            player.awardStat(net.minecraft.stats.Stats.CLEAN_ARMOR);
+            LayeredCauldronBlock.lowerFillLevel(state, level, pos);
+        }
+        return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide());
+    }
+*///?} else {
+/*    private static net.minecraft.world.InteractionResult wash(BlockState state, Level level, BlockPos pos, Player player,
+                                                              net.minecraft.world.InteractionHand hand, ItemStack stack) {
+        if (!COLOR.has(stack)) return net.minecraft.world.InteractionResult.PASS;
+        if (!level.isClientSide()) {
+            COLOR.remove(stack);
+            player.awardStat(net.minecraft.stats.Stats.CLEAN_ARMOR);
+            LayeredCauldronBlock.lowerFillLevel(state, level, pos);
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide());
+    }
+*///?}
 
     /** Registers one thing under our own name, when the loader is at that kind of thing. */
     public interface Registrar {
@@ -213,6 +246,9 @@ public final class Bags {
             to.add(Registries.BLOCK, tier.id, () -> makeBlock(tier));
             to.add(Registries.ITEM, tier.id, () -> makeItem(tier));
         }
+//? if <26.1 {
+/*        to.add(Registries.RECIPE_SERIALIZER, "refit", io.github.profetgit.profetsbackpack.old.Refit::serializer);
+*///?}
         to.add(Registries.MENU, "bag", () -> MENU = Platform.get().menuType());
         to.add(Registries.BLOCK_ENTITY_TYPE, "leather_backpack", () -> BLOCK_ENTITY = Platform.get().blockEntityType(BagBlockEntity::new, BLOCKS));
     }
@@ -221,8 +257,14 @@ public final class Bags {
     public static void ready() {
         for (Tier tier : Tier.values()) {
             Item.BY_BLOCK.put(block(tier), item(tier));
+//? if >=26.1 {
             ((io.github.profetgit.profetsbackpack.mixin.DispatcherInvoker) (Object) net.minecraft.core.cauldron.CauldronInteractions.WATER)
                 .profets$put(item(tier), Bags::wash);
+//?} else if >=1.21 {
+/*            net.minecraft.core.cauldron.CauldronInteraction.WATER.map().put(item(tier), Bags::wash);
+*///?} else {
+/*            net.minecraft.core.cauldron.CauldronInteraction.WATER.put(item(tier), Bags::wash);
+*///?}
         }
     }
 

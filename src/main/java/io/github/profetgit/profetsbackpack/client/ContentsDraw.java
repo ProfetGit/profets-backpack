@@ -7,12 +7,10 @@ import io.github.profetgit.profetsbackpack.bag.Comp;
 import io.github.profetgit.profetsbackpack.bag.Tier;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 /** The first few different things in a set-down bag, fanned out of its open mouth. Model units. */
@@ -49,11 +47,9 @@ final class ContentsDraw {
         boolean big = tier == Tier.NETHERITE;
         // the mouth: its floor, how far from its middle the outermost feet stand, and its depth less the room an item needs
         float floor = big ? 12 : 11, half = big ? 3 : 1, back = -1.8F, front = switch (tier) { case LEATHER -> 1; case IRON -> 2; case NETHERITE -> 4; };
-        Minecraft mc = Minecraft.getInstance();
         int n = items.size();
         for (int i = 0; i < n; i++) {
-            ItemStackRenderState item = new ItemStackRenderState();
-            mc.getItemModelResolver().updateForTopItem(item, items.get(i), ItemDisplayContext.FIXED, mc.level, null, 0);
+            ItemStackRenderState item = BagDraw.item(items.get(i));
             float side = n == 1 ? 0 : 2.0F * i / (n - 1) - 1, depth = n == 1 ? 0.5F : (float) ROWS[n - 1][i] / (n - 1);
             // blocks are drawn half as tall as flat things, in the middle: higher than this and they float over the rim
             float up = (item.usesBlockLight() ? 1.5F - depth * 0.5F : (1 - depth) * STEP_UP) - SINK * (1 - rise);

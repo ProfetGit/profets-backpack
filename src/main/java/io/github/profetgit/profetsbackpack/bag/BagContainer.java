@@ -44,7 +44,9 @@ public class BagContainer extends SimpleContainer {
         return total;
     }
 
+//? if >=1.21 {
     @Override
+//?}
     public int getMaxStackSize(ItemStack stack) {
         return Gadgets.limit(Gadgets.has(bag, Gadgets.POCKETS), stack);
     }

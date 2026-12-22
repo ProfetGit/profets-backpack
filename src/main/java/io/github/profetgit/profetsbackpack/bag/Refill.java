@@ -85,8 +85,15 @@ public final class Refill {
         if (!a.is(b.getItem())) return false;
         ItemStack x = a.copyWithCount(1);
         ItemStack y = b.copyWithCount(1);
+//? if >=1.21 {
         x.remove(DataComponents.DAMAGE);
         y.remove(DataComponents.DAMAGE);
+//?} else {
+/*        if (x.isDamageableItem()) {
+            x.setDamageValue(0);
+            y.setDamageValue(0);
+        }
+*///?}
         return ItemStack.isSameItemSameComponents(x, y);
     }
 

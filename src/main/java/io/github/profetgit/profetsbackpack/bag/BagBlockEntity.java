@@ -2,7 +2,9 @@ package io.github.profetgit.profetsbackpack.bag;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+//? if >=1.21 {
 import net.minecraft.core.HolderGetter;
+//?}
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -17,8 +19,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+//? if >=26.1 {
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+//?}
 
 /** Holds the bag stack itself, so contents and name travel with it. */
 public final class BagBlockEntity extends BlockEntity implements net.minecraft.world.Container {
@@ -143,6 +147,20 @@ public final class BagBlockEntity extends BlockEntity implements net.minecraft.w
         }
     }
 
+//? if <26.1 {
+/*    private boolean writing;
+
+    /^* Hoppers and pipes grow a stack in place and only say that something changed: write that onto the bag as well. ^/
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        if (contents == null || writing) return;
+        writing = true;
+        contents.setChanged();
+        writing = false;
+    }
+
+*///?}
     public Direction mat() {
         return mat;
     }
@@ -240,10 +258,12 @@ public final class BagBlockEntity extends BlockEntity implements net.minecraft.w
         if (inner() != null) inner().setItem(slot, stack);
     }
 
+//? if >=1.21 {
     @Override
     public int getMaxStackSize(ItemStack stack) {
         return inner() == null ? stack.getMaxStackSize() : inner().getMaxStackSize(stack);
     }
+//?}
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
@@ -277,6 +297,7 @@ public final class BagBlockEntity extends BlockEntity implements net.minecraft.w
         level.playSound(null, worldPosition, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.BLOCKS, 0.7F, open ? 1.0F : 0.75F);
     }
 
+//? if >=26.1 {
     /** Breaking, lost support, /setblock: the bag comes out as one item. */
     @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
@@ -311,6 +332,63 @@ public final class BagBlockEntity extends BlockEntity implements net.minecraft.w
         matAt = input.getLongOr("mat_at", 0L);
         owner = input.read("owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
     }
+//?} else if >=1.21 {
+/*    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (!bag.isEmpty()) tag.put("bag", bag.save(registries));
+        tag.putLong("placed_at", placedAt);
+        if (mat != null) {
+            tag.putInt("mat", mat.get2DDataValue());
+            tag.putBoolean("mat_out", matOut);
+            tag.putLong("mat_at", matAt);
+        }
+        if (owner != null) tag.putUUID("owner", owner);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        bag = ItemStack.parseOptional(registries, tag.getCompound("bag"));
+        contents = null;
+        lantern = null;
+        tool = null;
+        gadgets = null;
+        placedAt = tag.getLong("placed_at");
+        mat = tag.contains("mat") ? Direction.from2DDataValue(tag.getInt("mat")) : null;
+        matOut = mat != null && tag.getBoolean("mat_out");
+        matAt = tag.getLong("mat_at");
+        owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
+    }
+*///?} else {
+/*    @Override
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        if (!bag.isEmpty()) tag.put("bag", bag.save(new CompoundTag()));
+        tag.putLong("placed_at", placedAt);
+        if (mat != null) {
+            tag.putInt("mat", mat.get2DDataValue());
+            tag.putBoolean("mat_out", matOut);
+            tag.putLong("mat_at", matAt);
+        }
+        if (owner != null) tag.putUUID("owner", owner);
+    }
+
+    @Override
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        bag = ItemStack.of(tag.getCompound("bag"));
+        contents = null;
+        lantern = null;
+        tool = null;
+        gadgets = null;
+        placedAt = tag.getLong("placed_at");
+        mat = tag.contains("mat") ? Direction.from2DDataValue(tag.getInt("mat")) : null;
+        matOut = mat != null && tag.getBoolean("mat_out");
+        matAt = tag.getLong("mat_at");
+        owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
+    }
+*///?}
 
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
@@ -318,7 +396,13 @@ public final class BagBlockEntity extends BlockEntity implements net.minecraft.w
     }
 
     @Override
+//? if >=1.21 {
     public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return saveWithoutMetadata(registries);
     }
+//?} else {
+/*    public CompoundTag getUpdateTag() {
+        return saveWithoutMetadata();
+    }
+*///?}
 }

@@ -8,7 +8,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
+//? if >=26.1 {
 import net.minecraft.world.item.component.Consumable;
+//?}
 
 /**
  * The snack gadget on a worn bag: a hungry wearer eats from it. Only plain food, never something with an effect of its
@@ -45,6 +47,7 @@ public final class Snack {
         }
         if (best < 0) return;
         ItemStack bite = bag.removeItem(best, 1);
+//? if >=26.1 {
         Consumable how = bite.get(DataComponents.CONSUMABLE);
         ItemStack rest = bite.finishUsingItem(player.level(), player);
         // the game leaves the eater out: their own client normally makes the sound itself
@@ -54,6 +57,10 @@ public final class Snack {
 /*        var sound = how.sound();
 *///?}
         if (sound != null) player.connection.send(new ClientboundSoundEntityPacket(sound, SoundSource.PLAYERS, player, 0.6F, 1.0F, player.getRandom().nextLong()));
+//?} else {
+/*        // here the game itself makes the sound for everyone, the eater too
+        ItemStack rest = bite.finishUsingItem(player.level(), player);
+*///?}
         if (rest.isEmpty()) return;
         rest = bag.addItem(rest); // the bowl or bottle
         if (!rest.isEmpty() && !player.getInventory().add(rest)) player.drop(rest, false, Prediction.SERVER_ONLY);
@@ -61,9 +68,17 @@ public final class Snack {
 
     /** How much hunger this fills, 0 for what the gadget leaves alone. */
     private static int plain(ItemStack stack) {
+//? if >=26.1 {
         FoodProperties food = stack.get(DataComponents.FOOD);
         Consumable how = stack.get(DataComponents.CONSUMABLE);
         if (food == null || how == null || !how.onConsumeEffects().isEmpty() || stack.has(DataComponents.SUSPICIOUS_STEW_EFFECTS)) return 0;
         return food.nutrition();
+//?} else if >=1.21 {
+/*        FoodProperties food = stack.get(DataComponents.FOOD);
+        return food == null || !food.effects().isEmpty() || stack.has(DataComponents.SUSPICIOUS_STEW_EFFECTS) || stack.is(net.minecraft.world.item.Items.CHORUS_FRUIT) ? 0 : food.nutrition();
+*///?} else {
+/*        FoodProperties food = stack.getItem().getFoodProperties();
+        return food == null || !food.getEffects().isEmpty() || stack.is(net.minecraft.world.item.Items.SUSPICIOUS_STEW) || stack.is(net.minecraft.world.item.Items.CHORUS_FRUIT) ? 0 : food.getNutrition();
+*///?}
     }
 }

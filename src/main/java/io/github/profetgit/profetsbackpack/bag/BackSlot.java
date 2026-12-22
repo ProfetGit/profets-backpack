@@ -53,15 +53,26 @@ public final class BackSlot extends Slot {
     }
 
     @Override
+//? if >=1.21 {
     public void setByPlayer(ItemStack stack, ItemStack previous) {
         super.setByPlayer(stack, previous);
+//?} else {
+/*    public void setByPlayer(ItemStack stack) {
+        super.setByPlayer(stack);
+*///?}
         if (!stack.isEmpty() && owner.level() instanceof ServerLevel level) Carry.sound(level, owner.blockPosition(), 1.0F);
     }
 
     @Override
+//? if >=26.1 {
     public Identifier getNoItemIcon() {
         return EMPTY;
     }
+//?} else {
+/*    public com.mojang.datafixers.util.Pair<Identifier, Identifier> getNoItemIcon() {
+        return com.mojang.datafixers.util.Pair.of(InventoryMenu.BLOCK_ATLAS, EMPTY);
+    }
+*///?}
 
 //? if >=26.4 {
     @Override

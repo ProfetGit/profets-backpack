@@ -7,9 +7,17 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.network.chat.Component;
+//? if >=26.1 {
 import net.minecraft.world.attribute.BedRule;
 import net.minecraft.world.attribute.EnvironmentAttribute;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.block.AbstractBedBlock;
+//?} else {
+/*import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.BedBlock;
+*///?}
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -17,8 +25,6 @@ import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.level.block.AbstractBedBlock;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -34,8 +40,13 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A bag standing on the ground. FACING is where its outer face looks. */
+//? if >=26.1 {
 public final class BagBlock extends AbstractBedBlock implements EntityBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
+//?} else {
+/*public final class BagBlock extends BedBlock {
+    public static final net.minecraft.world.level.block.state.properties.DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+*///?}
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
     /** What the hung lantern gives; the block lights up like it. */
     public static final net.minecraft.world.level.block.state.properties.IntegerProperty LIGHT = net.minecraft.world.level.block.state.properties.IntegerProperty.create("light", 0, 15);
@@ -43,7 +54,11 @@ public final class BagBlock extends AbstractBedBlock implements EntityBlock {
     private final VoxelShape ns, ew;
 
     public BagBlock(Tier tier, Properties properties) {
+//? if >=26.1 {
         super(properties);
+//?} else {
+/*        super(net.minecraft.world.item.DyeColor.GREEN, properties);
+*///?}
         this.tier = tier;
         BagDims d = tier.dims;
         // model units are half pixels, before the bag is scaled up
@@ -61,6 +76,7 @@ public final class BagBlock extends AbstractBedBlock implements EntityBlock {
     }
 
     // a bag is a one-block "bed" so the game's sleeping code accepts it; it never joins a second half and never sets the spawn
+//? if >=26.1 {
     @Override
     protected EnvironmentAttribute<BedRule> getBedEnvironmentAttribute() {
         return EnvironmentAttributes.BED_RULE;
@@ -78,6 +94,24 @@ public final class BagBlock extends AbstractBedBlock implements EntityBlock {
 
     @Override
     protected void destroyOnLeave(Level level, BlockPos pos) {}
+//?} else {
+/*    @Override
+    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float distance) {
+        entity.causeFallDamage(distance, 1.0F, level.damageSources().fall());
+    }
+
+    @Override
+    public void updateEntityAfterFallOn(BlockGetter level, Entity entity) {
+        entity.setDeltaMovement(entity.getDeltaMovement().multiply(1, 0, 1));
+    }
+
+    /^* Breaking, lost support, /setblock: the bag comes out as one item. ^/
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moved) {
+        if (!state.is(now.getBlock()) && level.getBlockEntity(pos) instanceof BagBlockEntity bag && !bag.bag().isEmpty()) Block.popResource(level, pos, bag.take());
+        super.onRemove(state, level, pos, now, moved);
+    }
+*///?}
 
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity by, ItemStack stack) {}
@@ -108,13 +142,21 @@ public final class BagBlock extends AbstractBedBlock implements EntityBlock {
     }
 
     @Override
+//? if >=26.1 {
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction toNeighbour,
                                      BlockPos neighbourPos, BlockState neighbour, RandomSource random) {
+//?} else {
+/*    protected BlockState updateShape(BlockState state, Direction toNeighbour, BlockState neighbour, LevelAccessor level, BlockPos pos, BlockPos neighbourPos) {
+*///?}
         return toNeighbour == Direction.DOWN && !canSurvive(state, level, pos) ? Blocks.AIR.defaultBlockState() : state;
     }
 
     @Override
+//? if >=1.21 {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+//?} else {
+/*    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+*///?}
         if (player.isSpectator()) return InteractionResult.PASS;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (player instanceof ServerPlayer server && level.getBlockEntity(pos) instanceof BagBlockEntity bag) {
@@ -122,7 +164,7 @@ public final class BagBlock extends AbstractBedBlock implements EntityBlock {
             else if (player.isShiftKeyDown()) Carry.pickUp(server, bag);
             else Carry.openPlaced(server, bag);
         }
-        return InteractionResult.SUCCESS;
+        return Bags.done(level);
     }
 
     /** The rolled mat is the top rim of the bag: a click on its top face or the top two model pixels of a side. */
@@ -138,11 +180,19 @@ public final class BagBlock extends AbstractBedBlock implements EntityBlock {
             player.sendOverlayMessage(Component.translatable("block.minecraft.bed.occupied"));
             return;
         }
+//? if >=26.1 {
         BedRule rule = getBedRule(level, pos);
         if (!rule.canSleep(level)) {
             rule.errorMessage().ifPresent(player::sendOverlayMessage);
             return;
         }
+//?} else {
+/*        Component no = Bedroll.refuses(level);
+        if (no != null) {
+            player.sendOverlayMessage(no);
+            return;
+        }
+*///?}
         Direction way = Bedroll.room(level, pos, state.getValue(FACING));
         if (way == null) Carry.say(player, "no_bedroll_room");
         else if (level.getBlockEntity(pos) instanceof BagBlockEntity bag) bag.rollOut(way, player);
@@ -150,14 +200,24 @@ public final class BagBlock extends AbstractBedBlock implements EntityBlock {
 
     /** The bedroll is out: into it, head against the bag. The game's own checks (monsters, distance) come now. */
     void lieDown(ServerPlayer player, BlockState state, BlockPos pos, Direction way) {
+//? if >=26.1 {
         player.startSleepInBed(this, state.setValue(FACING, way.getOpposite()), getBedRule(player.level(), pos), pos).ifLeft(problem -> {
             if (problem.message() != null) player.sendOverlayMessage(problem.message());
         });
+//?} else {
+/*        player.startSleepInBed(pos).ifLeft(problem -> {
+            if (problem.getMessage() != null) player.sendOverlayMessage(problem.getMessage());
+        });
+*///?}
     }
 
+//? if >=26.1 {
     @Override
     public void onStopSleeping(Level level, BlockPos pos) {
         super.onStopSleeping(level, pos);
+//?} else {
+/*    public void onStopSleeping(Level level, BlockPos pos) {
+*///?}
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof BagBlockEntity bag) bag.rollUp();
     }
 

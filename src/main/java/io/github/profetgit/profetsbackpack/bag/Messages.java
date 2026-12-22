@@ -36,4 +36,19 @@ public final class Messages {
         new ToClient<>(BackPayload.class, BackPayload.TYPE, BackPayload.CODEC, m -> onBack.accept(m)));
 
     private Messages() {}
+
+//? if <1.21 {
+/*    /^* The bytes of a message, for the old way of sending. ^/
+    public static net.minecraft.network.FriendlyByteBuf write(CustomPacketPayload payload) {
+        var buf = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+        for (ToServer<?> m : TO_SERVER) if (m.kind() == payload.getClass()) put(m.codec(), buf, payload);
+        for (ToClient<?> m : TO_CLIENT) if (m.kind() == payload.getClass()) put(m.codec(), buf, payload);
+        return buf;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends CustomPacketPayload> void put(StreamCodec<? super RegistryFriendlyByteBuf, T> codec, net.minecraft.network.FriendlyByteBuf buf, CustomPacketPayload payload) {
+        codec.encode(buf, (T) payload);
+    }
+*///?}
 }

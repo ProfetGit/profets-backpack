@@ -73,7 +73,12 @@ abstract class CatLieOnBlockGoalMixin extends MoveToBlockGoal {
     @Inject(method = "isValidTarget", at = @At("HEAD"), cancellable = true)
     private void profets_backpack$onlyShut(LevelReader level, BlockPos pos, CallbackInfoReturnable<Boolean> info) {
         BlockState state = level.getBlockState(pos);
+//? if >=26.1 {
         if (state.getBlock() instanceof BagBlock && state.getValue(BagBlock.OPEN)) info.setReturnValue(false);
+//?} else {
+/*        // here cats only know beds, not a tag of places: a shut bag counts as one
+        if (state.getBlock() instanceof BagBlock) info.setReturnValue(!state.getValue(BagBlock.OPEN) && level.isEmptyBlock(pos.above()));
+*///?}
     }
 
     @Inject(method = "stop", at = @At("HEAD"))

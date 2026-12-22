@@ -18,7 +18,9 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+//? if >=1.21 {
 import net.minecraft.world.item.crafting.CraftingInput;
+//?}
 import net.minecraft.world.item.crafting.RecipeType;
 
 /** The vanilla chest screen with one, three or six rows, and a slim tab to the right: the lantern and the tool strap, then the gadget slots. */
@@ -46,7 +48,11 @@ public final class BagMenu extends ChestMenu {
     public BagMenu(int id, Inventory inventory, int opening) {
         this(id, inventory, Tier.values()[opening & 15], new SimpleContainer((opening >> 4) * 9) {
             @Override
+//? if >=1.21 {
             public int getMaxStackSize(ItemStack stack) {
+//?} else {
+/*            public int getMaxStackSize() {
+*///?}
                 return Integer.MAX_VALUE; // shows what the server says; the slot knows the limit
             }
         }, new SimpleContainer(1), new SimpleContainer(1), new SimpleContainer(Tier.values()[opening & 15].gadgetSlots), ItemStack.EMPTY);
@@ -100,9 +106,15 @@ public final class BagMenu extends ChestMenu {
             }
 
             @Override
+//? if >=26.1 {
             public Identifier getNoItemIcon() {
                 return NO_LANTERN;
             }
+//?} else {
+/*            public com.mojang.datafixers.util.Pair<Identifier, Identifier> getNoItemIcon() {
+                return com.mojang.datafixers.util.Pair.of(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS, NO_LANTERN);
+            }
+*///?}
         });
         gadgetIndex = slots.size();
         for (int i = 0; i < gadgets.getContainerSize(); i++) {
@@ -191,11 +203,22 @@ public final class BagMenu extends ChestMenu {
         super.slotsChanged(changed);
         if (changed != grid || !(player instanceof ServerPlayer server)) return;
         ServerLevel level = server.level();
-        CraftingInput input = grid.asCraftInput();
         ItemStack made = ItemStack.EMPTY;
+//? if >=26.1 {
+        CraftingInput input = grid.asCraftInput();
         var recipe = level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level);
         if (recipe.isPresent() && result.setRecipeUsed(server, recipe.get())) {
             ItemStack stack = recipe.get().value().assemble(input);
+//?} else if >=1.21 {
+/*        CraftingInput input = grid.asCraftInput();
+        var recipe = level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level);
+        if (recipe.isPresent() && result.setRecipeUsed(level, server, recipe.get())) {
+            ItemStack stack = recipe.get().value().assemble(input, level.registryAccess());
+*///?} else {
+/*        var recipe = level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, level);
+        if (recipe.isPresent() && result.setRecipeUsed(level, server, recipe.get())) {
+            ItemStack stack = recipe.get().assemble(grid, level.registryAccess());
+*///?}
             if (stack.isItemEnabled(level.enabledFeatures())) made = stack;
         }
         result.setItem(0, made);
@@ -261,6 +284,31 @@ public final class BagMenu extends ChestMenu {
 
     public ItemStack bag() {
         return bag;
+    }
+
+    /** The game's own, except that a slot's own limit counts: Forge and older versions never fill past a normal stack. */
+    @Override
+    protected boolean moveItemStackTo(ItemStack stack, int start, int end, boolean backwards) {
+        boolean moved = false;
+        for (int pass = stack.isStackable() ? 0 : 1; pass < 2 && !stack.isEmpty(); pass++) {
+            for (int n = 0; n < end - start && !stack.isEmpty(); n++) {
+                Slot slot = slots.get(backwards ? end - 1 - n : start + n);
+                ItemStack there = slot.getItem();
+                if (pass == 0 && !there.isEmpty() && ItemStack.isSameItemSameComponents(stack, there)) {
+                    int more = Math.min(stack.getCount(), slot.getMaxStackSize(there) - there.getCount());
+                    if (more <= 0) continue;
+                    stack.shrink(more);
+                    there.grow(more);
+                    slot.setChanged();
+                    moved = true;
+                } else if (pass == 1 && there.isEmpty() && slot.mayPlace(stack)) {
+                    slot.setByPlayer(stack.split(Math.min(stack.getCount(), slot.getMaxStackSize(stack))));
+                    slot.setChanged();
+                    return true;
+                }
+            }
+        }
+        return moved;
     }
 
     @Override

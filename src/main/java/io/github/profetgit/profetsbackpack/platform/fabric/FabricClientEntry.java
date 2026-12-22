@@ -3,8 +3,10 @@ package io.github.profetgit.profetsbackpack.platform.fabric;
 import io.github.profetgit.profetsbackpack.ProfetsBackpack;
 import io.github.profetgit.profetsbackpack.bag.Bags;
 import io.github.profetgit.profetsbackpack.bag.Messages;
+//? if >=26.1 {
 import io.github.profetgit.profetsbackpack.client.BagBlockRenderer;
 import io.github.profetgit.profetsbackpack.client.BagItemRenderer;
+//?}
 import io.github.profetgit.profetsbackpack.client.BagScreen;
 import io.github.profetgit.profetsbackpack.client.ProfetsBackpackClient;
 import net.fabricmc.api.ClientModInitializer;
@@ -31,8 +33,12 @@ public final class FabricClientEntry implements ClientModInitializer {
         net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, ProfetsBackpack.id("backpack"), BagItemRenderer.Unbaked.CODEC);
         net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.MENU_SCREEN, ProfetsBackpack.id("bag"), BagScreen.constructor());
 //?} else {
+/*        net.minecraft.client.gui.screens.MenuScreens.register(Bags.MENU, BagScreen::new);
+*///?}
+//? if >=26.1 <26.4 {
 /*        net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(Bags.BLOCK_ENTITY, context -> new BagBlockRenderer());
-        net.minecraft.client.gui.screens.MenuScreens.register(Bags.MENU, BagScreen::new);
+*///?} else if <26.1 {
+/*        net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(Bags.BLOCK_ENTITY, context -> new io.github.profetgit.profetsbackpack.old.client.OldBagBlockRenderer());
 *///?}
 //? if >=1.21.4 <26.4 {
 /*        io.github.profetgit.profetsbackpack.mixin.SpecialModelRenderersAccessor.profets_backpack$renderers().put(ProfetsBackpack.id("backpack"), BagItemRenderer.Unbaked.CODEC);

@@ -52,20 +52,465 @@
   "groups": "1"
  },
  {
-  "regex": "extractContents\\(GuiGraphicsExtractor graphics\\)",
-  "to": "extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial)",
-  "when": "<26.4"
+  "regex": "extractContents\\((GuiGraphics(?:Extractor)?) graphics\\)",
+  "to": "extractContents($1 graphics, int mouseX, int mouseY, float partial)",
+  "when": "<26.4",
+  "groups": "1"
  },
  {
   "regex": "\"showTab\"",
   "to": "\"selectTab\"",
   "when": "<26.4",
-  "files": "CreativeModeInventoryScreenMixin"
+  "files": "CreativeModeInventoryScreenMixin|Scen|SelfTest"
  },
  {
   "regex": "backSlot\\(GuiGraphicsExtractor graphics, CallbackInfo ci\\)",
   "to": "backSlot(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial, CallbackInfo ci)",
   "when": ">=1.21.6 <26.4",
   "files": "InventoryScreenMixin"
+ },
+ {
+  "regex": "import org\\.jspecify\\.annotations\\.Nullable;",
+  "to": "import org.jetbrains.annotations.Nullable;",
+  "when": "<26.1"
+ },
+ {
+  "regex": "public static @Nullable ",
+  "to": "@Nullable public static ",
+  "when": "<26.1"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.renderer\\.SubmitNodeCollector\\b",
+  "to": "io.github.profetgit.profetsbackpack.old.client.SubmitNodeCollector",
+  "when": "<26.1"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.renderer\\.item\\.ItemStackRenderState\\b",
+  "to": "io.github.profetgit.profetsbackpack.old.client.ItemStackRenderState",
+  "when": "<26.1"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.renderer\\.rendertype\\.RenderTypes\\b",
+  "to": "io.github.profetgit.profetsbackpack.old.client.RenderTypes",
+  "when": "<26.1"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.renderer\\.rendertype\\.RenderType\\b",
+  "to": "net.minecraft.client.renderer.RenderType",
+  "when": "<26.1"
+ },
+ {
+  "regex": "net\\.minecraft\\.util\\.LightCoordsUtil\\b",
+  "to": "io.github.profetgit.profetsbackpack.old.client.LightCoordsUtil",
+  "when": "<26.1"
+ },
+ {
+  "regex": "pose\\.rotateDegrees\\((Axis\\.\\w+), (.*?)\\);( //.*)?(?=\\n)",
+  "to": "pose.mulPose($1.rotationDegrees($2));",
+  "when": "<26.1",
+  "groups": "1"
+ },
+ {
+  "regex": "pose\\.rotate\\((Axis\\.\\w+), (.*?)\\);(?=\\n)",
+  "to": "pose.mulPose($1.rotation($2));",
+  "when": "<26.1",
+  "groups": "1"
+ },
+ {
+  "regex": "mainCamera\\(\\)\\.position\\(\\)|getMainCamera\\(\\)\\.position\\(\\)",
+  "to": "getMainCamera().getPosition()",
+  "when": "<26.1"
+ },
+ {
+  "regex": "net\\.minecraft\\.world\\.entity\\.ContainerUser\\b",
+  "to": "net.minecraft.world.entity.player.Player",
+  "when": "<26.1",
+  "files": "BagBlockEntity"
+ },
+ {
+  "regex": "import net\\.minecraft\\.world\\.entity\\.ContainerUser;\\n",
+  "to": "",
+  "when": "<26.1",
+  "files": "BagContainer"
+ },
+ {
+  "regex": "\\bContainerUser\\b",
+  "to": "Player",
+  "when": "<26.1"
+ },
+ {
+  "regex": "player\\.nameAndId\\(\\)",
+  "to": "player.getGameProfile()",
+  "when": "<26.1"
+ },
+ {
+  "regex": "import net\\.minecraft\\.util\\.Prediction;\\n",
+  "to": "",
+  "when": "<26.1"
+ },
+ {
+  "regex": ", Prediction\\.\\w+\\)",
+  "to": ")",
+  "when": "<26.1"
+ },
+ {
+  "regex": "(ServerLevel level = )(player|server|viewer)\\.level\\(\\)",
+  "to": "$1$2.serverLevel()",
+  "when": "<26.1",
+  "groups": "1"
+ },
+ {
+  "regex": "sound\\(player\\.level\\(\\), ",
+  "to": "sound(player.serverLevel(), ",
+  "when": "<26.1"
+ },
+ {
+  "regex": "send\\(viewer, viewer\\.level\\(\\), ",
+  "to": "send(viewer, viewer.serverLevel(), ",
+  "when": "<26.1"
+ },
+ {
+  "regex": "net\\.minecraft\\.world\\.level\\.gamerules\\.GameRules",
+  "to": "net.minecraft.world.level.GameRules",
+  "when": "<26.1"
+ },
+ {
+  "regex": "\\.get\\(GameRules\\.KEEP_INVENTORY\\)",
+  "to": ".getBoolean(GameRules.RULE_KEEPINVENTORY)",
+  "when": "<26.1"
+ },
+ {
+  "regex": "level\\.getMinY\\(\\)",
+  "to": "level.getMinBuildHeight()",
+  "when": "<26.1"
+ },
+ {
+  "regex": "item\\.needsSync = ",
+  "to": "item.hasImpulse = ",
+  "when": "<26.1"
+ },
+ {
+  "regex": "InteractionResult\\.SUCCESS_SERVER",
+  "to": "InteractionResult.SUCCESS",
+  "when": "<26.1"
+ },
+ {
+  "regex": "\\.animal\\.feline\\.Cat\\b",
+  "to": ".animal.Cat",
+  "when": "<26.1"
+ },
+ {
+  "regex": "\\bisWithinHome\\(",
+  "to": "isWithinRestriction(",
+  "when": "<26.1"
+ },
+ {
+  "regex": "BuiltInRegistries\\.ITEM\\.getValue\\(",
+  "to": "BuiltInRegistries.ITEM.get(",
+  "when": "<26.1"
+ },
+ {
+  "regex": "BuiltInRegistries\\.REGISTRY\\.getValue\\(",
+  "to": "BuiltInRegistries.REGISTRY.get(",
+  "when": "<26.1"
+ },
+ {
+  "regex": "import net\\.minecraft\\.client\\.gui\\.GuiPipeline;\\n",
+  "to": "",
+  "when": "<26.1"
+ },
+ {
+  "regex": "GuiPipeline\\.TEXTURED, ",
+  "to": "",
+  "when": "<26.1"
+ },
+ {
+  "regex": "graphics\\.pose\\(\\)\\.pushMatrix\\(\\)",
+  "to": "graphics.pose().pushPose()",
+  "when": "<26.1"
+ },
+ {
+  "regex": "graphics\\.pose\\(\\)\\.popMatrix\\(\\)",
+  "to": "graphics.pose().popPose()",
+  "when": "<26.1"
+ },
+ {
+  "regex": "pose\\(\\)\\.translate\\(x \\+ 17, y \\+ 17\\)",
+  "to": "pose().translate(x + 17, y + 17, 200)",
+  "when": "<26.1"
+ },
+ {
+  "regex": "pose\\(\\)\\.scale\\(scale, scale\\)",
+  "to": "pose().scale(scale, scale, 1)",
+  "when": "<26.1"
+ },
+ {
+  "regex": "int gui = minecraft\\.getWindow\\(\\)",
+  "to": "int gui = (int) minecraft.getWindow()",
+  "when": "<26.1"
+ },
+ {
+  "regex": "graphics\\.text\\(",
+  "to": "graphics.drawString(",
+  "when": "<26.1"
+ },
+ {
+  "regex": "graphics\\.item\\(",
+  "to": "graphics.renderItem(",
+  "when": "<26.1"
+ },
+ {
+  "regex": "graphics\\.itemDecorations\\(",
+  "to": "graphics.renderItemDecorations(",
+  "when": "<26.1"
+ },
+ {
+  "regex": "graphics\\.setTooltipForNextFrame\\(",
+  "to": "graphics.renderTooltip(",
+  "when": "<26.1"
+ },
+ {
+  "regex": "import net\\.minecraft\\.client\\.input\\.InputWithModifiers;\\n",
+  "to": "",
+  "when": "<26.1"
+ },
+ {
+  "regex": "onPress\\(InputWithModifiers input\\)",
+  "to": "onPress()",
+  "when": "<26.1"
+ },
+ {
+  "regex": "void extractContents\\(",
+  "to": "void renderWidget(",
+  "when": "<26.1",
+  "files": "Button"
+ },
+ {
+  "regex": "super\\(menu, inventory, title, 176, (.*)\\);",
+  "to": "super(menu, inventory, title);\n        this.imageHeight = $1;",
+  "when": "<26.1",
+  "files": "BagScreen",
+  "groups": "1"
+ },
+ {
+  "regex": "super\\.extractBackground\\(graphics, mouseX, mouseY, partial\\);",
+  "to": "",
+  "when": "<26.1",
+  "files": "BagScreen"
+ },
+ {
+  "regex": "public void extractBackground\\(GuiGraphics graphics, int mouseX, int mouseY, float partial\\)",
+  "to": "protected void renderBg(GuiGraphics graphics, float partial, int mouseX, int mouseY)",
+  "when": "<26.1",
+  "files": "BagScreen"
+ },
+ {
+  "regex": "extractSlot\\(GuiGraphics graphics, Slot slot, int mouseX, int mouseY\\)",
+  "to": "renderSlot(GuiGraphics graphics, Slot slot)",
+  "when": "<26.1",
+  "files": "BagScreen"
+ },
+ {
+  "regex": "extractSlot\\(graphics, slot, mouseX, mouseY\\)",
+  "to": "renderSlot(graphics, slot)",
+  "when": "<26.1",
+  "files": "BagScreen"
+ },
+ {
+  "regex": "\\bextractTooltip\\(",
+  "to": "renderTooltip(",
+  "when": "<26.1",
+  "files": "BagScreen"
+ },
+ {
+  "regex": "ghost\\.extractRenderState\\(",
+  "to": "ghost.render(",
+  "when": "<26.1",
+  "files": "BagScreen"
+ },
+ {
+  "regex": "hasClickedOutside\\(double mx, double my, int left, int top\\)",
+  "to": "hasClickedOutside(double mx, double my, int left, int top, int button)",
+  "when": "<26.1",
+  "files": "BagScreen"
+ },
+ {
+  "regex": "hasClickedOutside\\(mx, my, left, top\\)",
+  "to": "hasClickedOutside(mx, my, left, top, button)",
+  "when": "<26.1",
+  "files": "BagScreen"
+ },
+ {
+  "regex": "\"extractBackground\"",
+  "to": "\"renderBg\"",
+  "when": "<26.1",
+  "files": "InventoryScreenMixin"
+ },
+ {
+  "regex": "backSlot\\(GuiGraphics graphics, (?:int mouseX, int mouseY, float partial, )?CallbackInfo ci\\)",
+  "to": "backSlot(GuiGraphics graphics, float partial, int mouseX, int mouseY, CallbackInfo ci)",
+  "when": "<26.1",
+  "files": "InventoryScreenMixin"
+ },
+ {
+  "regex": "method = \"interact\"",
+  "to": "method = \"interactAt\"",
+  "when": "<26.1",
+  "files": "ArmorStandMixin"
+ },
+ {
+  "regex": "Player player, InteractionHand hand, Vec3 location, Callback",
+  "to": "Player player, Vec3 location, InteractionHand hand, Callback",
+  "when": "<26.1",
+  "files": "ArmorStandMixin"
+ },
+ {
+  "regex": "\\bCatLieOnBlockGoal\\b",
+  "to": "CatLieOnBedGoal",
+  "when": "<26.1"
+ },
+ {
+  "regex": "getItem\\(\\)\\.onCraftedBy\\(stack, player\\)",
+  "to": "getItem().onCraftedBy(stack, player.level(), player)",
+  "when": "<26.1"
+ },
+ {
+  "regex": "getDeltaTracker\\(\\)\\.getGameTimeDeltaPartialTick\\((?:false|true)\\)",
+  "to": "getTimer().getGameTimeDeltaPartialTick(false)",
+  "when": ">=1.21 <26.1"
+ },
+ {
+  "regex": "getDeltaTracker\\(\\)\\.getGameTimeDeltaPartialTick\\((?:false|true)\\)",
+  "to": "getFrameTime()",
+  "when": "<1.21"
+ },
+ {
+  "regex": "withinBoxByManhattanDistance",
+  "to": "withinManhattan",
+  "when": "<26.1"
+ },
+ {
+  "regex": "\\bScenarios\\.build\\(\\)",
+  "to": "OldScenarios.build()",
+  "when": "<26.1",
+  "files": "SelfTest"
+ },
+ {
+  "regex": "\\.resizeGui\\(\\)",
+  "to": ".resizeDisplay()",
+  "when": "<26.1"
+ },
+ {
+  "regex": "net\\.minecraft\\.network\\.codec\\.",
+  "to": "io.github.profetgit.profetsbackpack.old.net.",
+  "when": "<1.21"
+ },
+ {
+  "regex": "net\\.minecraft\\.network\\.protocol\\.common\\.custom\\.CustomPacketPayload",
+  "to": "io.github.profetgit.profetsbackpack.old.net.CustomPacketPayload",
+  "when": "<1.21"
+ },
+ {
+  "regex": "\\bRegistryFriendlyByteBuf\\b",
+  "to": "FriendlyByteBuf",
+  "when": "<1.21"
+ },
+ {
+  "regex": "import net\\.minecraft\\.core\\.component\\.\\w+;\\n",
+  "to": "",
+  "when": "<1.21"
+ },
+ {
+  "regex": "import net\\.minecraft\\.world\\.item\\.component\\.\\w+;\\n",
+  "to": "",
+  "when": "<1.21"
+ },
+ {
+  "regex": "\\bMath\\.clamp\\(",
+  "to": "net.minecraft.util.Mth.clamp(",
+  "when": "<1.21"
+ },
+ {
+  "regex": "\\b(?:ResourceLocation|Identifier)\\.(?:fromNamespaceAndPath|withDefaultNamespace)\\(",
+  "to": "new ResourceLocation(",
+  "when": "<1.21"
+ },
+ {
+  "regex": "\\bnew Identifier\\(",
+  "to": "new ResourceLocation(",
+  "when": "<1.21"
+ },
+ {
+  "regex": "\\bgetItems\\(\\)",
+  "to": "((io.github.profetgit.profetsbackpack.mixin.old.SimpleContainerAccessor) (Object) this).profets_backpack$items()",
+  "when": "<1.21",
+  "files": "BagContainer|GadgetContainer|HookContainer"
+ },
+ {
+  "regex": "SoundEvents\\.ARMOR_EQUIP_LEATHER\\.value\\(\\)",
+  "to": "SoundEvents.ARMOR_EQUIP_LEATHER",
+  "when": "<1.21"
+ },
+ {
+  "regex": "isSameItemSameComponents",
+  "to": "isSameItemSameTags",
+  "when": "<1.21"
+ },
+ {
+  "regex": "\\.hasInfiniteMaterials\\(\\)",
+  "to": ".getAbilities().instabuild",
+  "when": "<1.21"
+ },
+ {
+  "regex": "packet\\.slotNum\\(\\)",
+  "to": "packet.getSlotNum()",
+  "when": "<1.21"
+ },
+ {
+  "regex": "packet\\.itemStack\\(\\)",
+  "to": "packet.getItem()",
+  "when": "<1.21"
+ },
+ {
+  "regex": "stack\\.has\\(DataComponents\\.TOOL\\)",
+  "to": "stack.getItem() instanceof net.minecraft.world.item.DiggerItem",
+  "when": "<1.21"
+ },
+ {
+  "regex": "stack\\.limitSize\\((.*)\\);",
+  "to": "stack.setCount(Math.min(stack.getCount(), $1));",
+  "when": "<1.21",
+  "groups": "1",
+  "files": "BagContainer"
+ },
+ {
+  "regex": "setByPlayer\\(ItemStack\\.EMPTY, before\\)",
+  "to": "setByPlayer(ItemStack.EMPTY)",
+  "when": "<1.21"
+ },
+ {
+  "regex": "\\bprotected ([\\w<>]+ (?:onRemove|getRenderShape|getShape|canSurvive|updateShape|tick)\\()",
+  "to": "public $1",
+  "when": "<1.21",
+  "groups": "1",
+  "files": "BagBlock\\.java|^BagBlock$"
+ },
+ {
+  "regex": "!mc\\.isGameLoadFinished\\(\\) \\|\\| ",
+  "to": "",
+  "when": "<1.21",
+  "files": "SelfTest"
+ },
+ {
+  "regex": "createWorldDimensions\\(\\), mc\\.screen\\)",
+  "to": "createWorldDimensions())",
+  "when": "<1.21",
+  "files": "TestCompat"
+ },
+ {
+  "regex": "GenericMessageScreen",
+  "to": "GenericDirtMessageScreen",
+  "when": "<1.21",
+  "files": "TestCompat"
  }
 ]

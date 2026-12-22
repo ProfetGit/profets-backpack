@@ -14,10 +14,12 @@ import org.spongepowered.asm.mixin.injection.At;
 /** A parrot on a worn bag has something to hold on to: it stays through jumps and falls that don't hurt. */
 @Mixin(ServerPlayer.class)
 abstract class ServerPlayerMixin {
+//? if >=26.1 {
     @ModifyExpressionValue(method = "handleShoulderEntities", at = @At(value = "CONSTANT", args = "doubleValue=0.5"))
     private double profets_backpack$holdOn(double fall) {
         return Bags.worn((ServerPlayer) (Object) this).isEmpty() ? fall : 3.0;
     }
+//?}
 
     @Inject(method = "die", at = @At("TAIL"))
     private void profets_backpack$died(DamageSource source, CallbackInfo info) {

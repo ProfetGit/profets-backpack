@@ -9,6 +9,8 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -72,6 +74,18 @@ final class BagDraw {
         return redBedroll;
     }
 
+    /** An item as it looks in a frame, ready to be drawn. */
+    static ItemStackRenderState item(ItemStack stack) {
+//? if >=26.1 {
+        ItemStackRenderState item = new ItemStackRenderState();
+        Minecraft mc = Minecraft.getInstance();
+        mc.getItemModelResolver().updateForTopItem(item, stack, net.minecraft.world.item.ItemDisplayContext.FIXED, mc.level, null, 0);
+        return item;
+//?} else {
+/*        return new ItemStackRenderState(stack);
+*///?}
+    }
+
     static void part(SubmitNodeCollector out, PoseStack pose, RenderType type, ModelPart part, int light, int outline) {
         out.submitModelPart(part, pose, type, light, OverlayTexture.NO_OVERLAY, null, -1, outline);
     }
@@ -103,8 +117,13 @@ final class BagDraw {
         out.submitCustomGeometry(pose, type, (at, buffer) -> shape.accept((x0, y0, z0, u0, v0, x1, y1, z1, u1, v1, x2, y2, z2, u2, v2, x3, y3, z3, u3, v3, nx, ny, nz) -> {
             float[][] corners = {{x0, y0, z0, u0, v0}, {x3, y3, z3, u3, v3}, {x2, y2, z2, u2, v2}, {x1, y1, z1, u1, v1}};
             for (float[] c : corners) {
+//? if >=1.21 {
                 buffer.addVertex(at, c[0], c[1], c[2]).setColor(-1).setUv(c[3] / 64, c[4] / 64)
                     .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(at, nx, ny, nz);
+//?} else {
+/*                buffer.vertex(at.pose(), c[0], c[1], c[2]).color(255, 255, 255, 255).uv(c[3] / 64, c[4] / 64)
+                    .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(at.normal(), nx, ny, nz).endVertex();
+*///?}
             }
         }));
     }

@@ -40,8 +40,14 @@ public final class HeldSwing {
 
     /** Angles for {@link LanternDraw#draw}, for a pose standing at the hook. */
     static float[] angles(Player holder, PoseStack pose, Tier tier, BagModel model) {
-        Matrix4f at = new Matrix4f(pose.last().pose());
         Minecraft mc = Minecraft.getInstance();
+//? if >=1.21 {
+        Matrix4f at = new Matrix4f(pose.last().pose());
+//?} else {
+/*        // here the pose is seen from the camera: turned back into the world's own directions
+        var view = mc.gameRenderer.getMainCamera();
+        Matrix4f at = new Matrix4f().rotationX((float) Math.toRadians(view.getXRot())).rotateY((float) Math.toRadians(view.getYRot() + 180)).invert().mul(pose.last().pose());
+*///?}
         if (at.transformDirection(new Vector3f(0, 1, 0)).length() > PORTRAIT) return new float[4];
         HeldSwing s = ALL.computeIfAbsent(holder, p -> new HeldSwing());
         Vector3f hook = at.transformPosition(new Vector3f());

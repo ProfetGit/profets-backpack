@@ -79,8 +79,13 @@ public final class BagScreen extends AbstractContainerScreen<BagMenu> {
     }
 
     /** The game's own outlines of the tools the strap takes. */
+//? if >=26.1 {
     private static final List<Identifier> TOOL_GHOSTS = List.of("pickaxe", "axe", "sword", "shovel", "hoe", "spear").stream()
         .map(id -> Identifier.withDefaultNamespace("container/slot/" + id)).toList();
+//?} else {
+/*    private static final List<Identifier> TOOL_GHOSTS = List.of("pickaxe", "axe", "sword", "shovel", "hoe").stream()
+        .map(id -> Identifier.withDefaultNamespace("item/empty_slot_" + id)).toList();
+*///?}
 
     private int gadgetsEnd() {
         return BagMenu.GADGET_Y - 1 + menu.gadgetSlots() * BagMenu.GADGET_STEP;
@@ -176,6 +181,7 @@ public final class BagScreen extends AbstractContainerScreen<BagMenu> {
     }
 
 //?} else {
+//? if >=1.21 {
 /*    @Override
     protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY) {
         ItemStack stack = slot.getItem();
@@ -189,12 +195,24 @@ public final class BagScreen extends AbstractContainerScreen<BagMenu> {
         Gui.smallCount(graphics, minecraft, String.valueOf(stack.getCount()), slot.x, slot.y);
     }
 
-    @Override
+*///?}
+/*    @Override
     protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         super.extractTooltip(graphics, mouseX, mouseY);
         if (hoveredSlot == null || hoveredSlot.hasItem() || !menu.getCarried().isEmpty()) return;
         Tooltip tip = emptyTip(hoveredSlot);
         if (tip != null) graphics.setTooltipForNextFrame(font, tip.toCharSequence(minecraft), mouseX, mouseY);
+    }
+
+*///?}
+//? if <26.1 {
+/*    @Override
+    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial) {
+//? if <1.21 {
+/^        renderBackground(graphics);
+^///?}
+        super.render(graphics, mouseX, mouseY, partial);
+        renderTooltip(graphics, mouseX, mouseY);
     }
 
 *///?}

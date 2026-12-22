@@ -13,18 +13,20 @@ import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+//? if >=26.1 {
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+//?}
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -95,18 +97,27 @@ final class LanternDraw {
     private static void lamp(SubmitNodeCollector out, PoseStack pose, ItemStack lantern, int light, int outline) {
         if (!(lantern.getItem() instanceof BlockItem item)) return;
         BlockState state = item.getBlock().defaultBlockState();
+//? if >=26.1 {
         List<BlockStateModelPart> parts = new ArrayList<>();
         Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state).collectParts(RandomSource.create(42L), parts);
         parts.replaceAll(NoHandle::new);
+//?} else {
+/*
+*///?}
         pose.pushPose();
         // the pose space has y pointing down: turn the model upside down so the lantern hangs below its cap
         pose.rotate(Axis.ZP, (float) Math.PI);
         pose.translate(-0.5F, -9 / 16.0F, -0.5F);
         int lit = LightCoordsUtil.max(light, LightCoordsUtil.pack(state.getLightEmission(), 0));
+//? if >=26.1 {
         out.submitBlockModel(pose, Sheets.cutoutBlockItemSheet(), parts, new int[0], lit, OverlayTexture.NO_OVERLAY, outline);
+//?} else {
+/*        io.github.profetgit.profetsbackpack.old.client.LampDraw.draw(out, pose, state, lit);
+*///?}
         pose.popPose();
     }
 
+//? if >=26.1 {
     /** A lantern without its own handle: two flat crossed sheets on the cap that would poke through the chain's last link. */
     private record NoHandle(BlockStateModelPart part) implements BlockStateModelPart {
         @Override
@@ -143,6 +154,7 @@ final class LanternDraw {
             return part.materialFlags();
         }
     }
+//?}
 
     static ItemStack lantern(ItemStack bag) {
         return Bags.lantern(bag);
