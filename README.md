@@ -1,6 +1,6 @@
 ![Profet's Backpack](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/banner.webp)
 
-![Fabric. Minecraft 26.4 and 26.4.1.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/tags-37f7b3e7.webp)
+![Fabric, NeoForge and Forge. Minecraft 1.20.1, 1.21.1, 26.3, 26.4 and 26.4.1.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/tags-6bed3b98.webp)
 
 ![Wear it on your back. Hang a lantern from it and it swings as you run and stop.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/hero-93e320b3.webp)
 
@@ -18,15 +18,17 @@
 
 ![Tame cats nap on a set-down bag while you are near. Parrots ride on the one you wear and hold on when you jump.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/pets.webp)
 
-![Find lost backpacks: about half of the abandoned camps in new land have one, with supplies inside.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/lost.webp)
+![Find lost backpacks: about half of the abandoned camps in new land have one, with supplies inside. Minecraft 26.3 and newer.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/lost.webp)
 
 ![Seven gadgets: magnet, refill, snack, crafting, void, bigger stacks and the bedroll.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/screen.webp)
 
-![When your pockets are full, pickups go in the bag. Upgrades keep your items. Works with Trinkets and Just Enough Items.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/also-f152ba54.webp)
+![When your pockets are full, pickups go in the bag. Upgrades keep your items. Works with Trinkets, Curios and Just Enough Items.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/also-9cad36bb.webp)
 
 ![Drops as one bag when you die. Optional owner-only bags for servers. The bedroll never moves your spawn.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/facts.webp)
 
-**Install:** put the jar in the **mods** folder of the game and of the server. It needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api). Minecraft 26.4 or 26.4.1, Fabric.
+**Install:** put the jar in the **mods** folder of the game and of the server. On Fabric it also needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api).
+
+Minecraft 1.20.1 and 1.21.1 have no abandoned camps, so there are no lost backpacks to find there.
 
 It adds new items and blocks, so empty your bags before you remove the mod.
 

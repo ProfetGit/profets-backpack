@@ -8,8 +8,8 @@
     "headline": ["#FFE7B0", "#FFC46B", "#FFC46B", "#FFC46B", "#F59A3A", "#F59A3A", "#F59A3A", "#DE6A2A", "#DE6A2A", "#DE6A2A"]
   },
   "tags": {
-    "rows": [["FABRIC"], ["26.4", "26.4.1"]],
-    "alt": "Fabric. Minecraft 26.4 and 26.4.1."
+    "rows": [["FABRIC", "NEOFORGE", "FORGE"], ["1.20.1", "1.21.1", "26.3", "26.4", "26.4.1"]],
+    "alt": "Fabric, NeoForge and Forge. Minecraft 1.20.1, 1.21.1, 26.3, 26.4 and 26.4.1."
   },
   "clips": [
     {"id": "hero", "take": "mods/ProfetsBackpack/dev/page/takes/hero.mp4", "start": 0.0, "end": 5.75, "crop": [1858, 1046, 31, 0],
@@ -29,17 +29,18 @@
     {"id": "gear2", "shots": [{"shot": "mods/ProfetsBackpack/dev/page/stills/tool.png", "crop": [1180, 737, 300, 100], "title": "STRAP A TOOL", "sub": "ONE KEY SWAPS IT."}, {"shot": "mods/ProfetsBackpack/dev/page/stills/night.png", "crop": [1440, 899, 0, 560], "title": "LIGHTS THE WAY", "sub": "WORN OR IN YOUR HAND."}], "alt": "Strap a tool to the side and swap it with one key. The lantern lights the way, worn or in your hand."},
     {"id": "pets", "shots": [{"shot": "mods/ProfetsBackpack/dev/page/stills/cat.png", "crop": [1120, 699, 380, 317], "title": "CATS NAP ON IT", "sub": "TAME ONES, WITH YOU NEAR."}, {"shot": "mods/ProfetsBackpack/dev/page/stills/parrot.png", "crop": [1281, 800, 320, 0], "title": "PARROTS RIDE", "sub": "THEY HOLD ON AS YOU JUMP."}], "alt": "Tame cats nap on a set-down bag while you are near. Parrots ride on the one you wear and hold on when you jump."},
     {"id": "show", "shots": [{"shot": "mods/ProfetsBackpack/dev/page/stills/poke.png", "crop": [1000, 624, 450, 330], "title": "SEE INSIDE", "sub": "YOUR ITEMS POKE OUT."}, {"shot": "mods/ProfetsBackpack/dev/page/stills/stand.png", "crop": [1345, 840, 220, 140], "title": "HANG IT UP", "sub": "FITS ON ARMOUR STANDS."}], "alt": "Open a set-down bag and your items poke out. Hang a bag on an armour stand."},
-    {"id": "lost", "shots": [{"shot": "mods/ProfetsBackpack/dev/page/stills/lost.png", "crop": [1760, 991, 100, 40], "title": "FIND LOST BACKPACKS", "sub": "SOME ABANDONED CAMPS HAVE ONE. KEEP IT."}], "alt": "Find lost backpacks: about half of the abandoned camps in new land have one, with supplies inside."},
+    {"id": "lost", "shots": [{"shot": "mods/ProfetsBackpack/dev/page/stills/lost.png", "crop": [1760, 991, 100, 40], "title": "FIND LOST BACKPACKS", "sub": "SOME ABANDONED CAMPS HAVE ONE. KEEP IT."}], "alt": "Find lost backpacks: about half of the abandoned camps in new land have one, with supplies inside. Minecraft 26.3 and newer."},
     {"id": "screen", "shots": [{"shot": "mods/ProfetsBackpack/dev/page/stills/screen.png", "crop": [1669, 940, 50, 65], "title": "SEVEN GADGETS", "sub": "MAGNET, REFILL, SNACK, CRAFTING, VOID, BIG STACKS, BED."}], "alt": "Seven gadgets: magnet, refill, snack, crafting, void, bigger stacks and the bedroll."}
   ],
   "strips": {
-    "also": {"cols": [["FULL POCKETS", "GO IN THE BAG"], ["UPGRADES KEEP", "YOUR ITEMS"], ["WORKS WITH", "TRINKETS AND JEI"]],
-             "alt": "When your pockets are full, pickups go in the bag. Upgrades keep your items. Works with Trinkets and Just Enough Items."},
+    "also": {"cols": [["FULL POCKETS", "GO IN THE BAG"], ["UPGRADES KEEP", "YOUR ITEMS"], ["WORKS WITH", "TRINKETS, CURIOS, JEI"]],
+             "alt": "When your pockets are full, pickups go in the bag. Upgrades keep your items. Works with Trinkets, Curios and Just Enough Items."},
     "facts": {"cols": [["DROPS AS ONE BAG", "WHEN YOU DIE"], ["OPTIONAL: OWNER-ONLY", "BAGS FOR SERVERS"], ["BEDROLL NEVER", "MOVES YOUR SPAWN"]],
               "alt": "Drops as one bag when you die. Optional owner-only bags for servers. The bedroll never moves your spawn."}
   },
   "install": [
-    "**Install:** put the jar in the **mods** folder of the game and of the server. It needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api). Minecraft 26.4 or 26.4.1, Fabric.",
+    "**Install:** put the jar in the **mods** folder of the game and of the server. On Fabric it also needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api).",
+    "Minecraft 1.20.1 and 1.21.1 have no abandoned camps, so there are no lost backpacks to find there.",
     "It adds new items and blocks, so empty your bags before you remove the mod.",
     "Mod by **Profet**, developed with the help of an AI assistant."
   ],
