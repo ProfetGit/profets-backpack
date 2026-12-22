@@ -41,7 +41,7 @@ Mod by **Profet**, developed with the help of an AI assistant.
 </p>
 
 <p align="center">
-<a href="https://url-shortener.curseforge.com/REPLACE-AFTER-PROJECT-EXISTS"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/bisecthosting-banner.webp" alt="Get 25% off your first month at BisectHosting" width="836"></a>
+<a href="https://url-shortener.curseforge.com/HCd3V"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/bisecthosting-banner.webp" alt="Get 25% off your first month at BisectHosting" width="836"></a>
 </p>
 
 The BisectHosting link is an affiliate link: 25% off your first month, and I get a small commission.

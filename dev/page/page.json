@@ -2,7 +2,7 @@
   "name": "Profet's Backpack",
   "repo": "profets-backpack",
   "promo_page": "profets_backpack",
-  "bisect": "REPLACE-AFTER-PROJECT-EXISTS",
+  "bisect": "HCd3V",
   "theme": {
     "ink": "#0F1D28", "panel": "#34566B", "panel_hi": "#4F7791", "panel_lo": "#284459",
     "headline": ["#FFE7B0", "#FFC46B", "#FFC46B", "#FFC46B", "#F59A3A", "#F59A3A", "#F59A3A", "#DE6A2A", "#DE6A2A", "#DE6A2A"]
