@@ -1,8 +1,8 @@
 ![Profet's Backpack](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/banner.webp)
 
-![Fabric. Minecraft 26.4.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/tags.webp)
+![Fabric. Minecraft 26.4 and 26.4.1.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/tags-37f7b3e7.webp)
 
-![Wear it on your back. Hang a lantern from it and it swings as you run and stop.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/hero-b8725396.webp)
+![Wear it on your back. Hang a lantern from it and it swings as you run and stop.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/hero-93e320b3.webp)
 
 ![Features](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/desc/title-features.webp)
 
@@ -12,11 +12,11 @@
 
 ![Sleep anywhere: the bedroll gadget rolls out beside the bag and rolls itself up again.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/bed.webp)
 
-![Magnet, refill and crafting gadgets. Strap a tool to the side. Upgrades keep your items.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/also-389ba98e.webp)
+![Magnet, refill, snack and crafting gadgets. Strap a tool to the side. Upgrades keep your items.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/also-bd778034.webp)
 
 ![Drops as one bag when you die. Optional owner-only bags for servers. The bedroll never moves your spawn.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/facts.webp)
 
-**Install:** put the jar in the **mods** folder of the game and of the server. It needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api). Minecraft 26.4, Fabric.
+**Install:** put the jar in the **mods** folder of the game and of the server. It needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api). Minecraft 26.4 or 26.4.1, Fabric.
 
 It adds new items and blocks, so empty your bags before you remove the mod.
 

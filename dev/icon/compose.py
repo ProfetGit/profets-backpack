@@ -18,7 +18,7 @@ SPR = HERE / "sprites"
 CHIP = ROOT.parents[1] / "tools/Description-Kit/dev/sprites/promo/chip_clientserver.png"
 FRAMES = sorted((HERE / "frames").glob("frame_*.png"))
 PLATE, INK, BORDER = "#34566B", "#0F1D28", "#2A465A"
-CENTRE = (1278, 1180)                    # render px that sits at the middle of the art
+CENTRE = (1200, 1255)                    # render px that sits at the middle of the art
 PPU = 48                                 # render px per model unit
 STILL = 0
 
@@ -67,9 +67,9 @@ def corner_mask(w, h, grid, cut):
     return m.resize((w, h), Image.NEAREST)
 
 
-ICON_AT = (270, 240)
-BANNER_AT = (1222, 252)
-TILE_AT = (148, 166)
+ICON_AT = (256, 252)
+BANNER_AT = (1230, 250)
+TILE_AT = (146, 166)
 
 
 def icon_one(i):

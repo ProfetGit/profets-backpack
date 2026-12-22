@@ -1,4 +1,4 @@
-// Release art scene for Profet's Backpack: the approved netherite bag with its lantern (dev/art/designs/final/netherite_lantern.bbmodel,
+// Release art scene for Profet's Backpack: the netherite bag of the game with its lantern (dev/icon/bag.bbmodel, written by model.py,
 // opened read only in its own tab by tools/Assets/bb.py). Only the lantern swings; the bag stands still.
 // Frames: 60 fps, transparent, a three-quarter view from the front left. Run: eval this file, then PBA.render(first, last, res, dir).
 window.PBA = (() => {
@@ -7,9 +7,10 @@ window.PBA = (() => {
   let PITCH = 23, YAW = 36;
   let ZOOM = 1;
   const grp = n => Group.all.find(g => g.name === n);
+  const shown = c => { for (let o = c; o && o !== 'root'; o = o.parent) if (o.visibility === false) return false; return true; };
   function bounds() {
     const b = { min: [1e9, 1e9, 1e9], max: [-1e9, -1e9, -1e9] };
-    Cube.all.forEach(c => {
+    Cube.all.filter(shown).forEach(c => {
       for (let i = 0; i < 3; i++) { b.min[i] = Math.min(b.min[i], c.from[i], c.to[i]); b.max[i] = Math.max(b.max[i], c.from[i], c.to[i]); }
     });
     return b;
@@ -31,13 +32,12 @@ window.PBA = (() => {
     p.controls.update();
     return JSON.stringify({ target: t, bounds: b });
   }
-  // the lantern as a loose two-link pendulum: the arm group swings, the lamp trails it
+  // as in the game: the chain swings as one piece, the lamp trails it at its end
   function pose(t) {
     const w = 2 * Math.PI * t / LEN;
-    const lan = grp('lantern'), low = grp('chain_low'), lamp = grp('lamp');
+    const lan = grp('lantern'), lamp = grp('lamp');
     lan.rotation = [8 * Math.sin(w), 0, 3 * Math.sin(w - 1.2)];
-    low.rotation = [6 * Math.sin(w - 0.9), 0, 2 * Math.sin(w - 2.0)];
-    lamp.rotation = [5 * Math.sin(w - 1.7), 0, 2 * Math.sin(w - 2.6)];
+    lamp.rotation = [7 * Math.sin(w - 1.7), 0, 2 * Math.sin(w - 2.6)];
     Canvas.updateAllBones();
   }
   function render(first, last, res, dir) {

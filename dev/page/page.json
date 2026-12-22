@@ -8,8 +8,8 @@
     "headline": ["#FFE7B0", "#FFC46B", "#FFC46B", "#FFC46B", "#F59A3A", "#F59A3A", "#F59A3A", "#DE6A2A", "#DE6A2A", "#DE6A2A"]
   },
   "tags": {
-    "rows": [["FABRIC"], ["26.4"]],
-    "alt": "Fabric. Minecraft 26.4."
+    "rows": [["FABRIC"], ["26.4", "26.4.1"]],
+    "alt": "Fabric. Minecraft 26.4 and 26.4.1."
   },
   "clips": [
     {"id": "hero", "take": "mods/ProfetsBackpack/dev/page/takes/hero.mp4", "start": 0.0, "end": 5.75, "crop": [1858, 1046, 31, 0],
@@ -26,13 +26,13 @@
      "alt": "Sleep anywhere: the bedroll gadget rolls out beside the bag and rolls itself up again."}
   ],
   "strips": {
-    "also": {"cols": [["MAGNET, REFILL,", "CRAFTING GADGETS"], ["STRAP A TOOL", "TO THE SIDE"], ["UPGRADES KEEP", "YOUR ITEMS"]],
-             "alt": "Magnet, refill and crafting gadgets. Strap a tool to the side. Upgrades keep your items."},
+    "also": {"cols": [["MAGNET, REFILL,", "SNACKS, CRAFTING"], ["STRAP A TOOL", "TO THE SIDE"], ["UPGRADES KEEP", "YOUR ITEMS"]],
+             "alt": "Magnet, refill, snack and crafting gadgets. Strap a tool to the side. Upgrades keep your items."},
     "facts": {"cols": [["DROPS AS ONE BAG", "WHEN YOU DIE"], ["OPTIONAL: OWNER-ONLY", "BAGS FOR SERVERS"], ["BEDROLL NEVER", "MOVES YOUR SPAWN"]],
               "alt": "Drops as one bag when you die. Optional owner-only bags for servers. The bedroll never moves your spawn."}
   },
   "install": [
-    "**Install:** put the jar in the **mods** folder of the game and of the server. It needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api). Minecraft 26.4, Fabric.",
+    "**Install:** put the jar in the **mods** folder of the game and of the server. It needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api). Minecraft 26.4 or 26.4.1, Fabric.",
     "It adds new items and blocks, so empty your bags before you remove the mod.",
     "Mod by **Profet**, developed with the help of an AI assistant."
   ],

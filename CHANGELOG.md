@@ -2,8 +2,13 @@
 
 ## 1.11.1
 First public release.
-- The netherite backpack has a seventh gadget slot, so every gadget fits.
-- Deep Pockets is now called Deep Pockets Gadget, so searching for "gadget" finds it.
+- Backpacks in leather, iron and netherite, in all 16 dyes. Wear one on your back, set it down like a chest or hang it on an armour stand. Upgrades keep your items.
+- Hang a lantern on it: it swings as you move and lights the way, on your back and in your hand.
+- Strap a tool to the side and press V to swap it with the one in your hand.
+- Gadgets: Magnet, Refill, Crafting, Snack, Void, Deep Pockets and Bedroll. A netherite backpack fits them all.
+- When your inventory is full, things you walk over go into the backpack you wear.
+- When you die it drops as one bag with everything inside.
+- Works with Trinkets and Just Enough Items, both optional.
 
 ## 1.11.0
 - New Snack Gadget: feeds you plain food from the backpack when you are hungry. It wastes nothing and leaves golden apples, stews with effects and bad food alone.
