@@ -17,4 +17,5 @@ dev/art/leather_compare.png
 __pycache__/
 dev/art/polish2/shots/
 dev/art/polish2/rounds/
-dev/compat/*.jar
+dev/compat/**/*.jar
+dev/compat/*-*/

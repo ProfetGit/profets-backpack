@@ -24,9 +24,15 @@ public final class ShaderPatcher {
 
     private static final Map<Identifier, Patch> PATCHES = Map.of(
         Identifier.withDefaultNamespace("core/terrain"), new Patch(
+//? if >=26.4 {
             "vertexColor = vertexData.color * sample_lightmap(Sampler2, vertexData.UV2);",
             "vertexColor = vertexData.color * pb_lightmap(pos, vertexData.UV2);",
             "vec2(16.0 / 255.0, 0.0)", "sample_lightmap(Sampler2, uv)"),
+//?} else {
+/*            "vertexColor = Color * sample_lightmap(Sampler2, UV2);",
+            "vertexColor = Color * pb_lightmap(pos, vec2(UV2) / 256.0 + vec2(0.5 / 16.0));",
+            "vec2(16.0 / 256.0, 0.5 / 16.0)", "texture(Sampler2, clamp(uv, vec2(0.5 / 16.0), vec2(15.5 / 16.0)))"),
+*///?}
         Identifier.fromNamespaceAndPath("sodium", "blocks/block_layer_opaque"), new Patch(
             "v_Color = _vert_color * texture(u_LightTex, _vert_tex_light_coord);",
             "v_Color = _vert_color * pb_lightmap(position, _vert_tex_light_coord);",
@@ -51,6 +57,7 @@ public final class ShaderPatcher {
         return fragmentShader != null && PATCHES.containsKey(fragmentShader);
     }
 
+//? if >=26.4 {
     public static CompiledRenderPipeline.Pending compile(RenderPipeline pipeline, ShaderSource source,
                                                          Function<ShaderSource, CompiledRenderPipeline.Pending> compiler) {
         Identifier shader = pipeline.getShaders().get(ShaderType.FRAGMENT);
@@ -66,6 +73,24 @@ public final class ShaderPatcher {
             patching.missed ? "doesn't look like the shader this version knows" : "did not compile with the light added");
         return compiler.apply(source);
     }
+//?} else {
+/*    public static java.util.concurrent.CompletableFuture<CompiledRenderPipeline.Pending> compile(RenderPipeline pipeline, ShaderSource source,
+            Function<ShaderSource, java.util.concurrent.CompletableFuture<CompiledRenderPipeline.Pending>> compiler) {
+        Identifier shader = pipeline.getShaders().get(ShaderType.FRAGMENT);
+        if (!wants(shader) || SKIPPED.contains(shader.toString())) return compiler.apply(source);
+        Patching patching = new Patching(source);
+        return compiler.apply(patching).thenCompose(pending -> {
+            if (!patching.missed && pending != CompiledRenderPipeline.Pending.NULL) {
+                PATCHED.add(shader.toString());
+                return java.util.concurrent.CompletableFuture.completedFuture(pending);
+            }
+            SKIPPED.add(shader.toString());
+            ProfetsBackpackClient.LOG.warn("Lantern light falls back to light blocks: {} {}", shader,
+                patching.missed ? "doesn't look like the shader this version knows" : "did not compile with the light added");
+            return compiler.apply(source);
+        });
+    }
+*///?}
 
     static String vertex(String text, Patch p) {
         if (!once(text, MAIN) || !once(text, p.lit)) return null;

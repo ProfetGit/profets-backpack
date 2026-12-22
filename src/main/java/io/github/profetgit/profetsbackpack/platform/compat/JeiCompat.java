@@ -1,7 +1,6 @@
-package io.github.profetgit.profetsbackpack.platform.fabric;
+package io.github.profetgit.profetsbackpack.platform.compat;
 
 import io.github.profetgit.profetsbackpack.client.BagScreen;
-
 import io.github.profetgit.profetsbackpack.ProfetsBackpack;
 import io.github.profetgit.profetsbackpack.bag.BagMenu;
 import io.github.profetgit.profetsbackpack.bag.Bags;
@@ -10,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import mezz.jei.api.IModPlugin;
+import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.recipe.transfer.IRecipeTransferInfo;
@@ -26,6 +26,7 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 /** Just Enough Items, when it is there (it loads this class itself): its plus button fills the bag's crafting grid, from the bag and the inventory. */
+@JeiPlugin
 public final class JeiCompat implements IModPlugin {
     public static IJeiRuntime runtime;
 

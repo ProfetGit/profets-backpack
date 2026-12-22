@@ -8,8 +8,10 @@ import io.github.profetgit.profetsbackpack.bag.BagMenu;
 import io.github.profetgit.profetsbackpack.bag.Bags;
 import io.github.profetgit.profetsbackpack.bag.Life;
 import io.github.profetgit.profetsbackpack.bag.Messages;
+import io.github.profetgit.profetsbackpack.bag.OtherSlot;
 import io.github.profetgit.profetsbackpack.bag.OwnBackStore;
 import io.github.profetgit.profetsbackpack.platform.Platform;
+import io.github.profetgit.profetsbackpack.platform.compat.CurioSlot;
 import java.nio.file.Path;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
@@ -139,5 +141,10 @@ public final class ForgeEntry implements Platform {
     @Override
     public BackStore back() {
         return back;
+    }
+
+    @Override
+    public OtherSlot otherSlot() {
+        return isModLoaded(CurioSlot.MOD) ? new CurioSlot() : null;
     }
 }

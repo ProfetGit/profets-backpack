@@ -44,9 +44,17 @@ tasks.withType<JavaCompile>().configureEach {
 
 repositories {
     mavenCentral()
+    exclusiveContent {
+        forRepository { maven("https://api.modrinth.com/maven") }
+        filter { includeGroup("maven.modrinth") }
+    }
 }
 
 dependencies {
+    // optional, used only when installed: the back slot of Curios or Trinkets, Just Enough Items' plus button
+    compileOnly("maven.modrinth:curios:${if (mc == "26.4") "kSx3HRFK" else "bSnCUKKF"}")
+    compileOnly("maven.modrinth:trinkets-updated:${if (mc == "26.4") "vL6jFN3i" else "lVR1OKgV"}")
+    compileOnly("maven.modrinth:jei:${if (mc == "26.4") "dxwMsmOi" else "h0ChCCm1"}")
     testImplementation(platform("org.junit:junit-bom:5.13.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

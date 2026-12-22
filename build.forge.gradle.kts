@@ -68,7 +68,7 @@ tasks.processResources {
 
 tasks.named<Jar>("jar") {
     manifest {
-        attributes["MixinConfigs"] = "$modId.mixins.json"
+        attributes["MixinConfigs"] = "$modId.mixins.json,$modId.iris.mixins.json"
     }
     from(rootProject.file("LICENSE"))
 }

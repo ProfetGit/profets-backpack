@@ -58,7 +58,7 @@ public final class LanternLight {
         }
         if (level == null || mc.player == null) return;
         boolean pack = ShaderPacks.inUse();
-        gpu = !pack && !BLOCKS && ShaderPatcher.works(Platform.get().isModLoaded("sodium"));
+        gpu = !pack && !BLOCKS && works();
         tell(pack);
         for (int i = 0; i < GLOWS.size(); i++) GLOWS.get(i).target = 0f;
         if (!gpu) return;
@@ -70,6 +70,24 @@ public final class LanternLight {
         }
     }
 
+//? if >=26.1 {
+    private static boolean works() {
+        return ShaderPatcher.works(Platform.get().isModLoaded("sodium"));
+    }
+
+    private static boolean failed() {
+        return ShaderPatcher.failed();
+    }
+//?} else {
+/*    private static boolean works() {
+        return OldLight.works();
+    }
+
+    private static boolean failed() {
+        return OldLight.failed();
+    }
+*///?}
+
     private static void shine(LivingEntity wearer) {
         int light = Bags.light(Bags.shining(wearer));
         if (light <= 0) return;
@@ -80,7 +98,7 @@ public final class LanternLight {
 
     /** Says which lanterns the server should still light with blocks for this player. */
     private static void tell(boolean pack) {
-        if (!gpu && !pack && !BLOCKS && !ShaderPatcher.failed() && ++waited < PATIENCE) return;
+        if (!gpu && !pack && !BLOCKS && !failed() && ++waited < PATIENCE) return;
         int mode = gpu ? 0 : pack && HeldLight.asked() ? LightModePayload.OTHERS : LightModePayload.OWN | LightModePayload.OTHERS;
         if (mode == sent) return;
         sent = mode;

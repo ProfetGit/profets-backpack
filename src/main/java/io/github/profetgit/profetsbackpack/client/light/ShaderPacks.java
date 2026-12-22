@@ -15,7 +15,7 @@ final class ShaderPacks {
     }
 
     private static BooleanSupplier find() {
-        if (!Platform.get().isModLoaded("iris")) return () -> false;
+        if (!Platform.get().isModLoaded("iris") && !Platform.get().isModLoaded("oculus")) return () -> false;
         try {
             Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
             Object iris = api.getMethod("getInstance").invoke(null);

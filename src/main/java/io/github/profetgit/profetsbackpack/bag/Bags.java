@@ -97,7 +97,7 @@ public final class Bags {
         return OTHER != null && wearer instanceof Player player ? OTHER.worn(player) : ItemStack.EMPTY;
     }
 
-    /** Puts a bag on an empty back: into Trinkets' back slot where there is one, else into our own. */
+    /** Puts a bag on an empty back: into Trinkets' or Curios' back slot where there is one, else into our own. */
     static void wear(LivingEntity wearer, ItemStack bag) {
         if (OTHER != null && wearer instanceof Player player && OTHER.put(player, bag)) return;
         put(wearer, bag);
@@ -116,7 +116,7 @@ public final class Bags {
         return OTHER != null && wearer instanceof Player player ? OTHER.take(player) : ItemStack.EMPTY;
     }
 
-    /** Whether Trinkets' back slot stands in for ours. */
+    /** Whether Trinkets' or Curios' back slot stands in for ours. */
     public static boolean slotElsewhere(Player player) {
         return OTHER != null && OTHER.has(player);
     }

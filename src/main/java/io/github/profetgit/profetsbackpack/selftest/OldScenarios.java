@@ -8,6 +8,7 @@ import io.github.profetgit.profetsbackpack.bag.Bags;
 import io.github.profetgit.profetsbackpack.bag.Comp;
 import io.github.profetgit.profetsbackpack.bag.Gadgets;
 import io.github.profetgit.profetsbackpack.bag.Tier;
+import io.github.profetgit.profetsbackpack.client.light.LanternLight;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -61,6 +62,9 @@ final class OldScenarios {
         if (all || only.contains("bedroll")) bedroll(s);
         if (all || only.contains("ui")) ui(s);
         if (all || only.contains("death")) death(s);
+        if (all || only.contains("glow")) glow(s);
+        if (only.contains("trinkets") || only.contains("curios")) otherSlot(s);
+        if (only.contains("jei")) JeiScene.jei(s, OldScenarios::openKey);
         return s;
     }
 
@@ -317,8 +321,8 @@ final class OldScenarios {
             Bags.put(sp(server), bag);
         }).waitTicks(40)
             .check("lantern: the ground around the wearer is lit", mc -> {
-                int light = mc.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, mc.player.blockPosition());
-                return light >= 12 ? null : "light " + light;
+                int light = LanternLight.light(mc.player.blockPosition(), 0) & 0xFF;
+                return light >= 12 * 16 ? null : "light " + light;
             })
             .run(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK)).waitTicks(20)
             .capture("lantern-still", 1).waitTicks(5)
@@ -328,9 +332,69 @@ final class OldScenarios {
         s.run(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON))
             .server(server -> Bags.put(sp(server), ItemStack.EMPTY)).waitTicks(20)
             .check("lantern: dark again without the bag", mc -> {
-                int light = mc.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, mc.player.blockPosition());
+                int light = LanternLight.light(mc.player.blockPosition(), 0) & 0xFF;
                 return light == 0 ? null : "light " + light;
             });
+    }
+
+    /** At night with the lantern on: smooth light drawn by the graphics card, no light blocks; a shader pack or the fallback on request. */
+    private static void glow(Script s) {
+        s.server(server -> {
+            clean(server);
+            command(server, "gamerule doDaylightCycle false");
+            command(server, "time set midnight");
+            command(server, "tp @p 0.5 " + ground + " 0.5 0 12");
+            command(server, "fill 4 " + ground + " 8 4 " + (ground + 3) + " 14 minecraft:stone");
+            command(server, "summon pig 3 " + ground + " 6 {NoAI:1b}");
+            ItemStack bag = bag(Tier.IRON);
+            Bags.LANTERN.set(bag, List.of(new ItemStack(Items.LANTERN)));
+            Bags.put(sp(server), bag);
+        }).run(mc -> {
+            mc.options.hideGui = true;
+            mc.options.bobView().set(false);
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        }).waitTicks(60).check("glow: light drawn as expected", mc -> {
+            String pack = System.getProperty("profets_backpack.selftest.light", "gpu");
+            int want = pack.equals("gpu") ? 0 : pack.equals("held") ? 2 : 3;
+            boolean block = mc.level.getBlockState(mc.player.blockPosition().above()).is(net.minecraft.world.level.block.Blocks.LIGHT);
+            return LanternLight.mode() == want && LanternLight.onGpu() == (want == 0) && block == (want == 3) ? null
+                : "mode " + LanternLight.mode() + ", gpu " + LanternLight.onGpu() + ", light block " + block;
+        }).capture("glow-still", 1).waitTicks(5)
+            .run(mc -> mc.options.keyUp.setDown(true)).waitTicks(5).capture("glow-walk", 150).waitTicks(50);
+        frames(s);
+        s.run(mc -> {
+            mc.options.keyUp.setDown(false);
+            mc.options.hideGui = false;
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+        }).server(server -> {
+            command(server, "kill @e[type=pig]");
+            clean(server);
+        }).waitTicks(10);
+    }
+
+    /** With Trinkets or Curios in: the bag sits in its back slot and works from there. Run with that addon. */
+    private static void otherSlot(Script s) {
+        fresh(s);
+        check(s, "other slot: there is one", "true", server -> Bags.slotElsewhere(sp(server)));
+        wearFromHand(s);
+        check(s, "other slot: using the bag puts it there", "true/true/true", server -> {
+            ServerPlayer p = sp(server);
+            return Bags.isBag(Bags.worn(p)) + "/" + io.github.profetgit.profetsbackpack.platform.Platform.get().back().get(p).isEmpty() + "/" + p.getMainHandItem().isEmpty();
+        });
+        same(s, "other slot: wearing");
+        openKey(s);
+        s.check("other slot: the key opens it", mc -> mc.player.containerMenu instanceof BagMenu menu && menu.getSlot(0).getItem().is(Items.DIAMOND) ? null : "not open");
+        click(s, menu -> 0, 0, ClickType.QUICK_MOVE);
+        s.run(mc -> mc.player.closeContainer()).waitTicks(5);
+        check(s, "other slot: taking things out is kept", "5/0", server -> carried(sp(server), Items.DIAMOND) + "/" + Comp.filled(Bags.CONTENTS, Bags.worn(sp(server))).size());
+        s.check("other slot: the client knows too", mc -> Comp.filled(Bags.CONTENTS, Bags.worn(mc.player)).isEmpty() ? null : "old contents")
+            .run(mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player))).waitTicks(10).capture("otherslot-inventory", 1).waitTicks(4)
+            .run(mc -> mc.setScreen(null)).waitTicks(4)
+            .run(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK)).waitTicks(10).capture("otherslot-worn", 1).waitTicks(4)
+            .run(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        kill(s);
+        same(s, "other slot: death");
+        s.check("other slot: back empty after death", mc -> !worn(mc) ? null : "still worn");
     }
 
     private static void hopper(Script s) {

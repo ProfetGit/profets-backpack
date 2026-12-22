@@ -52,7 +52,12 @@ public final class LightMap {
     private LightMap() {}
 
     private static boolean blocks(BlockState state) {
+//? if >=26.1 {
         return !state.isAir() && (state.isSolidRender() || state.getLightDampening() >= 15);
+//?} else {
+/*        var nowhere = net.minecraft.world.level.EmptyBlockGetter.INSTANCE;
+        return !state.isAir() && (state.isSolidRender(nowhere, BlockPos.ZERO) || state.getLightBlock(nowhere, BlockPos.ZERO) >= 15);
+*///?}
     }
 
     public static void changed(BlockPos pos, BlockState before, BlockState after) {

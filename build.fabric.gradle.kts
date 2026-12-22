@@ -17,11 +17,9 @@ repositories {
 }
 
 dependencies {
-    if (mc == "26.4") {
-        // optional: only its back slot is used, and only when it is installed
-        compileOnly("maven.modrinth:trinkets-updated:4.3.1+26.4")
-        compileOnly("maven.modrinth:jei:91ezNmj9") // 32.5.0.18 for Fabric 26.4
-    }
+    // optional, used only when installed: Trinkets' back slot, Just Enough Items' plus button
+    compileOnly("maven.modrinth:trinkets-updated:${if (mc == "26.4") "vL6jFN3i" else "lVR1OKgV"}")
+    compileOnly("maven.modrinth:jei:${if (mc == "26.4") "91ezNmj9" else "E9rh5OqA"}")
     minecraft("com.mojang:minecraft:$mc")
     implementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
     implementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric_api")}")

@@ -20,7 +20,7 @@
       "io.github.profetgit.profetsbackpack.platform.fabric.FabricClientEntry"
     ],
     "jei_mod_plugin": [
-      "io.github.profetgit.profetsbackpack.platform.fabric.JeiCompat"
+      "io.github.profetgit.profetsbackpack.platform.compat.JeiCompat"
     ]
   },
   "mixins": [

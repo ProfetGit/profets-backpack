@@ -12,6 +12,7 @@ import io.github.profetgit.profetsbackpack.bag.Messages;
 import io.github.profetgit.profetsbackpack.bag.OtherSlot;
 import io.github.profetgit.profetsbackpack.bag.OwnBackStore;
 import io.github.profetgit.profetsbackpack.platform.Platform;
+import io.github.profetgit.profetsbackpack.platform.compat.TrinketSlot;
 import java.nio.file.Path;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
@@ -101,10 +102,7 @@ public final class FabricEntry implements ModInitializer, Platform {
     }
 
     private static OtherSlot trinkets() {
-//? if >=26.4 {
-        if (FabricLoader.getInstance().isModLoaded("trinkets_updated")) return new TrinketSlot();
-//?}
-        return null;
+        return FabricLoader.getInstance().isModLoaded(TrinketSlot.MOD) ? new TrinketSlot() : null;
     }
 
     @Override

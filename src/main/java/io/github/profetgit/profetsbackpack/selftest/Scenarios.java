@@ -59,7 +59,7 @@ final class Scenarios {
         if (only.equals("all") || only.contains("death")) death(s);
         if (only.contains("tiers")) tiers(s);
         if (only.contains("lantern")) lantern(s);
-//? if >=26.4 {
+//? if >=26.1 {
         if (only.contains("swing")) LanternScenes.swing(s);
         if (only.contains("glow")) LanternScenes.glow(s);
         if (only.contains("inhand")) LanternScenes.inhand(s);
@@ -71,8 +71,8 @@ final class Scenarios {
         if (only.contains("snack")) GadgetScenes.snack(s);
         if (only.contains("refill")) GadgetScenes.refill(s);
         if (only.contains("pack")) PackScenes.pack(s);
-//? if fabric && >=26.4 {
-        if (only.contains("jei")) JeiScene.jei(s);
+//? if !forge {
+        if (only.contains("jei")) JeiScene.jei(s, Scenarios::openKey);
 //?}
         if (only.contains("trinkets")) PackScenes.trinkets(s);
         if (only.contains("button")) ExtraScenes.button(s);
@@ -122,7 +122,7 @@ final class Scenarios {
                 var host = mc.level.players().stream().filter(p -> p != mc.player).findFirst().orElse(null);
                 if (host == null) return "no host";
                 BlockPos at = host.blockPosition();
-//? if >=26.4 {
+//? if >=26.1 {
                 int light = io.github.profetgit.profetsbackpack.client.light.LanternLight.light(at, 0) >> 4;
                 boolean block = mc.level.getBlockState(at.above()).is(net.minecraft.world.level.block.Blocks.LIGHT);
                 return light >= 12 && !block ? null : "light " + light + ", light block " + block;

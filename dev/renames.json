@@ -1,5 +1,33 @@
 [
  {
+  "regex": "mezz\\.jei\\.api\\.recipe\\.types\\.IRecipeType\\b",
+  "to": "mezz.jei.api.recipe.RecipeType",
+  "when": "<26.1"
+ },
+ {
+  "from": "IRecipeType",
+  "to": "RecipeType",
+  "when": "<26.1",
+  "files": "JeiCompat"
+ },
+ {
+  "from": "addCraftingStation",
+  "to": "addRecipeCatalysts",
+  "when": "<26.1"
+ },
+ {
+  "regex": "RecipeHolder<CraftingRecipe>",
+  "to": "CraftingRecipe",
+  "when": "<1.21",
+  "files": "JeiCompat"
+ },
+ {
+  "regex": "import net\\.minecraft\\.world\\.item\\.crafting\\.RecipeHolder;\\n",
+  "to": "",
+  "when": "<1.21",
+  "files": "JeiCompat"
+ },
+ {
   "regex": ", Slot\\.Section\\.\\w+\\)",
   "to": ")",
   "when": "<26.4"
@@ -512,5 +540,7 @@
   "to": "GenericDirtMessageScreen",
   "when": "<1.21",
   "files": "TestCompat"
- }
+ },
+ {"regex": "com\\.mojang\\.blaze3d\\.pipeline\\.(RenderPipeline|ShaderSource)\\b", "to": "com.mojang.renderpearl.api.pipeline.$1", "when": ">=26.1 <26.4", "groups": "1"},
+ {"regex": "com\\.mojang\\.blaze3d\\.pipeline\\.PipelineBuilder\\b", "to": "com.mojang.renderpearl.frontend.shaders.PipelineBuilder", "when": ">=26.1 <26.4"}
 ]

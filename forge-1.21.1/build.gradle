@@ -34,12 +34,18 @@ minecraft {
 
 repositories {
     mavenCentral()
+    exclusiveContent {
+        forRepository { maven { url 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
 }
 
 jarJar.enable()
 
 dependencies {
     minecraft 'net.minecraftforge:forge:1.21.1-52.1.16'
+    // optional, used only when installed: Just Enough Items' plus button
+    compileOnly 'maven.modrinth:jei:K0i4bPez'
     compileOnly(annotationProcessor('io.github.llamalad7:mixinextras-common:0.4.1'))
     implementation(jarJar('io.github.llamalad7:mixinextras-forge:0.4.1')) { jarJar.ranged(it, '[0.4.1,)') }
 }
@@ -69,13 +75,13 @@ processResources {
 
 jar {
     from(rootProject.file('../LICENSE'))
-    manifest { attributes 'MixinConfigs': 'profets_backpack.mixins.json' }
+    manifest { attributes 'MixinConfigs': 'profets_backpack.mixins.json,profets_backpack.iris.mixins.json' }
 }
 
 tasks.jarJar.configure {
     archiveClassifier = ''
     from(rootProject.file('../LICENSE'))
-    manifest { attributes 'MixinConfigs': 'profets_backpack.mixins.json' }
+    manifest { attributes 'MixinConfigs': 'profets_backpack.mixins.json,profets_backpack.iris.mixins.json' }
     finalizedBy 'publishForTests'
 }
 tasks.named('assemble') { dependsOn 'jarJar' }

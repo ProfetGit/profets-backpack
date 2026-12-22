@@ -69,8 +69,8 @@
             "ui"
           ]
         },
-        {"mc": "26.4", "loader": ["neoforge", "forge"], "scenes": ["smoke", "wear", "place", "death", "tiers", "lantern", "hopper", "armour", "magnet", "refill", "pack", "button", "bedroll", "ui"]},
-        {"mc": "26.3", "loader": ["fabric", "neoforge", "forge"], "scenes": ["smoke", "wear", "place", "death", "tiers", "lantern", "hopper", "armour", "magnet", "refill", "pack", "button", "bedroll", "ui"]},
+        {"mc": "26.4", "loader": ["neoforge", "forge"], "scenes": ["smoke", "wear", "place", "death", "tiers", "lantern", "glow", "hopper", "armour", "magnet", "refill", "pack", "button", "bedroll", "ui"]},
+        {"mc": "26.3", "loader": ["fabric", "neoforge", "forge"], "scenes": ["smoke", "wear", "place", "death", "tiers", "lantern", "glow", "hopper", "armour", "magnet", "refill", "pack", "button", "bedroll", "ui"]},
         {"mc": "1.21.1", "loader": ["fabric", "neoforge", "forge"], "scenes": ["all"]},
         {"mc": "1.20.1", "loader": ["fabric", "forge", "neoforge"], "scenes": ["all"]}
       ],
@@ -109,8 +109,8 @@
             "ui"
           ]
         },
-        {"mc": "26.4", "loader": ["neoforge", "forge"], "scenes": ["smoke", "wear", "place", "death", "tiers", "lantern", "hopper", "armour", "magnet", "refill", "pack", "button", "bedroll", "ui"]},
-        {"mc": "26.3", "loader": ["fabric", "neoforge", "forge"], "scenes": ["smoke", "wear", "place", "death", "tiers", "lantern", "hopper", "armour", "magnet", "refill", "pack", "button", "bedroll", "ui"]},
+        {"mc": "26.4", "loader": ["neoforge", "forge"], "scenes": ["smoke", "wear", "place", "death", "tiers", "lantern", "glow", "hopper", "armour", "magnet", "refill", "pack", "button", "bedroll", "ui"]},
+        {"mc": "26.3", "loader": ["fabric", "neoforge", "forge"], "scenes": ["smoke", "wear", "place", "death", "tiers", "lantern", "glow", "hopper", "armour", "magnet", "refill", "pack", "button", "bedroll", "ui"]},
         {"mc": "1.21.1", "loader": ["fabric", "neoforge", "forge"], "scenes": ["all"]},
         {"mc": "1.20.1", "loader": ["fabric", "forge", "neoforge"], "scenes": ["all"]}
       ],
@@ -120,13 +120,18 @@
   "addons": {
     "jei": {
       "jars": [
-        "dev/compat/jei-*.jar",
-        "dev/compat/mezz_config-26.4.1-fabric-0.7.6.jar"
+        "dev/compat/{mc}-{loader}/jei-*.jar",
+        "dev/compat/{mc}-{loader}/mezz_config-*.jar"
       ]
     },
     "trinkets": {
       "jars": [
-        "dev/compat/trinkets-updated-4.3.1+26.4.jar"
+        "dev/compat/{mc}-{loader}/trinkets-*.jar"
+      ]
+    },
+    "curios": {
+      "jars": [
+        "dev/compat/{mc}-{loader}/curios-*.jar"
       ]
     },
     "shaders": {

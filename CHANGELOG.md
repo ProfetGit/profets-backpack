@@ -1,10 +1,10 @@
 # Changelog
 
-## 1.12.0
-- Now also for Minecraft 26.3, 1.21.1 and 1.20.1, and for NeoForge and Forge (26.4, 26.3, 1.21.1, 1.20.1).
-- On versions before 26.4 the lantern lights the way in whole blocks instead of the smooth light.
+## 1.13.0
+- Now also for Minecraft 26.3, 1.21.1 and 1.20.1, and for NeoForge and Forge (26.4, 26.3, 1.21.1, 1.20.1), with the same smooth lantern light everywhere.
+- The backpack goes in the back slot of Trinkets (Fabric, and NeoForge on 26.3 and 26.4) or Curios (NeoForge, and Forge on 1.20.1) when one of them is installed.
+- Just Enough Items fills the backpack's crafting grid on every version it exists for.
 - Abandoned camps and the lost backpacks in them are not in 1.21.1 and 1.20.1, because the game has no camps there.
-- Trinkets and Just Enough Items work together with the backpack on Fabric 26.4 only, for now.
 
 ## 1.11.1
 First public release.

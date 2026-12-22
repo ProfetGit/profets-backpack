@@ -65,9 +65,16 @@ tasks.named<Jar>("jar") {
 
 repositories {
     mavenCentral()
+    exclusiveContent {
+        forRepository { maven("https://api.modrinth.com/maven") }
+        filter { includeGroup("maven.modrinth") }
+    }
 }
 
 dependencies {
+    // optional, used only when installed: Curios' back slot, Just Enough Items' plus button
+    compileOnly("maven.modrinth:curios:8lywiRts")
+    compileOnly("maven.modrinth:jei:Eynzc0hl")
     testImplementation(platform("org.junit:junit-bom:5.13.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

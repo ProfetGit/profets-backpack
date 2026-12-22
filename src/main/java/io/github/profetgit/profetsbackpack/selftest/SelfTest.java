@@ -82,7 +82,7 @@ public final class SelfTest {
     }
 
     public static void onFrame(Minecraft mc) {
-//? if >=26.4 {
+//? if >=26.1 {
         LanternScenes.onFrame(mc);
 //?}
         if (captureLeft <= 0) return;

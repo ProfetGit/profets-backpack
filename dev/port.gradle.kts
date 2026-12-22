@@ -17,11 +17,16 @@ fun atLeast(vararg v: Int): Boolean {
 val newest = atLeast(26, 4)
 val left = mutableListOf<String>()
 listOf("fabric", "neoforge", "forge").filter { it != loader }.forEach { left += "**/platform/$it/**" }
-// Trinkets, JEI and the page's film scenes: 26.4 Fabric only
-if (!newest || loader != "fabric") left += listOf("**/platform/fabric/JeiCompat.java", "**/platform/fabric/TrinketSlot.java",
-    "**/selftest/JeiScene.java", "**/selftest/PageFilm.java")
-// the lantern's light on the graphics card: 26.4 only, older versions use the server's light blocks
-if (!newest) left += listOf("**/client/light/**", "**/mixin/light/**", "**/mixin/iris/**", "**/selftest/LanternScenes.java")
+// the page's film scenes: 26.4 Fabric only
+if (!newest || loader != "fabric") left += "**/selftest/PageFilm.java"
+
+// other mods: which of them exist for this version and loader
+val trinkets = loader == "fabric" || loader == "neoforge" && atLeast(26, 1)
+val curios = loader == "neoforge" || loader == "forge" && !atLeast(1, 21)
+val jei = loader != "forge" || !atLeast(26, 1)
+if (!trinkets) left += "**/platform/compat/TrinketSlot.java"
+if (!curios) left += "**/platform/compat/CurioSlot.java"
+if (!jei) left += listOf("**/platform/compat/JeiCompat.java", "**/selftest/JeiScene.java")
 
 // before 26: drawing and sleeping work differently, those files live in old/; no abandoned camps, no lost bags
 val old = !atLeast(26, 1)
@@ -34,18 +39,27 @@ if (old) left += listOf("BagBlockRenderer", "BagItemRenderer", "BagLayer", "Stan
     modernMixins.map { "**/profetsbackpack/mixin/$it.java" } +
     listOf("**/bag/LostBags.java")
 else left += listOf("**/profetsbackpack/old/**", "**/mixin/old/**")
+// the lantern's light on the graphics card: plain OpenGL before 26
+val glMixins = listOf("BrightnessCombinerMixin", "GlStateManagerMixin", "LevelRendererMixin")
+val oldLight = listOf("light.ClientLevelMixin", "light.EntityRendererMixin")
+val sodiumMixins = listOf("SodiumProgramMixin", "SodiumSourceMixin")
+if (old) left += listOf("LevelExtractorMixin", "LevelRendererMixin", "LightCoordsUtilMixin", "PipelineBuilderMixin", "RenderPipelineBuilderMixin", "RenderSystemMixin").map { "**/profetsbackpack/mixin/light/$it.java" } +
+    listOf("**/client/light/LightBuffers.java", "**/client/light/ShaderPatcher.java", "**/selftest/LanternScenes.java")
+else left += listOf("**/client/light/OldLight.java") + sodiumMixins.map { "**/mixin/iris/$it.java" }
 val oldest = !atLeast(1, 21)
 val oldestMixins = mapOf("mixins" to listOf("FriendlyByteBufMixin", "SimpleContainerAccessor"), "client" to listOf("AbstractContainerScreenMixin"))
 if (!oldest) left += oldestMixins.values.flatten().map { "**/mixin/old/$it.java" } + "**/profetsbackpack/old/net/**"
 if (old) left += listOf("ExtraScenes", "FilmScenes", "GadgetScenes", "PackScenes", "Scenarios").map { "**/selftest/$it.java" }
 else left += "**/selftest/OldScenarios.java"
 
+if (!newest) left += "**/ShaderPatcherTest.java"
+
 tasks.withType<JavaCompile>().configureEach { exclude(left) }
 
 // mixins that only fit some versions: name -> does it fit here
 val fits: (String) -> Boolean = { name ->
     when {
-        name.startsWith("light.") -> newest
+        old && name.startsWith("light.") -> name in oldLight
         old -> name !in modernMixins
         else -> true
     }
@@ -53,9 +67,10 @@ val fits: (String) -> Boolean = { name ->
 
 tasks.named<ProcessResources>("processResources") {
     inputs.file(rootProject.file(if (rootProject.file("dev/port.gradle.kts").exists()) "dev/port.gradle.kts" else "../dev/port.gradle.kts"))
-    if (loader != "fabric") exclude("fabric.mod.json", "data/trinkets/**")
-    if (!newest) exclude("profets_backpack.iris.mixins.json", "assets/profets_backpack/shaders/**")
-    if (old) exclude("assets/profets_backpack/items/**", "data/profets_backpack/loot_table/**", "data/minecraft/tags/block/cats_can_lie_on.json", "data/trinkets/**")
+    if (loader != "fabric") exclude("fabric.mod.json")
+    if (!trinkets) exclude("data/trinkets/**")
+    if (!curios) exclude("data/curios/**", "data/profets_backpack/curios/**")
+    if (old) exclude("assets/profets_backpack/items/**", "data/profets_backpack/loot_table/**", "data/minecraft/tags/block/cats_can_lie_on.json")
     doLast {
         fun edit(path: String, change: (MutableMap<String, Any?>) -> Unit) {
             val f = File(destinationDir, path)
@@ -71,15 +86,16 @@ tasks.named<ProcessResources>("processResources") {
                 val all = (json[side] as List<String>).filter(fits).toMutableList()
                 if (side == "client" && atLeast(1, 21, 4) && !newest) all += "SpecialModelRenderersAccessor"
                 if (old) all += oldMixins.getValue(side).map { "old.$it" }
+                if (old && side == "client") all += glMixins.map { "old.light.$it" }
                 if (oldest) all += oldestMixins.getValue(side).map { "old.$it" }
                 json[side] = all
             }
             if (!atLeast(1, 21)) json["compatibilityLevel"] = "JAVA_17"
         }
-        if (!newest) edit("fabric.mod.json") { json ->
+        edit("profets_backpack.iris.mixins.json") { json ->
             @Suppress("UNCHECKED_CAST")
-            (json["entrypoints"] as MutableMap<String, Any?>).remove("jei_mod_plugin")
-            json["mixins"] = listOf("profets_backpack.mixins.json")
+            if (old) json["client"] = (json["client"] as List<String>) + sodiumMixins
+            if (!atLeast(1, 21)) json["compatibilityLevel"] = "JAVA_17"
         }
         if (old) olden(destinationDir)
     }
@@ -172,6 +188,12 @@ fun olden(out: File) {
             val dir = File(data, from)
             if (!dir.exists()) continue
             dir.copyRecursively(File(data, to), true)
+            dir.deleteRecursively()
+        }
+        for (mod in listOf("trinkets", "curios")) {
+            val dir = File(out, "data/$mod/tags/item")
+            if (!dir.exists()) continue
+            dir.copyRecursively(File(out, "data/$mod/tags/items"), true)
             dir.deleteRecursively()
         }
     }
