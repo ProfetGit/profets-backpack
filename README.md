@@ -8,11 +8,21 @@
 
 ![Three sizes, sixteen colours: leather, iron and netherite bags in every dye.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/dyes-fa01160d.webp)
 
+![Strap a tool to the side and swap it with one key. The lantern lights the way, worn or in your hand.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/gear2-ac48c7ef.webp)
+
 ![Sneak and right-click the ground to set it down like a chest, then open it and drop items in.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/down.webp)
+
+![Open a set-down bag and your items poke out. Hang a bag on an armour stand.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/show.webp)
 
 ![Sleep anywhere: the bedroll gadget rolls out beside the bag and rolls itself up again.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/bed.webp)
 
-![Magnet, refill, snack and crafting gadgets. Strap a tool to the side. Upgrades keep your items.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/also-bd778034.webp)
+![Tame cats nap on a set-down bag while you are near. Parrots ride on the one you wear and hold on when you jump.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/pets.webp)
+
+![Find lost backpacks: about half of the abandoned camps in new land have one, with supplies inside.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/lost.webp)
+
+![Seven gadgets: magnet, refill, snack, crafting, void, bigger stacks and the bedroll.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/screen.webp)
+
+![When your pockets are full, pickups go in the bag. Upgrades keep your items. Works with Trinkets and Just Enough Items.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/also-f152ba54.webp)
 
 ![Drops as one bag when you die. Optional owner-only bags for servers. The bedroll never moves your spawn.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/facts.webp)
 

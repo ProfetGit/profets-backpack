@@ -25,9 +25,16 @@
      "title": "SLEEP ANYWHERE", "sub": "THE BEDROLL ROLLS OUT BY ITSELF.",
      "alt": "Sleep anywhere: the bedroll gadget rolls out beside the bag and rolls itself up again."}
   ],
+  "pics": [
+    {"id": "gear2", "shots": [{"shot": "mods/ProfetsBackpack/dev/page/stills/tool.png", "crop": [1180, 737, 300, 100], "title": "STRAP A TOOL", "sub": "ONE KEY SWAPS IT."}, {"shot": "mods/ProfetsBackpack/dev/page/stills/night.png", "crop": [1440, 899, 0, 560], "title": "LIGHTS THE WAY", "sub": "WORN OR IN YOUR HAND."}], "alt": "Strap a tool to the side and swap it with one key. The lantern lights the way, worn or in your hand."},
+    {"id": "pets", "shots": [{"shot": "mods/ProfetsBackpack/dev/page/stills/cat.png", "crop": [1120, 699, 380, 317], "title": "CATS NAP ON IT", "sub": "TAME ONES, WITH YOU NEAR."}, {"shot": "mods/ProfetsBackpack/dev/page/stills/parrot.png", "crop": [1281, 800, 320, 0], "title": "PARROTS RIDE", "sub": "THEY HOLD ON AS YOU JUMP."}], "alt": "Tame cats nap on a set-down bag while you are near. Parrots ride on the one you wear and hold on when you jump."},
+    {"id": "show", "shots": [{"shot": "mods/ProfetsBackpack/dev/page/stills/poke.png", "crop": [1000, 624, 450, 330], "title": "SEE INSIDE", "sub": "YOUR ITEMS POKE OUT."}, {"shot": "mods/ProfetsBackpack/dev/page/stills/stand.png", "crop": [1345, 840, 220, 140], "title": "HANG IT UP", "sub": "FITS ON ARMOUR STANDS."}], "alt": "Open a set-down bag and your items poke out. Hang a bag on an armour stand."},
+    {"id": "lost", "shots": [{"shot": "mods/ProfetsBackpack/dev/page/stills/lost.png", "crop": [1760, 991, 100, 40], "title": "FIND LOST BACKPACKS", "sub": "SOME ABANDONED CAMPS HAVE ONE. KEEP IT."}], "alt": "Find lost backpacks: about half of the abandoned camps in new land have one, with supplies inside."},
+    {"id": "screen", "shots": [{"shot": "mods/ProfetsBackpack/dev/page/stills/screen.png", "crop": [1669, 940, 50, 65], "title": "SEVEN GADGETS", "sub": "MAGNET, REFILL, SNACK, CRAFTING, VOID, BIG STACKS, BED."}], "alt": "Seven gadgets: magnet, refill, snack, crafting, void, bigger stacks and the bedroll."}
+  ],
   "strips": {
-    "also": {"cols": [["MAGNET, REFILL,", "SNACKS, CRAFTING"], ["STRAP A TOOL", "TO THE SIDE"], ["UPGRADES KEEP", "YOUR ITEMS"]],
-             "alt": "Magnet, refill, snack and crafting gadgets. Strap a tool to the side. Upgrades keep your items."},
+    "also": {"cols": [["FULL POCKETS", "GO IN THE BAG"], ["UPGRADES KEEP", "YOUR ITEMS"], ["WORKS WITH", "TRINKETS AND JEI"]],
+             "alt": "When your pockets are full, pickups go in the bag. Upgrades keep your items. Works with Trinkets and Just Enough Items."},
     "facts": {"cols": [["DROPS AS ONE BAG", "WHEN YOU DIE"], ["OPTIONAL: OWNER-ONLY", "BAGS FOR SERVERS"], ["BEDROLL NEVER", "MOVES YOUR SPAWN"]],
               "alt": "Drops as one bag when you die. Optional owner-only bags for servers. The bedroll never moves your spawn."}
   },
@@ -37,6 +44,7 @@
     "Mod by **Profet**, developed with the help of an AI assistant."
   ],
   "license": "All rights reserved. Free on any server. Modpacks: credit Profet and link here. No re-uploading or selling.",
-  "layout": ["tags", "clip:hero", "title:Features", "clip:dyes", "clip:down", "clip:bed", "strip:also", "strip:facts",
+  "layout": ["tags", "clip:hero", "title:Features", "clip:dyes", "pic:gear2", "clip:down", "pic:show", "clip:bed", "pic:pets", "pic:lost", "pic:screen",
+             "strip:also", "strip:facts",
              "install", "title:More from Profet", "promo", "title:Support", "support", "title:License", "license", "divider"]
 }
