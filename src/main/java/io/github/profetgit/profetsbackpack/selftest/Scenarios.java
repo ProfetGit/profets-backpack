@@ -59,9 +59,12 @@ final class Scenarios {
         if (only.contains("lantern")) lantern(s);
         if (only.contains("swing")) LanternScenes.swing(s);
         if (only.contains("glow")) LanternScenes.glow(s);
+        if (only.contains("inhand")) LanternScenes.inhand(s);
         if (only.contains("armour")) armour(s);
         if (only.contains("hopper")) hopper(s);
         if (only.contains("magnet")) GadgetScenes.magnet(s);
+        if (only.contains("overflow")) GadgetScenes.overflow(s);
+        if (only.contains("snack")) GadgetScenes.snack(s);
         if (only.contains("refill")) GadgetScenes.refill(s);
         if (only.contains("pack")) PackScenes.pack(s);
         if (only.contains("jei")) JeiScene.jei(s);

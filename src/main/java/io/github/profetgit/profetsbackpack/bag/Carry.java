@@ -80,6 +80,7 @@ public final class Carry {
         WornLight.register();
         Magnet.register();
         Refill.register();
+        Snack.register();
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
             if (entity instanceof ItemEntity item && Bags.isBag(item.getItem())) {
                 item.setUnlimitedLifetime();

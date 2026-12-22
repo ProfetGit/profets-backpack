@@ -158,6 +158,20 @@ public final class Bags {
         return lantern.getItem() instanceof BlockItem block ? block.getBlock().defaultBlockState().getLightEmission() : 0;
     }
 
+    /** The bag with the brightest lantern someone has on, on the back or in a hand; empty when none shines. */
+    public static ItemStack shining(LivingEntity who) {
+        ItemStack best = ItemStack.EMPTY;
+        int most = 0;
+        for (int i = 0; i < 3; i++) {
+            ItemStack bag = i == 0 ? worn(who) : i == 1 ? who.getMainHandItem() : who.getOffhandItem();
+            int light = isBag(bag) ? light(bag) : 0;
+            if (light <= most) continue;
+            most = light;
+            best = bag;
+        }
+        return best;
+    }
+
     /** A bag stack changed in place: tell the clients who see it worn (the attachment only syncs when set). */
     public static void resync(Player player, ItemStack worn) {
         if (worn.isEmpty() || player.level().isClientSide()) return;

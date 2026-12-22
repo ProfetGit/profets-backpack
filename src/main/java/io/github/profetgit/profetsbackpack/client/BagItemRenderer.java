@@ -8,30 +8,42 @@ import io.github.profetgit.profetsbackpack.bag.Bags;
 import io.github.profetgit.profetsbackpack.bag.Tier;
 import java.util.Locale;
 import java.util.function.Consumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 /** The bag as an item outside the inventory: the set-down bag with all that hangs on it. How it is held is in the item model
  * {@code backpack_held.json}. */
-final class BagItemRenderer implements SpecialModelRenderer<ItemStack> {
+final class BagItemRenderer implements SpecialModelRenderer<BagItemRenderer.Held> {
     private final Tier tier;
 
     private BagItemRenderer(Tier tier) {
         this.tier = tier;
     }
 
+    /** A bag stack and the player who has it in a hand, if anyone. */
+    record Held(ItemStack bag, @Nullable Player holder) {}
+
     @Override
-    public ItemStack extractArgument(ItemStack stack) {
-        return stack;
+    public Held extractArgument(ItemStack stack) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level != null && !Bags.lantern(stack).isEmpty()) {
+            for (Player player : level.players()) if (player.getMainHandItem() == stack || player.getOffhandItem() == stack) return new Held(stack, player);
+        }
+        return new Held(stack, null);
     }
 
     @Override
-    public void submit(ItemStack bag, PoseStack pose, SubmitNodeCollector out, int light, int overlay, boolean foil, int outline) {
-        if (bag == null) return;
+    public void submit(Held held, PoseStack pose, SubmitNodeCollector out, int light, int overlay, boolean foil, int outline) {
+        if (held == null) return;
+        ItemStack bag = held.bag;
         BagDims d = tier.dims;
         RenderType type = BagDraw.type(tier, Bags.color(bag));
         ItemStack lantern = Bags.lantern(bag);
@@ -46,7 +58,8 @@ final class BagItemRenderer implements SpecialModelRenderer<ItemStack> {
         if (!lantern.isEmpty()) {
             BagModel model = BagDraw.model(tier);
             pose.translate(-model.lanternX() / 16.0F, -model.lanternY() / 16.0F, model.lanternZ() / 16.0F);
-            LanternDraw.draw(out, pose, lantern, 0.0F, 0.0F, 0.0F, 0.0F, light, outline);
+            float[] a = held.holder == null ? new float[4] : HeldSwing.angles(held.holder, pose, tier, model);
+            LanternDraw.draw(out, pose, lantern, a[0], a[1], a[2], a[3], light, outline);
         }
         pose.popPose();
     }
@@ -61,12 +74,12 @@ final class BagItemRenderer implements SpecialModelRenderer<ItemStack> {
         }
     }
 
-    record Unbaked(Tier tier) implements SpecialModelRenderer.Unbaked<ItemStack> {
+    record Unbaked(Tier tier) implements SpecialModelRenderer.Unbaked<Held> {
         static final MapCodec<Unbaked> CODEC = Codec.STRING.xmap(name -> Tier.valueOf(name.toUpperCase(Locale.ROOT)), tier -> tier.name().toLowerCase(Locale.ROOT))
             .fieldOf("tier").xmap(Unbaked::new, Unbaked::tier);
 
         @Override
-        public SpecialModelRenderer<ItemStack> bake(SpecialModelRenderer.BakingContext context) {
+        public SpecialModelRenderer<Held> bake(SpecialModelRenderer.BakingContext context) {
             return new BagItemRenderer(tier);
         }
 

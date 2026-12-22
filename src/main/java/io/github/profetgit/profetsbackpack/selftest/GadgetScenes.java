@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -86,6 +87,94 @@ final class GadgetScenes {
                 mc.player.containerMenu instanceof BagMenu menu && menu.magnetOn() == expectOn
                     && Gadgets.magnetOn(Bags.worn(mc.player)) == expectOn ? null : "screen/stack not " + expectOn)
             .run(mc -> mc.player.closeContainer()).waitTicks(5);
+    }
+
+    private static void full(ServerPlayer p) {
+        for (int i = 0; i < 36; i++) p.getInventory().setItem(i, new ItemStack(Items.DIRT, 64));
+    }
+
+    /** No magnet: what you walk over goes into the worn bag once the inventory is full. */
+    static void overflow(Script s) {
+        s.server(server -> {
+            clean(server);
+            ServerPlayer p = Scenarios.sp(server);
+            p.setAttached(Bags.BACK, bag(Tier.LEATHER));
+            full(p);
+            p.getInventory().setItem(5, new ItemStack(Items.APPLE, 62));
+            spawn(server, Items.APPLE, 5, 0.5, 0.5);
+            spawn(server, Items.SHULKER_BOX, 1, 0.5, 0.5);
+            spawn(server, Items.EMERALD, 2, 4.5, 0.5);
+        }).waitTicks(20)
+            .server(server -> {
+                ServerPlayer p = Scenarios.sp(server);
+                result = inInventory(p, Items.APPLE) + "/" + inBag(p, Items.APPLE) + "/" + onGround(server, Items.APPLE)
+                    + " box " + onGround(server, Items.SHULKER_BOX) + " far " + onGround(server, Items.EMERALD);
+            })
+            .check("overflow: the inventory fills first, the rest goes into the bag, a refused or far item stays", mc -> result.equals("64/3/0 box 1 far 2") ? null : result)
+            .check("overflow: your own game sees the bag's new content", mc -> {
+                int n = Bags.worn(mc.player).getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItemCopyStream().mapToInt(ItemStack::getCount).sum();
+                return n == 3 ? null : "client sees " + n;
+            });
+        Scenarios.openKey(s);
+        s.server(server -> spawn(server, Items.GOLD_INGOT, 4, 0.5, 0.5)).waitTicks(20)
+            .server(server -> result = inBag(Scenarios.sp(server), Items.GOLD_INGOT) + "/" + onGround(server, Items.GOLD_INGOT))
+            .check("overflow: waits while the bag is open", mc -> mc.player.containerMenu instanceof BagMenu && result.equals("0/4") ? null : result)
+            .run(mc -> mc.player.closeContainer()).waitTicks(20)
+            .server(server -> result = inBag(Scenarios.sp(server), Items.GOLD_INGOT) + "/" + onGround(server, Items.GOLD_INGOT))
+            .check("overflow: and goes in once it is shut", mc -> result.equals("4/0") ? null : result)
+            .server(server -> spawn(server, Items.COBBLESTONE, 64, 0.5, 0.5))
+            .server(server -> { for (int i = 0; i < 9; i++) spawn(server, Items.STICK, 64, 0.5, 0.5); }).waitTicks(40)
+            .server(server -> {
+                ServerPlayer p = Scenarios.sp(server);
+                result = (inBag(p, Items.STICK) + inBag(p, Items.COBBLESTONE)) + "/" + (onGround(server, Items.STICK) + onGround(server, Items.COBBLESTONE));
+            })
+            .check("overflow: a full bag leaves the rest lying, nothing lost", mc -> result.equals("448/192") ? null : result)
+            .server(GadgetScenes::clean);
+    }
+
+    private static void food(MinecraftServer server, int hunger, ItemStack... things) {
+        ServerPlayer p = Scenarios.sp(server);
+        ItemStack bag = bag(Tier.IRON, Gadgets.SNACK);
+        bag.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(things)));
+        p.setAttached(Bags.BACK, bag);
+        p.getFoodData().setFoodLevel(hunger);
+        p.getFoodData().setSaturation(5);
+    }
+
+    private static String fed(MinecraftServer server, Item... kinds) {
+        ServerPlayer p = Scenarios.sp(server);
+        StringBuilder out = new StringBuilder().append(p.getFoodData().getFoodLevel());
+        for (Item kind : kinds) out.append('/').append(inBag(p, kind));
+        return out.toString();
+    }
+
+    /** Hungry with food in the bag: eaten without waste, treats and harmful food left alone. */
+    static void snack(Script s) {
+        s.server(server -> {
+            clean(server);
+            Scenarios.command(server, "difficulty easy");
+            food(server, 14, new ItemStack(Items.GOLDEN_APPLE), new ItemStack(Items.ROTTEN_FLESH, 3), new ItemStack(Items.COOKED_BEEF, 2), new ItemStack(Items.BREAD, 4));
+        }).waitTicks(70)
+            .server(server -> result = fed(server, Items.GOLDEN_APPLE, Items.ROTTEN_FLESH, Items.COOKED_BEEF, Items.BREAD))
+            .check("snack: eats what fits, wastes nothing, leaves treats and bad food", mc -> result.equals("19/1/3/2/3") ? null : result)
+            .server(server -> food(server, 5, new ItemStack(Items.MUSHROOM_STEW), new ItemStack(Items.ROTTEN_FLESH))).waitTicks(40)
+            .server(server -> result = fed(server, Items.MUSHROOM_STEW, Items.BOWL, Items.ROTTEN_FLESH))
+            .check("snack: the bowl stays in the bag", mc -> result.equals("11/0/1/1") ? null : result)
+            .server(server -> food(server, 10, new ItemStack(Items.BREAD, 4)));
+        Scenarios.openKey(s);
+        s.server(server -> {
+            food(server, 10, new ItemStack(Items.BREAD, 4));
+            ServerPlayer p = Scenarios.sp(server);
+            p.closeContainer();
+            p.getInventory().setItem(0, new ItemStack(Gadgets.SNACK));
+            result = String.valueOf(server.getRecipeManager().byKey(ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, io.github.profetgit.profetsbackpack.ProfetsBackpack.id("snack"))).isPresent());
+        }).check("snack: it can be crafted", mc -> result.equals("true") ? null : "no recipe");
+        s.waitTicks(80);
+        Scenarios.openKey(s);
+        s.waitTicks(10).capture("snack-screen", 1).waitTicks(5)
+            .server(server -> result = fed(server, Items.BREAD))
+            .check("snack: ten missing is two breads", mc -> result.equals("20/2") ? null : result)
+            .run(mc -> mc.player.closeContainer()).server(GadgetScenes::clean);
     }
 
     static void magnet(Script s) {

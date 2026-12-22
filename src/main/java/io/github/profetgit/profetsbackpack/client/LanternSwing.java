@@ -25,6 +25,13 @@ public final class LanternSwing {
     private static final double LEAN = 0.32, ROCK = 0.07;
     /** The lamp answers the chain a little faster than the chain answers the hook. */
     private static final double LAMP = 1.5;
+    /**
+     * Walking swings it back and forth, once in two strides: near its own pace, so it looks heavy and not shaken. Drawn on
+     * top of the springs as a plain wave, so no jump or turn can build it up. The lamp swings further and a little later.
+     */
+    static final double STRIDE = 0.2, LAMP_STRIDE = 0.27, LATE = 0.55;
+    /** The same wave sideways, so it also shows from behind: the lantern goes round in a flat oval. */
+    private static final double SIDE = 0.14, LAMP_SIDE = 0.19;
     private static final double BACK = 0.8, OUT = 0.8;
 
     /** What is drawn: chain and lamp. */
@@ -81,12 +88,14 @@ public final class LanternSwing {
             spring(2, angle[0], pace * LAMP, calm, h);
             spring(3, angle[1], pace * LAMP, calm, h);
         }
-        double rock = Math.cos(stride) * gait * ROCK * sway;
+        double rock = Math.cos(stride) * gait * ROCK * sway, wave = stride * 0.5;
+        double walk = Math.sin(wave) * gait * STRIDE * sway, lampWalk = Math.sin(wave - LATE) * gait * LAMP_STRIDE * sway;
+        double side = Math.cos(wave) * gait * SIDE * sway, lampSide = Math.cos(wave - LATE) * gait * LAMP_SIDE * sway;
         double front = Math.asin(Math.clamp(ahead / LENGTH, 0.05, 0.95)), in = Math.asin(Math.clamp(inward / LENGTH, 0.05, 0.95));
-        a1 = (float) soft(angle[0], front, BACK);
-        a2 = (float) soft(angle[2], front, BACK);
-        b1 = (float) soft(angle[1] - rock, OUT, in);
-        b2 = (float) soft(angle[3] - rock, OUT, in);
+        a1 = (float) soft(angle[0] + walk, front, BACK);
+        a2 = (float) soft(angle[2] + lampWalk, front, BACK);
+        b1 = (float) soft(angle[1] - rock + side, OUT, in);
+        b2 = (float) soft(angle[3] - rock + lampSide, OUT, in);
     }
 
     private void spring(int i, double to, double pace, double calm, double h) {
@@ -95,7 +104,7 @@ public final class LanternSwing {
     }
 
     /** Nearly x while small, and never past {@code -low} or {@code high}. */
-    private static double soft(double x, double low, double high) {
+    static double soft(double x, double low, double high) {
         double limit = x < 0 ? low : high;
         return limit * Math.tanh(x / limit);
     }

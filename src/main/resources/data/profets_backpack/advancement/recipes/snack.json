@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_apple": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "minecraft:apple"}]}},
+    "has_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipes": "profets_backpack:snack"}}
+  },
+  "requirements": [["has_apple", "has_recipe"]],
+  "rewards": {"recipes": ["profets_backpack:snack"]}
+}

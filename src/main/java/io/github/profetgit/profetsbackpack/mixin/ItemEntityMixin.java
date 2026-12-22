@@ -1,5 +1,6 @@
 package io.github.profetgit.profetsbackpack.mixin;
 
+import io.github.profetgit.profetsbackpack.bag.Magnet;
 import io.github.profetgit.profetsbackpack.bag.Surplus;
 import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Touching something the void gadget is set to, with a full stack already on you: it is taken and gone. */
+/** Touching an item: what the void gadget is set to is gone once you carry a full stack; what the inventory has no room for goes into the worn bag. */
 @Mixin(ItemEntity.class)
 abstract class ItemEntityMixin {
     @Shadow
@@ -27,5 +28,14 @@ abstract class ItemEntityMixin {
         player.take(item, item.getItem().getCount());
         item.discard();
         info.cancel();
+    }
+
+    /** After the game's own pickup, so the inventory always fills first. */
+    @Inject(method = "playerTouch", at = @At("TAIL"))
+    private void profets_backpack$overflow(Player player, CallbackInfo info) {
+        ItemEntity item = (ItemEntity) (Object) this;
+        if (player instanceof ServerPlayer server && pickupDelay == 0 && (target == null || target.equals(player.getUUID())) && item.isAlive()) {
+            Magnet.overflow(server, item);
+        }
     }
 }

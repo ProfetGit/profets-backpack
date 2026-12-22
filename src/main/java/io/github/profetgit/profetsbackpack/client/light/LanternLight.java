@@ -18,7 +18,7 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * The light of worn lanterns, drawn by the graphics card: found once a tick, moved every frame, worked out by
+ * The light of lanterns on worn and held bags, drawn by the graphics card: found once a tick, moved every frame, worked out by
  * {@link LightMap} and added in the terrain's vertex shader, so nothing in the world is rebuilt and it glides with the
  * wearer. Where the shader can't be used the server's light blocks do it instead ({@code bag/WornLight}); with a shader
  * pack that lights held items, your own lantern shines through that ({@link HeldLight}).
@@ -77,7 +77,7 @@ public final class LanternLight {
     }
 
     private static void shine(LivingEntity wearer) {
-        int light = Bags.light(Bags.worn(wearer));
+        int light = Bags.light(Bags.shining(wearer));
         if (light <= 0) return;
         Glow glow = glow(wearer);
         if (glow == null) GLOWS.add(glow = new Glow(wearer));

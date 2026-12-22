@@ -5,6 +5,7 @@
     "profets_backpack:bedroll",
     "profets_backpack:pockets",
     "profets_backpack:void",
-    "profets_backpack:crafting"
+    "profets_backpack:crafting",
+    "profets_backpack:snack"
   ]
 }

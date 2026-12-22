@@ -1,7 +1,21 @@
 # Changelog
 
-## 1.9.2
+## 1.11.1
 First public release.
+- The netherite backpack has a seventh gadget slot, so every gadget fits.
+- Deep Pockets is now called Deep Pockets Gadget, so searching for "gadget" finds it.
+
+## 1.11.0
+- New Snack Gadget: feeds you plain food from the backpack when you are hungry. It wastes nothing and leaves golden apples, stews with effects and bad food alone.
+
+## 1.10.1
+- The lantern on a backpack in your hand swings as you move and lights the way, like the one on your back.
+- Walking swings the lantern back and forth instead of holding it at one angle.
+
+## 1.10.0
+- When your inventory is full, things you walk over go into the backpack you wear. No magnet needed.
+
+## 1.9.2
 - The lantern hangs from a real iron chain of solid links. The old flat one flickered when it swung.
 - Asleep in the bedroll, arms and sleeves no longer poke through the cover when you also use animation or 3D skin mods.
 

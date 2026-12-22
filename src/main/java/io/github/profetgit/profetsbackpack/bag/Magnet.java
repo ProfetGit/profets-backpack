@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -84,6 +85,15 @@ public final class Magnet {
         }
     }
 
+    /** Walking over an item with no room left for it in the inventory: it goes into the worn bag, magnet or not. */
+    public static void overflow(ServerPlayer player, ItemEntity item) {
+        ItemStack stack = item.getItem(), worn = Bags.worn(player);
+        if (worn.isEmpty() || stack.isEmpty() || !Gadgets.allowed(stack) || fits(player.getInventory(), stack)) return;
+        // an open screen has its own copy of the slots: leave the bag alone while it is looked at
+        if (player.containerMenu instanceof BagMenu menu && menu.bag() == worn) return;
+        store(player, item, new BagContainer(((BagItem) worn.getItem()).tier(), worn, p -> true, () -> Bags.resync(player, worn)));
+    }
+
     private static void store(ServerPlayer player, ItemEntity item, BagContainer bag) {
         ItemStack stack = item.getItem();
         int before = stack.getCount();
@@ -91,6 +101,8 @@ public final class Magnet {
         int moved = before - rest.getCount();
         if (moved <= 0) return;
         player.take(item, moved);
+        player.awardStat(Stats.ITEM_PICKED_UP.get(stack.getItem()), moved);
+        player.onItemPickup(item);
         if (rest.isEmpty()) item.discard();
         else item.setItem(rest);
     }

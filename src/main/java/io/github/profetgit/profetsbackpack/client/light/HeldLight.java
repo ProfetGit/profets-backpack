@@ -26,11 +26,11 @@ public final class HeldLight {
         return asked != 0 && System.nanoTime() - asked < 2_000_000_000L;
     }
 
-    /** The lantern on your back while it shines, or empty. */
+    /** The lantern on the bag you wear or hold while it shines, or empty. */
     public static ItemStack lantern() {
         var player = Minecraft.getInstance().player;
         if (player == null || player.isUnderWater() || player.isSpectator()) return ItemStack.EMPTY;
-        return Bags.lantern(Bags.worn(player));
+        return Bags.lantern(Bags.shining(player));
     }
 
     /** Iris' own kind of id, made by name so Iris stays optional. */

@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Light for a worn lantern where the client can't draw it itself ({@code client/light/LanternLight}; each client says
+ * Light for a worn or held bag's lantern where the client can't draw it itself ({@code client/light/LanternLight}; each client says
  * which it needs, {@link LightModePayload}): the server tells those nearby there is a light block in the wearer's cell and takes it back
  * when they move on. Nothing is placed in the world, so nothing is left behind. Dark under water.
  */
@@ -43,8 +43,8 @@ public final class WornLight {
     private static void tick(MinecraftServer server) {
         ticks++;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            ItemStack worn = Bags.worn(player);
-            int level = !worn.isEmpty() && player.isAlive() && !player.isSpectator() && !player.isUnderWater() ? Bags.light(worn) : 0;
+            ItemStack bag = Bags.shining(player);
+            int level = !bag.isEmpty() && player.isAlive() && !player.isSpectator() && !player.isUnderWater() ? Bags.light(bag) : 0;
             Cell old = CELLS.get(player.getUUID());
             BlockPos target = level > 0 ? choose(player) : null;
             Cell now = target == null ? null : new Cell(player.level().dimension(), target.asLong(), level);

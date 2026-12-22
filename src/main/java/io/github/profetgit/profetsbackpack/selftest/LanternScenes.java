@@ -63,6 +63,9 @@ final class LanternScenes {
             SAMPLES.clear();
             part = "stand";
         }).waitTicks(20)
+            .run(mc -> mc.options.keyUp.setDown(true)).waitTicks(20)
+            .run(mc -> part = "walk").capture("swing-walk", 150).waitTicks(60)
+            .until("frames", 600, mc -> !SelfTest.capturing())
             .run(mc -> {
                 keys(mc, true);
                 part = "start";
@@ -77,6 +80,13 @@ final class LanternScenes {
                 part = "jump";
                 mc.options.keyJump.setDown(true);
             }).waitTicks(40)
+            .run(mc -> part = "crazy").capture("swing-crazy", 150)
+            .each(50, mc -> {
+                mc.player.setYRot(mc.player.getYRot() + (mc.player.tickCount / 7 % 2 == 0 ? 25 : -25));
+                mc.options.keyUp.setDown(mc.player.tickCount / 5 % 2 == 0);
+                mc.options.keyDown.setDown(mc.player.tickCount / 5 % 2 != 0);
+            }).run(mc -> mc.options.keyDown.setDown(false))
+            .until("frames", 600, mc -> !SelfTest.capturing())
             .run(mc -> {
                 mc.options.keyJump.setDown(false);
                 part = "stop";
@@ -112,6 +122,50 @@ final class LanternScenes {
             .run(mc -> mc.options.keyUp.setDown(false)).waitTicks(10);
     }
 
+    /** A bag in the hand: its lantern swings and lights the way, in both views. */
+    static void inhand(Script s) {
+        float[] low = {9}, high = {-9};
+        wear(s, "midnight");
+        s.server(server -> {
+            ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+            ItemStack bag = p.getAttached(Bags.BACK).copy();
+            p.removeAttached(Bags.BACK);
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, bag);
+            int g = Scenarios.ground;
+            Scenarios.command(server, "fill 4 " + g + " 8 4 " + (g + 3) + " 14 minecraft:stone");
+        }).run(mc -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
+        }).waitTicks(40)
+            .check("a held bag's lantern lights the ground", mc -> {
+                int lit = LanternLight.light(mc.player.blockPosition().south(2), 0) & 0xFF;
+                boolean block = mc.level.getBlockState(mc.player.blockPosition().above()).is(net.minecraft.world.level.block.Blocks.LIGHT);
+                return LanternLight.mode() == 2 || block || LanternLight.onGpu() && lit > 150 ? null : "light " + lit + ", mode " + LanternLight.mode();
+            })
+            .capture("inhand-still", 1).waitTicks(5)
+            .run(mc -> mc.options.keyUp.setDown(true)).waitTicks(5)
+            .capture("inhand-walk", 150)
+            .each(25, mc -> {
+                mc.player.setYRot(mc.player.getYRot() + 6);
+                float[] a = io.github.profetgit.profetsbackpack.client.HeldSwing.probe(mc.player);
+                if (a == null) return;
+                low[0] = Math.min(low[0], Math.min(a[2], a[3]));
+                high[0] = Math.max(high[0], Math.max(a[2], a[3]));
+            })
+            .until("frames", 600, mc -> !SelfTest.capturing())
+            .run(mc -> mc.options.keyUp.setDown(false))
+            .check("the held lantern swings", mc -> high[0] - low[0] > 0.1F && high[0] - low[0] < 1.6F ? null : "from " + low[0] + " to " + high[0])
+            .run(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT)).waitTicks(20)
+            .capture("inhand-third", 1).waitTicks(5)
+            .run(mc -> mc.options.keyUp.setDown(true)).waitTicks(5)
+            .capture("inhand-thirdwalk", 90)
+            .until("frames", 600, mc -> !SelfTest.capturing())
+            .run(mc -> {
+                mc.options.keyUp.setDown(false);
+                mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+            }).waitTicks(10).capture("inhand-portrait", 1).waitTicks(5).run(mc -> mc.player.closeContainer());
+    }
+
     private static void report() {
         StringBuilder csv = new StringBuilder("part,seconds,chain_a,chain_b,lamp_a,lamp_b\n");
         for (Sample x : SAMPLES) {
@@ -123,7 +177,7 @@ final class LanternScenes {
         } catch (IOException e) {
             SelfTest.record("swing.csv", false, e.toString());
         }
-        for (String name : new String[] {"run", "turn", "jump", "stop"}) {
+        for (String name : new String[] {"walk", "run", "turn", "jump", "crazy", "stop"}) {
             double fastest = 0, low = 9, high = -9;
             for (int i = 1; i < SAMPLES.size(); i++) {
                 Sample a = SAMPLES.get(i - 1), b = SAMPLES.get(i);

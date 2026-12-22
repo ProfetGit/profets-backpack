@@ -34,8 +34,9 @@ public final class Gadgets {
     public static final Item POCKETS = item("pockets");
     public static final Item VOID = item("void");
     public static final Item CRAFTING = item("crafting");
+    public static final Item SNACK = item("snack");
     /** In the order an empty slot shows them. */
-    public static final List<String> IDS = List.of("magnet", "refill", "bedroll", "crafting", "pockets", "void");
+    public static final List<String> IDS = List.of("magnet", "refill", "bedroll", "snack", "crafting", "pockets", "void");
 
     private Gadgets() {}
 
@@ -59,11 +60,13 @@ public final class Gadgets {
         Registry.register(BuiltInRegistries.ITEM, ProfetsBackpack.id("pockets"), POCKETS);
         Registry.register(BuiltInRegistries.ITEM, ProfetsBackpack.id("void"), VOID);
         Registry.register(BuiltInRegistries.ITEM, ProfetsBackpack.id("crafting"), CRAFTING);
+        Registry.register(BuiltInRegistries.ITEM, ProfetsBackpack.id("snack"), SNACK);
         ResourceConditions.register(Enabled.TYPE);
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(out -> {
             out.accept(MAGNET);
             out.accept(REFILL);
             out.accept(BEDROLL);
+            out.accept(SNACK);
             out.accept(CRAFTING);
             out.accept(POCKETS);
             out.accept(VOID);

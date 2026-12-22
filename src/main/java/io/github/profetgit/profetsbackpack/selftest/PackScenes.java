@@ -360,7 +360,7 @@ final class PackScenes {
                 ItemStack bag = switch (tier) {
                     case LEATHER -> bag(tier, Gadgets.VOID);
                     case IRON -> bag(tier, Gadgets.MAGNET, Gadgets.CRAFTING, Gadgets.POCKETS);
-                    case NETHERITE -> bag(tier, Gadgets.MAGNET, Gadgets.REFILL, Gadgets.BEDROLL, Gadgets.POCKETS, Gadgets.VOID, Gadgets.CRAFTING);
+                    case NETHERITE -> bag(tier, Gadgets.MAGNET, Gadgets.REFILL, Gadgets.BEDROLL, Gadgets.POCKETS, Gadgets.VOID, Gadgets.CRAFTING, Gadgets.SNACK);
                 };
                 List<ItemStack> gadgets = new ArrayList<>(bag.get(Bags.GADGETS).itemCopies().toList());
                 for (ItemStack g : gadgets) {

@@ -6,7 +6,7 @@ import io.github.profetgit.profetsbackpack.Config;
 public enum Tier {
     LEATHER("leather_backpack", 1, BagDims.LEATHER),
     IRON("iron_backpack", 3, BagDims.IRON),
-    NETHERITE("netherite_backpack", 6, BagDims.NETHERITE);
+    NETHERITE("netherite_backpack", 7, BagDims.NETHERITE);
 
     /** How much bigger than its model the bag is, worn and set down; past 1.33 the netherite one leaves its block. */
     public static final float SIZE = 1.3F;

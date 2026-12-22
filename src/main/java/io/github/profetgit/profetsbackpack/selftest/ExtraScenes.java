@@ -322,7 +322,7 @@ final class ExtraScenes {
                 bag.set(Bags.GADGETS, ItemContainerContents.fromItems(switch (tier) {
                     case LEATHER -> List.of(new ItemStack(Gadgets.MAGNET));
                     case IRON -> List.of(new ItemStack(Gadgets.MAGNET), new ItemStack(Gadgets.REFILL), new ItemStack(Gadgets.POCKETS));
-                    case NETHERITE -> List.of(new ItemStack(Gadgets.MAGNET), new ItemStack(Gadgets.REFILL), new ItemStack(Gadgets.POCKETS), new ItemStack(Gadgets.BEDROLL), new ItemStack(Gadgets.VOID), new ItemStack(Gadgets.CRAFTING));
+                    case NETHERITE -> List.of(new ItemStack(Gadgets.MAGNET), new ItemStack(Gadgets.REFILL), new ItemStack(Gadgets.POCKETS), new ItemStack(Gadgets.BEDROLL), new ItemStack(Gadgets.VOID), new ItemStack(Gadgets.CRAFTING), new ItemStack(Gadgets.SNACK));
                 }));
             }
             Scenarios.sp(server).setAttached(Bags.BACK, bag);
