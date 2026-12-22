@@ -15,11 +15,12 @@ import net.minecraft.server.packs.resources.ResourceManager;
  * bag texture is dyed too). Same recolouring the game uses for armour trims.
  */
 final class DyedTexture extends TextureProvider2d {
-    private static final Identifier KEY = Identifier.fromNamespaceAndPath("profets_backpack", "canvas");
-    private final Identifier base, palette;
+    private final Identifier base, key, palette;
 
-    DyedTexture(Identifier base, Identifier palette) {
+    /** Swaps the colours of {@code key} in {@code base} for the ones at the same place in {@code palette}. */
+    DyedTexture(Identifier base, Identifier key, Identifier palette) {
         this.base = base;
+        this.key = key;
         this.palette = palette;
     }
 
@@ -27,7 +28,7 @@ final class DyedTexture extends TextureProvider2d {
     public TextureContents prepareState(ResourceManager manager, Identifier identifier) throws IOException {
         TextureContents plain = TextureContents.load(manager, base);
         try {
-            PaletteMapping mapping = PaletteMapping.create(load(manager, KEY), load(manager, palette));
+            PaletteMapping mapping = PaletteMapping.create(load(manager, key), load(manager, palette));
             NativeImage dyed = plain.image().mappedCopy(mapping);
             return new TextureContents(dyed, plain.metadata());
         } finally {

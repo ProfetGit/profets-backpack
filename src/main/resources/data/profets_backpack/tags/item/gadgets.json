@@ -2,6 +2,9 @@
   "values": [
     "profets_backpack:magnet",
     "profets_backpack:refill",
-    "profets_backpack:bedroll"
+    "profets_backpack:bedroll",
+    "profets_backpack:pockets",
+    "profets_backpack:void",
+    "profets_backpack:crafting"
   ]
 }

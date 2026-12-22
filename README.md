@@ -2,17 +2,17 @@
 
 ![Fabric. Minecraft 26.4.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/tags.webp)
 
-![Wear it on your back. Hang a lantern from it and it swings as you run and stop.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/hero.webp)
+![Wear it on your back. Hang a lantern from it and it swings as you run and stop.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/hero-b8725396.webp)
 
 ![Features](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/desc/title-features.webp)
 
-![Three sizes, sixteen colours: leather, iron and netherite bags in every dye.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/dyes.webp)
+![Three sizes, sixteen colours: leather, iron and netherite bags in every dye.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/dyes-fa01160d.webp)
 
-![Set it down like a chest, open it and drop items in.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/down-b5bdb4ae.webp)
+![Sneak and right-click the ground to set it down like a chest, then open it and drop items in.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/down.webp)
 
-![A magnet gadget pulls dropped items into the bag. Refill and bedroll gadgets too.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/gear.webp)
+![Sleep anywhere: the bedroll gadget rolls out beside the bag and rolls itself up again.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/bed.webp)
 
-![Hoppers fill it. An inventory button. Upgrades keep your items.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/also.webp)
+![Magnet, refill and crafting gadgets. Strap a tool to the side. Upgrades keep your items.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/also-389ba98e.webp)
 
 ![Drops as one bag when you die. Optional owner-only bags for servers. The bedroll never moves your spawn.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/facts.webp)
 

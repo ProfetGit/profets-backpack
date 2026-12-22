@@ -48,27 +48,70 @@ final class BagDraw {
             Identifier id = ProfetsBackpack.id("textures/entity/" + tier.id + "_" + color.getSerializedName() + ".png");
             Identifier base = ProfetsBackpack.id("textures/entity/" + tier.id + ".png");
             Identifier palette = ProfetsBackpack.id("dye/" + color.getSerializedName());
-            Minecraft.getInstance().getTextureManager().registerProvider(id, new DyedTexture(base, palette));
+            Minecraft.getInstance().getTextureManager().registerProvider(id, new DyedTexture(base, ProfetsBackpack.id("canvas"), palette));
             type = RenderTypes.entityCutout(id);
             DYED[tier.ordinal()][color.ordinal()] = type;
         }
         return type;
     }
 
+    private static RenderType bedroll, redBedroll;
+
+    /** The rolled-out bedroll has the colour of the roll on the bag: red on netherite, cream on the others. */
+    static RenderType bedroll(Tier tier) {
+        Identifier base = ProfetsBackpack.id("textures/entity/bedroll.png");
+        if (tier != Tier.NETHERITE) {
+            if (bedroll == null) bedroll = RenderTypes.entityCutout(base);
+            return bedroll;
+        }
+        if (redBedroll == null) {
+            Identifier id = ProfetsBackpack.id("textures/entity/bedroll_netherite.png");
+            Minecraft.getInstance().getTextureManager().registerProvider(id, new DyedTexture(base, ProfetsBackpack.id("bedroll"), ProfetsBackpack.id("bedroll_netherite")));
+            redBedroll = RenderTypes.entityCutout(id);
+        }
+        return redBedroll;
+    }
+
     static void part(SubmitNodeCollector out, PoseStack pose, RenderType type, ModelPart part, int light, int outline) {
         out.submitModelPart(part, pose, type, light, OverlayTexture.NO_OVERLAY, null, -1, outline);
     }
 
-    /** Bag and flap, with the flap turned {@code open} radians about its hinge. */
-    static void body(SubmitNodeCollector out, PoseStack pose, Tier tier, RenderType type, boolean hook, float open, int light, int outline) {
+    /** The bag with its lid and tongue turned open by these angles (radians); {@code rest}: with its straps lying slack; {@code roll}: with the bedroll on the lid. */
+    static void body(SubmitNodeCollector out, PoseStack pose, Tier tier, RenderType type, boolean hook, boolean rest, boolean roll,
+                     float flap, float tongue, int light, int outline) {
         BagModel model = model(tier);
         part(out, pose, type, model.bag(), light, outline);
         if (hook) part(out, pose, type, model.hook(), light, outline);
+        if (rest) part(out, pose, type, model.strapsRest(), light, outline);
         pose.pushPose();
-        pose.translate(0.0F, -18 / 16.0F, -4 / 16.0F);
-        pose.rotate(Axis.XP, open);
-        pose.translate(0.0F, 18 / 16.0F, 4 / 16.0F);
+        turn(pose, model.flapY(), model.flapZ(), flap);
         part(out, pose, type, model.flap(), light, outline);
+        if (roll) part(out, pose, type, model.roll(), light, outline);
+        turn(pose, model.tongueY(), model.tongueZ(), tongue);
+        part(out, pose, type, model.tongue(), light, outline);
         pose.popPose();
+    }
+
+    /** Takes four corners (position, then texture pixel) clockwise from outside, and the way they face. */
+    interface Quads {
+        void quad(float x0, float y0, float z0, float u0, float v0, float x1, float y1, float z1, float u1, float v1,
+                  float x2, float y2, float z2, float u2, float v2, float x3, float y3, float z3, float u3, float v3, float nx, float ny, float nz);
+    }
+
+    /** Draws loose quads with a 64 by 64 entity texture. */
+    static void quads(SubmitNodeCollector out, PoseStack pose, RenderType type, int light, java.util.function.Consumer<Quads> shape) {
+        out.submitCustomGeometry(pose, type, (at, buffer) -> shape.accept((x0, y0, z0, u0, v0, x1, y1, z1, u1, v1, x2, y2, z2, u2, v2, x3, y3, z3, u3, v3, nx, ny, nz) -> {
+            float[][] corners = {{x0, y0, z0, u0, v0}, {x3, y3, z3, u3, v3}, {x2, y2, z2, u2, v2}, {x1, y1, z1, u1, v1}};
+            for (float[] c : corners) {
+                buffer.addVertex(at, c[0], c[1], c[2]).setColor(-1).setUv(c[3] / 64, c[4] / 64)
+                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(at, nx, ny, nz);
+            }
+        }));
+    }
+
+    private static void turn(PoseStack pose, float y, float z, float angle) {
+        pose.translate(0.0F, y / 16.0F, z / 16.0F);
+        pose.rotate(Axis.XP, angle);
+        pose.translate(0.0F, -y / 16.0F, -z / 16.0F);
     }
 }

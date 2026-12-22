@@ -1,6 +1,7 @@
 package io.github.profetgit.profetsbackpack.bag;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -23,13 +24,19 @@ import net.minecraft.world.level.storage.ValueOutput;
 public final class BagBlockEntity extends BlockEntity implements net.minecraft.world.Container {
     private ItemStack bag = ItemStack.EMPTY;
     private BagContainer contents;
-    private LanternContainer lantern;
+    private HookContainer lantern;
+    private HookContainer tool;
     private GadgetContainer gadgets;
     private long placedAt;
     private java.util.UUID owner;
-    /** Client only: how far the flap is open, eased by the renderer. */
-    public float flapAngle, flapSpeed;
-    public long flapTime;
+    /** Which way the bedroll lies on the ground, or null when it never did; {@code matOut}: it lies there now, or is being rolled up. */
+    private Direction mat;
+    private boolean matOut;
+    private long matAt;
+    /** Who lies down once the bedroll is out. */
+    private java.util.UUID goingToSleep;
+    /** Client only: the renderer's own animation state for this bag. */
+    public Object motion;
 
     public BagBlockEntity(BlockPos pos, BlockState state) {
         super(Bags.BLOCK_ENTITY, pos, state);
@@ -58,10 +65,11 @@ public final class BagBlockEntity extends BlockEntity implements net.minecraft.w
         return placedAt;
     }
 
-    void put(ItemStack stack, long now) {
+    public void put(ItemStack stack, long now) {
         bag = stack;
         contents = null;
         lantern = null;
+        tool = null;
         gadgets = null;
         placedAt = now;
         changed();
@@ -74,6 +82,7 @@ public final class BagBlockEntity extends BlockEntity implements net.minecraft.w
         bag = ItemStack.EMPTY;
         contents = null;
         lantern = null;
+        tool = null;
         gadgets = null;
         setChanged();
         return stack;
@@ -102,9 +111,15 @@ public final class BagBlockEntity extends BlockEntity implements net.minecraft.w
     }
 
     /** One lantern slot, shared by everyone looking inside. */
-    LanternContainer lanternSlot() {
-        if (lantern == null) lantern = new LanternContainer(bag, this::changed);
+    HookContainer lanternSlot() {
+        if (lantern == null) lantern = HookContainer.lantern(bag, this::changed);
         return lantern;
+    }
+
+    /** The tool strap, shared by everyone looking inside. */
+    HookContainer toolSlot() {
+        if (tool == null) tool = HookContainer.tool(bag, this::changed);
+        return tool;
     }
 
     /** The gadget slots, shared by everyone looking inside. */
@@ -128,6 +143,68 @@ public final class BagBlockEntity extends BlockEntity implements net.minecraft.w
         }
     }
 
+    public Direction mat() {
+        return mat;
+    }
+
+    public boolean matOut() {
+        return matOut;
+    }
+
+    public long matAt() {
+        return matAt;
+    }
+
+    /** Where the bedroll begins: pixels from the middle of the block to the bag's side. */
+    public float matStart() {
+        BagDims d = tier().dims;
+        boolean front = mat != null && mat.getAxis() == getBlockState().getValue(BagBlock.FACING).getAxis();
+        return Math.min(7, (front ? d.z1 - d.z0 : d.x1 - d.x0) / 4 * Tier.SIZE);
+    }
+
+    /** Where someone lying in it is: the game puts the eyes here, the top of the head 5.7 pixels nearer the bag. */
+    public net.minecraft.world.phys.Vec3 sleepSpot() {
+        return net.minecraft.world.phys.Vec3.atBottomCenterOf(worldPosition).add(0, 4 / 16.0, 0).relative(mat, (matStart() + 6.7) / 16);
+    }
+
+    public void showMat(Direction way, boolean out) {
+        mat = way;
+        matOut = out;
+        matAt = level.getGameTime();
+        setChanged();
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        level.playSound(null, worldPosition, SoundEvents.WOOL.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 0.8F, out ? 0.8F : 1.1F);
+    }
+
+    /** Rolls the bedroll out; the player lies down when it is flat. */
+    void rollOut(Direction way, ServerPlayer player) {
+        if (matOut) return;
+        goingToSleep = player.getUUID();
+        showMat(way, true);
+        level.scheduleTick(worldPosition, getBlockState().getBlock(), Bedroll.OUT_TICKS);
+    }
+
+    void rollUp() {
+        if (matOut) showMat(mat, false);
+    }
+
+    /** Lies the waiting player down, or rolls the bedroll up when nobody is in it (also after a crash). */
+    void tickMat() {
+        if (!matOut || !(level instanceof ServerLevel server)) return;
+        if (goingToSleep != null) {
+            long left = matAt + Bedroll.OUT_TICKS - level.getGameTime();
+            if (left > 0) {
+                level.scheduleTick(worldPosition, getBlockState().getBlock(), (int) left);
+                return;
+            }
+            ServerPlayer player = server.getServer().getPlayerList().getPlayer(goingToSleep);
+            goingToSleep = null;
+            if (player != null && player.level() == level) ((BagBlock) getBlockState().getBlock()).lieDown(player, getBlockState(), worldPosition, mat);
+        }
+        if (server.players().stream().noneMatch(p -> p.getSleepingPos().filter(worldPosition::equals).isPresent())) rollUp();
+        else level.scheduleTick(worldPosition, getBlockState().getBlock(), 40);
+    }
+
     // hoppers see the bag as a chest: the same contents the screen shows
     private BagContainer inner() {
         return bag.isEmpty() ? null : contents();
@@ -135,7 +212,7 @@ public final class BagBlockEntity extends BlockEntity implements net.minecraft.w
 
     @Override
     public int getContainerSize() {
-        return bag.isEmpty() ? 0 : tier().size();
+        return bag.isEmpty() ? 0 : contents().getContainerSize();
     }
 
     @Override
@@ -161,6 +238,11 @@ public final class BagBlockEntity extends BlockEntity implements net.minecraft.w
     @Override
     public void setItem(int slot, ItemStack stack) {
         if (inner() != null) inner().setItem(slot, stack);
+    }
+
+    @Override
+    public int getMaxStackSize(ItemStack stack) {
+        return inner() == null ? stack.getMaxStackSize() : inner().getMaxStackSize(stack);
     }
 
     @Override
@@ -206,6 +288,11 @@ public final class BagBlockEntity extends BlockEntity implements net.minecraft.w
         super.saveAdditional(output);
         if (!bag.isEmpty()) output.store("bag", ItemStack.CODEC, bag);
         output.putLong("placed_at", placedAt);
+        if (mat != null) {
+            output.putInt("mat", mat.get2DDataValue());
+            output.putBoolean("mat_out", matOut);
+            output.putLong("mat_at", matAt);
+        }
         if (owner != null) output.store("owner", net.minecraft.core.UUIDUtil.CODEC, owner);
     }
 
@@ -215,8 +302,13 @@ public final class BagBlockEntity extends BlockEntity implements net.minecraft.w
         bag = input.read("bag", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         contents = null;
         lantern = null;
+        tool = null;
         gadgets = null;
         placedAt = input.getLongOr("placed_at", 0L);
+        int way = input.getIntOr("mat", -1);
+        mat = way < 0 ? null : Direction.from2DDataValue(way);
+        matOut = mat != null && input.getBooleanOr("mat_out", false);
+        matAt = input.getLongOr("mat_at", 0L);
         owner = input.read("owner", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
     }
 

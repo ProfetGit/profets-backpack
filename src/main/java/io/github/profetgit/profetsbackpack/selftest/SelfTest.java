@@ -82,6 +82,7 @@ public final class SelfTest {
     }
 
     public static void onFrame(Minecraft mc) {
+        LanternScenes.onFrame(mc);
         if (captureLeft <= 0) return;
         Path file = Path.of(out, "frames", captureName, String.format("f%03d.png", captureFrame++));
         captureLeft--;
@@ -93,6 +94,10 @@ public final class SelfTest {
                 ProfetsBackpackClient.LOG.warn("[selftest] frame write failed: {}", e.toString());
             }
         }));
+    }
+
+    static Path out() {
+        return Path.of(out);
     }
 
     static boolean capturing() {

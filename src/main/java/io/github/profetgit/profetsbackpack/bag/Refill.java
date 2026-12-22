@@ -41,6 +41,11 @@ public final class Refill {
         });
     }
 
+    /** A tool went from the hand to the bag's strap: that is not using it up. */
+    static void moved(ServerPlayer player) {
+        STATES.computeIfAbsent(player.getUUID(), k -> new State()).lastDrop = player.level().getServer().getTickCount();
+    }
+
     private static void tick(MinecraftServer server) {
         long now = server.getTickCount();
         if (now % 1200 == 0) STATES.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);

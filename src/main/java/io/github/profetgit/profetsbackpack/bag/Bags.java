@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import java.util.List;
 import net.minecraft.core.Registry;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.minecraft.core.component.DataComponentType;
@@ -18,6 +19,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -26,6 +28,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
@@ -41,15 +44,28 @@ public final class Bags {
     /** The hung lantern, one stack in a one-slot container; absent means none. */
     public static final DataComponentType<ItemContainerContents> LANTERN = DataComponentType.<ItemContainerContents>builder()
         .persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC).build();
+    /** The tool strapped to the side, one stack in a one-slot container; absent means none. */
+    public static final DataComponentType<ItemContainerContents> TOOL = DataComponentType.<ItemContainerContents>builder()
+        .persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC).build();
     /** The gadgets in the side slots, one stack per slot; absent means none. */
     public static final DataComponentType<ItemContainerContents> GADGETS = DataComponentType.<ItemContainerContents>builder()
         .persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC).build();
     /** Whether the magnet is switched on; absent means on. */
     public static final DataComponentType<Boolean> MAGNET_ON = DataComponentType.<Boolean>builder()
         .persistent(com.mojang.serialization.Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build();
+    /** What Deep Pockets hold beyond a normal stack, one number per slot: the game itself refuses to save bigger stacks. */
+    public static final DataComponentType<List<Integer>> EXTRA = DataComponentType.<List<Integer>>builder()
+        .persistent(com.mojang.serialization.Codec.INT.listOf()).networkSynchronized(ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list())).build();
+    /** On a magnet or void gadget: the items it is set to. */
+    public static final DataComponentType<ItemContainerContents> FILTER = DataComponentType.<ItemContainerContents>builder()
+        .persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC).build();
+    /** On a magnet: its list is what it leaves lying; absent means the list is all it takes. */
+    public static final DataComponentType<Boolean> EXCEPT = DataComponentType.<Boolean>builder()
+        .persistent(com.mojang.serialization.Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build();
     public static final TagKey<Item> LANTERNS = TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("lanterns"));
+    public static final TagKey<Item> TOOLS = TagKey.create(Registries.ITEM, ProfetsBackpack.id("strap_tools"));
     public static final ExtendedMenuType<BagMenu, Integer> MENU = new ExtendedMenuType<>(
-        (id, inventory, tier) -> new BagMenu(id, inventory, Tier.values()[tier]), ByteBufCodecs.VAR_INT.cast());
+        BagMenu::new, ByteBufCodecs.VAR_INT.cast());
 
     private static final Block[] BLOCKS = new Block[Tier.values().length];
     private static final Item[] ITEMS = new Item[Tier.values().length];
@@ -78,11 +94,33 @@ public final class Bags {
         .copyOnDeath()
         .syncWith(ItemStack.STREAM_CODEC, AttachmentSyncPredicate.all()));
 
+    private static final boolean TRINKETS = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("trinkets_updated");
+
     private Bags() {}
 
-    public static ItemStack worn(Player player) {
-        ItemStack stack = player.getAttached(BACK);
-        return stack == null ? ItemStack.EMPTY : stack;
+    /** The bag on a player's or an armour stand's back, or empty. */
+    public static ItemStack worn(LivingEntity wearer) {
+        ItemStack stack = wearer.getAttached(BACK);
+        if (stack != null && !stack.isEmpty()) return stack;
+        return TRINKETS && wearer instanceof Player player ? TrinketSlot.worn(player) : ItemStack.EMPTY;
+    }
+
+    /** Puts a bag on an empty back: into Trinkets' back slot where there is one, else into our own. */
+    static void wear(LivingEntity wearer, ItemStack bag) {
+        if (TRINKETS && wearer instanceof Player player && TrinketSlot.put(player, bag)) return;
+        wearer.setAttached(BACK, bag);
+    }
+
+    /** Takes the bag off, from whichever slot it is in. */
+    static ItemStack takeOff(LivingEntity wearer) {
+        ItemStack own = wearer.removeAttached(BACK);
+        if (own != null && !own.isEmpty()) return own;
+        return TRINKETS && wearer instanceof Player player ? TrinketSlot.take(player) : ItemStack.EMPTY;
+    }
+
+    /** Whether Trinkets' back slot stands in for ours. */
+    public static boolean slotElsewhere(Player player) {
+        return TRINKETS && TrinketSlot.has(player);
     }
 
     public static Block block(Tier tier) {
@@ -94,12 +132,23 @@ public final class Bags {
     }
 
     public static boolean isLantern(ItemStack stack) {
-        return stack.is(LANTERNS);
+        return stack.is(LANTERNS) || stack.getItem() instanceof BlockItem item && item.getBlock() instanceof LanternBlock;
+    }
+
+    /** What the strap takes: the listed tools, and anything another mod made that digs. */
+    public static boolean isTool(ItemStack stack) {
+        return stack.is(TOOLS) || stack.getMaxStackSize() == 1 && stack.has(DataComponents.TOOL);
     }
 
     /** The lantern hung on a bag stack, or empty. */
     public static ItemStack lantern(ItemStack bag) {
         ItemContainerContents contents = bag.get(LANTERN);
+        return contents == null ? ItemStack.EMPTY : contents.copyOne();
+    }
+
+    /** The tool strapped to a bag stack, or empty. */
+    public static ItemStack tool(ItemStack bag) {
+        ItemContainerContents contents = bag.get(TOOL);
         return contents == null ? ItemStack.EMPTY : contents.copyOne();
     }
 
@@ -112,7 +161,10 @@ public final class Bags {
     /** A bag stack changed in place: tell the clients who see it worn (the attachment only syncs when set). */
     public static void resync(Player player, ItemStack worn) {
         if (worn.isEmpty() || player.level().isClientSide()) return;
-        if (player.getAttached(BACK) != worn) return;
+        if (player.getAttached(BACK) != worn) {
+            if (TRINKETS) TrinketSlot.changed(player);
+            return;
+        }
         player.removeAttached(BACK);
         player.setAttached(BACK, worn);
     }
@@ -141,8 +193,12 @@ public final class Bags {
     public static void register() {
         Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, ProfetsBackpack.id("color"), COLOR);
         Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, ProfetsBackpack.id("lantern"), LANTERN);
+        Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, ProfetsBackpack.id("tool"), TOOL);
         Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, ProfetsBackpack.id("gadgets"), GADGETS);
         Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, ProfetsBackpack.id("magnet"), MAGNET_ON);
+        Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, ProfetsBackpack.id("extra"), EXTRA);
+        Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, ProfetsBackpack.id("filter"), FILTER);
+        Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, ProfetsBackpack.id("filter_except"), EXCEPT);
         Gadgets.register();
         Registry.register(BuiltInRegistries.MENU, ProfetsBackpack.id("bag"), MENU);
         for (Tier tier : Tier.values()) {

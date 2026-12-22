@@ -16,7 +16,7 @@ ROOT = HERE.parents[1]
 OUT = ROOT / "release-art/gallery"
 LIMIT = 1_950_000
 CROP = "crop=1858:1046:31:0"
-SPANS = {"hero": (1.0, 4.6), "dyes": (0.3, 3.9), "down": (0.3, 3.9), "gear": (0.5, 4.1)}
+SPANS = {"hero": (1.0, 4.6), "dyes": (0.3, 3.9), "down": (0.3, 3.9), "bed": (0.1, 4.6)}
 
 
 def build(name):

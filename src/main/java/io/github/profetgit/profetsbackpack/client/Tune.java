@@ -15,8 +15,10 @@ final class Tune {
     static float damping = 4.5F;
     static float bounce = 1.0F;
     static float swing = 1.0F;
-    static float lanternGravity = 14.0F;
-    static float lanternDamping = 1.4F;
+    /** How far the worn lantern swings, how quickly it answers, and how soon it comes to rest (1 = without swinging back). */
+    static float lanternSway = 1.0F;
+    static float lanternPace = 7.0F;
+    static float lanternCalm = 0.6F;
 
     private static FileTime seen;
     private static long checked;
@@ -29,29 +31,35 @@ final class Tune {
         checked = now;
         Path file = FabricLoader.getInstance().getConfigDir().resolve("profets_backpack.json");
         try {
-            if (!Files.exists(file)) {
+            if (!Files.exists(file) || !Files.readString(file).contains("lanternSway")) {
+                if (Files.exists(file)) take(JsonParser.parseString(Files.readString(file)).getAsJsonObject());
                 JsonObject json = new JsonObject();
                 json.addProperty("stiffness", stiffness);
                 json.addProperty("damping", damping);
                 json.addProperty("bounce", bounce);
                 json.addProperty("swing", swing);
-                json.addProperty("lanternGravity", lanternGravity);
-                json.addProperty("lanternDamping", lanternDamping);
+                json.addProperty("lanternSway", lanternSway);
+                json.addProperty("lanternPace", lanternPace);
+                json.addProperty("lanternCalm", lanternCalm);
                 Files.writeString(file, new GsonBuilder().setPrettyPrinting().create().toJson(json));
             }
             FileTime time = Files.getLastModifiedTime(file);
             if (time.equals(seen)) return;
             seen = time;
-            JsonObject json = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
-            stiffness = read(json, "stiffness", stiffness, 10, 400);
-            damping = read(json, "damping", damping, 0.5F, 40);
-            bounce = read(json, "bounce", bounce, 0, 4);
-            swing = read(json, "swing", swing, 0, 4);
-            lanternGravity = read(json, "lanternGravity", lanternGravity, 1, 60);
-            lanternDamping = read(json, "lanternDamping", lanternDamping, 0, 10);
+            take(JsonParser.parseString(Files.readString(file)).getAsJsonObject());
         } catch (IOException | RuntimeException e) {
             ProfetsBackpackClient.LOG.warn("Could not read {}: {}", file, e.toString());
         }
+    }
+
+    private static void take(JsonObject json) {
+        stiffness = read(json, "stiffness", stiffness, 10, 400);
+        damping = read(json, "damping", damping, 0.5F, 40);
+        bounce = read(json, "bounce", bounce, 0, 4);
+        swing = read(json, "swing", swing, 0, 4);
+        lanternSway = read(json, "lanternSway", lanternSway, 0, 3);
+        lanternPace = read(json, "lanternPace", lanternPace, 2, 20);
+        lanternCalm = read(json, "lanternCalm", lanternCalm, 0.2F, 2);
     }
 
     private static float read(JsonObject json, String key, float fallback, float min, float max) {

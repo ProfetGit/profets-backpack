@@ -19,15 +19,15 @@
      "title": "EVERY SIZE IN EVERY DYE", "sub": "LEATHER, IRON, NETHERITE. 16 DYES.",
      "alt": "Three sizes, sixteen colours: leather, iron and netherite bags in every dye."},
     {"id": "down", "take": "mods/ProfetsBackpack/dev/page/takes/down.mp4", "start": 0.0, "end": 4.8, "crop": [1858, 1046, 31, 0],
-     "title": "SET IT DOWN LIKE A CHEST", "sub": "OPEN IT AND DROP ITEMS IN.",
-     "alt": "Set it down like a chest, open it and drop items in."},
-    {"id": "gear", "take": "mods/ProfetsBackpack/dev/page/takes/gear.mp4", "start": 0.0, "end": 5.95, "crop": [1858, 1046, 31, 0],
-     "title": "MAGNET PULLS DROPS IN", "sub": "ALSO REFILL AND BEDROLL",
-     "alt": "A magnet gadget pulls dropped items into the bag. Refill and bedroll gadgets too."}
+     "title": "SET IT DOWN LIKE A CHEST", "sub": "SNEAK AND CLICK THE GROUND.",
+     "alt": "Sneak and right-click the ground to set it down like a chest, then open it and drop items in."},
+    {"id": "bed", "take": "mods/ProfetsBackpack/dev/page/takes/bed.mp4", "start": 0.0, "end": 5.4, "crop": [1858, 1046, 31, 0],
+     "title": "SLEEP ANYWHERE", "sub": "THE BEDROLL ROLLS OUT BY ITSELF.",
+     "alt": "Sleep anywhere: the bedroll gadget rolls out beside the bag and rolls itself up again."}
   ],
   "strips": {
-    "also": {"cols": [["HOPPERS FILL IT"], ["INVENTORY BUTTON"], ["UPGRADES KEEP ITEMS"]],
-             "alt": "Hoppers fill it. An inventory button. Upgrades keep your items."},
+    "also": {"cols": [["MAGNET, REFILL,", "CRAFTING GADGETS"], ["STRAP A TOOL", "TO THE SIDE"], ["UPGRADES KEEP", "YOUR ITEMS"]],
+             "alt": "Magnet, refill and crafting gadgets. Strap a tool to the side. Upgrades keep your items."},
     "facts": {"cols": [["DROPS AS ONE BAG", "WHEN YOU DIE"], ["OPTIONAL: OWNER-ONLY", "BAGS FOR SERVERS"], ["BEDROLL NEVER", "MOVES YOUR SPAWN"]],
               "alt": "Drops as one bag when you die. Optional owner-only bags for servers. The bedroll never moves your spawn."}
   },
@@ -37,6 +37,6 @@
     "Mod by **Profet**, developed with the help of an AI assistant."
   ],
   "license": "All rights reserved. Free on any server. Modpacks: credit Profet and link here. No re-uploading or selling.",
-  "layout": ["tags", "clip:hero", "title:Features", "clip:dyes", "clip:down", "clip:gear", "strip:also", "strip:facts",
+  "layout": ["tags", "clip:hero", "title:Features", "clip:dyes", "clip:down", "clip:bed", "strip:also", "strip:facts",
              "install", "title:More from Profet", "promo", "title:Support", "support", "title:License", "license", "divider"]
 }

@@ -1,0 +1,23 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "profets_backpack:gadget_enabled",
+      "gadget": "pockets"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "S S",
+    "LDL",
+    "LLL"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "L": "minecraft:leather",
+    "D": "minecraft:diamond"
+  },
+  "result": {
+    "id": "profets_backpack:pockets"
+  }
+}

@@ -46,8 +46,8 @@ public final class BagBlock extends AbstractBedBlock implements EntityBlock {
         super(properties);
         this.tier = tier;
         BagDims d = tier.dims;
-        // model units are half pixels
-        double w = (d.x1 - d.x0) / 4, deep = (d.z1 - d.z0) / 4, h = d.top / 2;
+        // model units are half pixels, before the bag is scaled up
+        double w = (d.x1 - d.x0) / 4 * Tier.SIZE, deep = (d.z1 - d.z0) / 4 * Tier.SIZE, h = d.top / 2 * Tier.SIZE;
         ns = Block.box(8 - w, 0, 8 - deep, 8 + w, h, 8 + deep);
         ew = Block.box(8 - deep, 0, 8 - w, 8 + deep, h, 8 + w);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(PART, BedPart.FOOT)
@@ -125,10 +125,10 @@ public final class BagBlock extends AbstractBedBlock implements EntityBlock {
         return InteractionResult.SUCCESS;
     }
 
-    /** The rolled mat is the top rim of the bag: a click on its top face or the top two pixels of a side. */
+    /** The rolled mat is the top rim of the bag: a click on its top face or the top two model pixels of a side. */
     private boolean onRoll(BlockState state, Level level, BlockPos pos, BlockHitResult hit) {
         double top = getShape(state, level, pos, CollisionContext.empty()).max(Direction.Axis.Y);
-        return hit.getLocation().y - pos.getY() >= top - 2.0 / 16;
+        return hit.getLocation().y - pos.getY() >= top - 2.0 * Tier.SIZE / 16;
     }
 
     private void sleep(ServerPlayer player, BlockState state, BlockPos pos) {
@@ -138,14 +138,35 @@ public final class BagBlock extends AbstractBedBlock implements EntityBlock {
             player.sendOverlayMessage(Component.translatable("block.minecraft.bed.occupied"));
             return;
         }
-        player.startSleepInBed(this, state, getBedRule(level, pos), pos).ifLeft(problem -> {
+        BedRule rule = getBedRule(level, pos);
+        if (!rule.canSleep(level)) {
+            rule.errorMessage().ifPresent(player::sendOverlayMessage);
+            return;
+        }
+        Direction way = Bedroll.room(level, pos, state.getValue(FACING));
+        if (way == null) Carry.say(player, "no_bedroll_room");
+        else if (level.getBlockEntity(pos) instanceof BagBlockEntity bag) bag.rollOut(way, player);
+    }
+
+    /** The bedroll is out: into it, head against the bag. The game's own checks (monsters, distance) come now. */
+    void lieDown(ServerPlayer player, BlockState state, BlockPos pos, Direction way) {
+        player.startSleepInBed(this, state.setValue(FACING, way.getOpposite()), getBedRule(player.level(), pos), pos).ifLeft(problem -> {
             if (problem.message() != null) player.sendOverlayMessage(problem.message());
         });
+    }
+
+    @Override
+    public void onStopSleeping(Level level, BlockPos pos) {
+        super.onStopSleeping(level, pos);
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof BagBlockEntity bag) bag.rollUp();
     }
 
     /** Closes the flap if the last viewer went without saying so (crash, restart). */
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (level.getBlockEntity(pos) instanceof BagBlockEntity bag) bag.recheck();
+        if (level.getBlockEntity(pos) instanceof BagBlockEntity bag) {
+            bag.recheck();
+            bag.tickMat();
+        }
     }
 }

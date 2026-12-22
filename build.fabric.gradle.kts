@@ -9,7 +9,17 @@ version = "${property("mod.version")}+$mc-fabric"
 group = property("mod.group") as String
 base.archivesName = modId
 
+repositories {
+    exclusiveContent {
+        forRepository { maven("https://api.modrinth.com/maven") }
+        filter { includeGroup("maven.modrinth") }
+    }
+}
+
 dependencies {
+    // optional: only its back slot is used, and only when it is installed
+    compileOnly("maven.modrinth:trinkets-updated:4.3.1+26.4")
+    compileOnly("maven.modrinth:jei:91ezNmj9") // 32.5.0.18 for Fabric 26.4
     minecraft("com.mojang:minecraft:$mc")
     implementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
     implementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric_api")}")

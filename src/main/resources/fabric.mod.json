@@ -18,10 +18,17 @@
     ],
     "client": [
       "io.github.profetgit.profetsbackpack.client.ProfetsBackpackClient"
+    ],
+    "jei_mod_plugin": [
+      "io.github.profetgit.profetsbackpack.client.JeiCompat"
     ]
   },
   "mixins": [
-    "profets_backpack.mixins.json"
+    "profets_backpack.mixins.json",
+    {
+      "config": "profets_backpack.iris.mixins.json",
+      "environment": "client"
+    }
   ],
   "depends": {
     "fabricloader": ">=${fabric_loader}",

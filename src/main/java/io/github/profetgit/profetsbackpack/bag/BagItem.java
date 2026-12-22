@@ -5,7 +5,10 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -17,6 +20,8 @@ import net.minecraft.world.level.block.Block;
 
 /** Used in the air it goes on your back; used on a block it stands there. */
 public final class BagItem extends Item {
+    /** Asks the server to open the worn bag; set by the client entry. */
+    public static Runnable openWorn = () -> {};
     private final Block block;
     private final Tier tier;
 
@@ -56,7 +61,15 @@ public final class BagItem extends Item {
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> builder, TooltipFlag flag) {
         builder.accept(Component.translatable("tooltip.profets_backpack.bag").withStyle(ChatFormatting.GRAY));
-        builder.accept(Component.translatable("tooltip.profets_backpack.bag_size", tier.rows, tier.gadgetSlots).withStyle(ChatFormatting.DARK_GRAY));
+        builder.accept(Component.translatable("tooltip.profets_backpack.bag_size", tier.rows(), tier.gadgetSlots).withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    /** Right-click with an empty cursor on the back slot opens the bag, in survival and creative alike. */
+    @Override
+    public boolean overrideOtherStackedOnMe(ItemStack self, ItemStack other, Slot slot, ClickAction action, Player player, SlotAccess carried) {
+        if (action != ClickAction.SECONDARY || !other.isEmpty() || !(slot instanceof BackSlot)) return false;
+        if (player.level().isClientSide()) openWorn.run();
+        return true;
     }
 
     @Override

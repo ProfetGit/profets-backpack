@@ -7,7 +7,19 @@ import io.github.profetgit.profetsbackpack.bag.Tier;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
-import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import java.util.function.Predicate;
+import io.github.profetgit.profetsbackpack.bag.BackSlot;
+import io.github.profetgit.profetsbackpack.bag.BagKeyPayload;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.MouseHandler;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
 import io.github.profetgit.profetsbackpack.bag.Bedroll;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -20,7 +32,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -33,7 +44,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
 
-/** Scenes for the inventory button, the bedroll, cauldron washing and the owner lock. */
+/** Scenes for the back slot, the screens, the bedroll, cauldron washing and the owner lock. */
 final class ExtraScenes {
     private ExtraScenes() {}
 
@@ -77,21 +88,77 @@ final class ExtraScenes {
 
     private static final String BAG = "bags=1 diamonds=5 magnets=1";
 
-    private static void click(Minecraft mc, int button, int modifiers) {
-        for (var widget : Screens.getWidgets(mc.gui.screen())) {
-            if (widget instanceof AbstractWidget w && w.getClass().getSimpleName().equals("BagButton")) {
-                double x = w.getX() + w.getWidth() / 2.0, y = w.getY() + w.getHeight() / 2.0;
-                mc.gui.screen().mouseClicked(new MouseButtonEvent(x, y, new MouseButtonInfo(button, modifiers)), false);
-                return;
-            }
+    private static Object field(Object owner, Class<?> type, String name) {
+        try {
+            var f = type.getDeclaredField(name);
+            f.setAccessible(true);
+            return f.get(owner);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
         }
-        throw new IllegalStateException("no bag button on " + mc.gui.screen());
+    }
+
+    /** Puts the pointer on a slot, the way the screen itself finds the hovered slot. */
+    static double[] point(Minecraft mc, double x, double y) {
+        try {
+            for (String[] axis : new String[][] {{"xpos", "x"}, {"ypos", "y"}}) {
+                var f = MouseHandler.class.getDeclaredField(axis[0]);
+                f.setAccessible(true);
+                var w = mc.getWindow();
+                f.setDouble(mc.mouseHandler, axis[1].equals("x") ? x * w.getScreenWidth() / w.getGuiScaledWidth() : y * w.getScreenHeight() / w.getGuiScaledHeight());
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        return new double[] {x, y};
+    }
+
+    private static Slot slot(Minecraft mc, Predicate<Slot> which) {
+        for (Slot slot : ((AbstractContainerScreen<?>) mc.gui.screen()).getMenu().slots) if (which.test(slot)) return slot;
+        throw new IllegalStateException("no such slot on " + mc.gui.screen());
+    }
+
+    private static final Predicate<Slot> BACK = slot -> slot instanceof BackSlot || slot.x == BackSlot.CREATIVE_X && slot.y == BackSlot.CREATIVE_Y;
+
+    private static Predicate<Slot> inv(int index) {
+        return slot -> slot.container instanceof Inventory && slot.getContainerSlot() == index;
+    }
+
+    /** A real press and release on a slot. */
+    private static void click(Minecraft mc, Predicate<Slot> which, int button, int modifiers) {
+        double[] at = hover(mc, which);
+        var event = new MouseButtonEvent(at[0], at[1], new MouseButtonInfo(button, modifiers));
+        mc.gui.screen().mouseClicked(event, false);
+        if (mc.gui.screen() != null) mc.gui.screen().mouseReleased(event);
+    }
+
+    private static double[] hover(Minecraft mc, Predicate<Slot> which) {
+        Slot slot = slot(mc, which);
+        int left = (int) field(mc.gui.screen(), AbstractContainerScreen.class, "leftPos"), top = (int) field(mc.gui.screen(), AbstractContainerScreen.class, "topPos");
+        return point(mc, left + slot.x + 8, top + slot.y + 8);
+    }
+
+    private static void swap(Minecraft mc, Predicate<Slot> which, int hotbar) {
+        mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, slot(mc, which).index, hotbar, ContainerInput.SWAP, mc.player);
     }
 
     private static void inventory(Script s) {
         s.run(mc -> mc.gui.setScreen(new InventoryScreen(mc.player))).waitTicks(10);
     }
 
+    /** Worn or not, everything counted on the server, and whether the client sees the same back slot. */
+    private static void expect(Script s, String name, String want) {
+        s.waitTicks(10).server(server -> result = (Bags.worn(Scenarios.sp(server)).isEmpty() ? "off " : "worn ") + tally(server))
+            .check("button: " + name, mc -> {
+                boolean client = Bags.worn(mc.player).isEmpty() == result.startsWith("off");
+                return result.equals(want) && client ? null : result + (client ? "" : ", client differs");
+            });
+    }
+
+    private static final int LEFT = InputConstants.MOUSE_BUTTON_LEFT, RIGHT = InputConstants.MOUSE_BUTTON_RIGHT;
+    private static final String TWO = "bags=2 diamonds=5 magnets=1";
+
+    /** The back slot: every way a bag can go in and out of it, in survival and creative. */
     static void button(Script s) {
         s.server(server -> {
             clean(server);
@@ -99,44 +166,172 @@ final class ExtraScenes {
             Scenarios.sp(server).getInventory().setItem(8, new ItemStack(Items.APPLE, 3));
         }).waitTicks(10);
         inventory(s);
-        s.capture("button-worn", 3).waitTicks(6)
-            .run(mc -> click(mc, InputConstants.MOUSE_BUTTON_LEFT, 0))
+        s.run(mc -> click(mc, BACK, RIGHT, 0))
             .until("the bag screen", 100, mc -> mc.player.containerMenu instanceof BagMenu).waitTicks(5)
-            .check("button: a plain click opens the worn bag", mc -> mc.player.containerMenu instanceof BagMenu menu
+            .check("button: right-click opens the worn bag", mc -> mc.player.containerMenu instanceof BagMenu menu
                 && menu.getSlot(0).getItem().is(Items.DIAMOND) ? null : "no bag menu with the diamonds")
-            .run(mc -> mc.player.closeContainer()).waitTicks(5);
+            .run(mc -> mc.player.closeContainer());
+        expect(s, "opening moves nothing", "worn " + BAG);
         inventory(s);
         s.server(server -> {
             ServerPlayer p = Scenarios.sp(server);
-            for (int i = 0; i < 36; i++) if (p.getInventory().getItem(i).isEmpty()) p.getInventory().setItem(i, new ItemStack(Items.DIRT, 1));
-        }).waitTicks(5)
-            .run(mc -> click(mc, InputConstants.MOUSE_BUTTON_LEFT, 1)).waitTicks(10)
-            .server(server -> result = Bags.worn(Scenarios.sp(server)).isEmpty() ? "taken off" : "kept")
-            .check("button: shift-click with a full inventory keeps the bag on", mc -> result.equals("kept") ? null : result)
-            .server(server -> {
-                ServerPlayer p = Scenarios.sp(server);
-                for (int i = 0; i < 36; i++) if (p.getInventory().getItem(i).is(Items.DIRT)) p.getInventory().setItem(i, ItemStack.EMPTY);
-            }).waitTicks(5)
-            .run(mc -> click(mc, InputConstants.MOUSE_BUTTON_LEFT, 1)).waitTicks(10)
-            .server(server -> result = Bags.worn(Scenarios.sp(server)).isEmpty() + " " + tally(server))
-            .check("button: shift-click takes the bag off, contents unchanged", mc -> result.equals("true " + BAG + "") ? null : result)
-            .run(mc -> click(mc, InputConstants.MOUSE_BUTTON_LEFT, 0)).waitTicks(10)
-            .server(server -> result = Bags.worn(Scenarios.sp(server)).isEmpty() + " " + tally(server))
-            .check("button: nothing worn and an empty cursor does nothing", mc -> result.equals("true " + BAG) && !(mc.player.containerMenu instanceof BagMenu) ? null : result)
-            .server(server -> {
-                ServerPlayer p = Scenarios.sp(server);
-                for (int i = 0; i < 36; i++) {
-                    if (Bags.isBag(p.getInventory().getItem(i))) {
-                        p.inventoryMenu.setCarried(p.getInventory().getItem(i));
-                        p.getInventory().setItem(i, ItemStack.EMPTY);
-                    }
-                }
-                p.inventoryMenu.sendAllDataToRemote();
-            }).waitTicks(5)
-            .run(mc -> click(mc, InputConstants.MOUSE_BUTTON_LEFT, 0)).waitTicks(10)
-            .server(server -> result = Bags.worn(Scenarios.sp(server)).isEmpty() + " " + Scenarios.sp(server).inventoryMenu.getCarried().isEmpty() + " " + tally(server))
-            .check("button: a cursor bag goes on the back, moved not copied", mc -> result.equals("false true " + BAG) ? null : result)
+            for (int i = 0; i < 36; i++) if (p.getInventory().getItem(i).isEmpty()) p.getInventory().setItem(i, new ItemStack(Items.DIRT, 64));
+        }).waitTicks(5).run(mc -> click(mc, BACK, LEFT, 1));
+        expect(s, "shift-click with a full inventory keeps the bag on", "worn " + BAG);
+        s.run(mc -> click(mc, inv(8), LEFT, 0)).waitTicks(5).run(mc -> click(mc, BACK, LEFT, 0)).waitTicks(5)
+            .check("button: the slot refuses anything but a bag", mc -> mc.player.containerMenu.getCarried().is(Items.APPLE) ? null : "carried " + mc.player.containerMenu.getCarried())
+            .run(mc -> click(mc, inv(8), LEFT, 0));
+        expect(s, "nothing moved by it", "worn " + BAG);
+        s.server(server -> {
+            ServerPlayer p = Scenarios.sp(server);
+            for (int i = 0; i < 36; i++) if (p.getInventory().getItem(i).is(Items.DIRT)) p.getInventory().setItem(i, ItemStack.EMPTY);
+        }).waitTicks(5).run(mc -> click(mc, BACK, LEFT, 1));
+        expect(s, "shift-click takes it off", "off " + BAG);
+        s.run(mc -> click(mc, slot -> slot.container instanceof Inventory && Bags.isBag(slot.getItem()), LEFT, 1));
+        expect(s, "shift-click puts it on", "worn " + BAG);
+        s.run(mc -> click(mc, BACK, LEFT, 0));
+        expect(s, "picked up onto the cursor", "off " + BAG);
+        s.run(mc -> click(mc, BACK, LEFT, 0));
+        expect(s, "put back from the cursor", "worn " + BAG);
+        s.run(mc -> swap(mc, BACK, 3));
+        expect(s, "number key moves it to the hotbar", "off " + BAG);
+        s.run(mc -> swap(mc, BACK, 3));
+        expect(s, "number key moves it back", "worn " + BAG);
+        s.server(server -> Scenarios.sp(server).getInventory().setItem(4, new ItemStack(Bags.item(Tier.LEATHER)))).waitTicks(5)
+            .run(mc -> click(mc, inv(4), LEFT, 1));
+        expect(s, "a second bag does not replace the worn one", "worn " + TWO);
+        s.run(mc -> click(mc, slot -> slot.container instanceof Inventory && Bags.isBag(slot.getItem()), LEFT, 0)).waitTicks(5).run(mc -> click(mc, BACK, LEFT, 0)).waitTicks(5)
+            .check("button: a bag on the cursor trades places with the worn one", mc -> mc.player.containerMenu.getCarried().is(Bags.item(Tier.IRON))
+                && Bags.worn(mc.player).is(Bags.item(Tier.LEATHER)) ? null : "carried " + mc.player.containerMenu.getCarried());
+        expect(s, "both bags still there", "worn " + TWO);
+        s.run(mc -> click(mc, BACK, LEFT, 0)).waitTicks(5).run(mc -> click(mc, inv(4), LEFT, 0)).waitTicks(5)
+            .server(server -> Scenarios.sp(server).getInventory().setItem(4, ItemStack.EMPTY)).waitTicks(5)
+            .run(mc -> mc.gameMode.handleContainerInput(0, slot(mc, BACK).index, 0, ContainerInput.THROW, mc.player)).waitTicks(5)
+            .server(server -> result = Bags.worn(Scenarios.sp(server)).isEmpty() + " " + Scenarios.sp(server).level()
+                .getEntitiesOfClass(ItemEntity.class, Scenarios.sp(server).getBoundingBox().inflate(16), e -> Bags.isBag(e.getItem())).size())
+            .check("button: the drop key drops the worn bag once", mc -> result.equals("true 1") ? null : result)
             .run(mc -> mc.gui.setScreen(null)).waitTicks(5);
+        creative(s);
+    }
+
+    private static void creative(Script s) {
+        s.server(server -> {
+            clean(server);
+            Scenarios.command(server, "gamemode creative @p");
+            Scenarios.sp(server).setAttached(Bags.BACK, stocked());
+        }).waitTicks(10)
+            .run(mc -> mc.gui.setScreen(new InventoryScreen(mc.player))).until("the creative screen", 40, mc -> mc.gui.screen() instanceof CreativeModeInventoryScreen)
+            .run(mc -> {
+                try {
+                    var show = CreativeModeInventoryScreen.class.getDeclaredMethod("showTab", CreativeModeTab.class);
+                    show.setAccessible(true);
+                    show.invoke(mc.gui.screen(), BuiltInRegistries.CREATIVE_MODE_TAB.getValueOrThrow(CreativeModeTabs.INVENTORY));
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            }).waitTicks(5).run(mc -> hover(mc, slot -> slot.container instanceof Inventory)).waitTicks(3).capture("ui-creative", 1).waitTicks(4)
+            .run(mc -> click(mc, BACK, LEFT, 0));
+        s.waitTicks(10).server(server -> result = String.valueOf(Bags.worn(Scenarios.sp(server)).isEmpty()))
+            .check("button: creative: taken off onto the cursor", mc -> result.equals("true") && Bags.isBag(mc.player.inventoryMenu.getCarried()) ? null : result)
+            .run(mc -> click(mc, BACK, LEFT, 0));
+        expect(s, "creative: put back on with its contents", "worn " + BAG);
+        s.run(mc -> click(mc, BACK, RIGHT, 0)).until("the bag screen", 100, mc -> mc.player.containerMenu instanceof BagMenu).waitTicks(5)
+            .check("button: creative: right-click opens it", mc -> mc.player.containerMenu.getSlot(0).getItem().is(Items.DIAMOND) ? null : "no diamonds")
+            .run(mc -> mc.player.closeContainer());
+        expect(s, "creative: opening moves nothing", "worn " + BAG);
+        s.server(server -> {
+            Scenarios.command(server, "gamemode survival @p");
+            clean(server);
+        }).waitTicks(5);
+    }
+
+    /** Pictures of every screen, empty and filled. */
+    static void ui(Script s) {
+        s.run(mc -> {
+            mc.options.guiScale().set(3);
+            mc.resizeGui();
+        }).server(ExtraScenes::clean).waitTicks(10);
+        inventory(s);
+        shot(s, "ui-inventory-empty", inv(4));
+        s.server(server -> Scenarios.sp(server).setAttached(Bags.BACK, stocked())).waitTicks(10);
+        shot(s, "ui-inventory-worn", inv(4));
+        s.run(ExtraScenes::recipeBook).waitTicks(5);
+        shot(s, "ui-inventory-book", inv(4));
+        s.run(ExtraScenes::recipeBook).waitTicks(5);
+        shot(s, "ui-inventory-hover", BACK);
+        s.run(mc -> mc.gui.setScreen(null)).waitTicks(5);
+        for (Tier tier : Tier.values()) {
+            String name = "ui-" + tier.name().toLowerCase(java.util.Locale.ROOT);
+            bag(s, tier, false);
+            shot(s, name + "-empty", slot -> slot.index == 0);
+            if (tier == Tier.NETHERITE) {
+                shot(s, "ui-tip-lantern", slot -> slot.index == ((BagMenu) Minecraft.getInstance().player.containerMenu).lanternIndex());
+                shot(s, "ui-tip-gadget", slot -> slot.index == ((BagMenu) Minecraft.getInstance().player.containerMenu).gadgetIndex());
+                shot(s, "ui-tip-bedroll", slot -> slot.index == ((BagMenu) Minecraft.getInstance().player.containerMenu).gadgetIndex() + 2);
+            } else {
+                shot(s, "ui-tip-" + tier.id, slot -> slot.index == ((BagMenu) Minecraft.getInstance().player.containerMenu).gadgetIndex());
+            }
+            bag(s, tier, true);
+            shot(s, name + "-full", slot -> slot.index == 0);
+            pressSwitch(s, tier, false);
+            pressSwitch(s, tier, true);
+            s.check("ui: " + tier.id + ": every gadget slot is filled, none lost", mc -> {
+                BagMenu menu = (BagMenu) mc.player.containerMenu;
+                int filled = 0;
+                for (int i = 0; i < menu.gadgetSlots(); i++) if (menu.getSlot(menu.gadgetIndex() + i).hasItem()) filled++;
+                return filled == tier.gadgetSlots && menu.gadgetSlots() == tier.gadgetSlots ? null : filled + " of " + menu.gadgetSlots();
+            }).server(server -> result = String.valueOf(tier != Tier.NETHERITE || Gadgets.has(Bags.worn(Scenarios.sp(server)), Gadgets.BEDROLL)))
+                .check("ui: " + tier.id + ": gadgets kept on the bag", mc -> result.equals("true") ? null : "bedroll lost");
+        }
+        shot(s, "ui-lantern-tip", slot -> slot.index == ((BagMenu) Minecraft.getInstance().player.containerMenu).lanternIndex());
+        pressSwitch(s, Tier.NETHERITE, false);
+        shot(s, "ui-magnet-off", slot -> slot.index == 0);
+        s.run(mc -> mc.player.closeContainer()).waitTicks(5)
+            .server(ExtraScenes::clean).waitTicks(5);
+    }
+
+    private static void recipeBook(Minecraft mc) {
+        for (var widget : mc.gui.screen().children()) {
+            if (widget instanceof net.minecraft.client.gui.components.ImageButton button) {
+                var event = new MouseButtonEvent(button.getX() + 5, button.getY() + 5, new MouseButtonInfo(LEFT, 0));
+                mc.gui.screen().mouseClicked(event, false);
+                mc.gui.screen().mouseReleased(event);
+                return;
+            }
+        }
+        throw new IllegalStateException("no recipe book button");
+    }
+
+    private static void pressSwitch(Script s, Tier tier, boolean on) {
+        s.run(mc -> {
+            int left = (int) field(mc.gui.screen(), AbstractContainerScreen.class, "leftPos"), top = (int) field(mc.gui.screen(), AbstractContainerScreen.class, "topPos");
+            double[] at = point(mc, left + BagMenu.GADGET_X + 8, top + BagMenu.GADGET_Y + tier.gadgetSlots * BagMenu.GADGET_STEP + 10);
+            var event = new MouseButtonEvent(at[0], at[1], new MouseButtonInfo(LEFT, 0));
+            mc.gui.screen().mouseClicked(event, false);
+            mc.gui.screen().mouseReleased(event);
+        }).waitTicks(10).check("ui: " + tier.id + ": a click switches the magnet " + (on ? "on" : "off"),
+            mc -> ((BagMenu) mc.player.containerMenu).magnetOn() == on ? null : "it did not");
+    }
+
+    private static void bag(Script s, Tier tier, boolean full) {
+        s.run(mc -> mc.player.closeContainer()).waitTicks(5).server(server -> {
+            ItemStack bag = new ItemStack(Bags.item(tier));
+            if (full) {
+                bag.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND, 5), new ItemStack(Items.BREAD, 12), new ItemStack(Items.TORCH, 40))));
+                bag.set(Bags.LANTERN, ItemContainerContents.fromItems(List.of(new ItemStack(Items.LANTERN))));
+                bag.set(Bags.GADGETS, ItemContainerContents.fromItems(switch (tier) {
+                    case LEATHER -> List.of(new ItemStack(Gadgets.MAGNET));
+                    case IRON -> List.of(new ItemStack(Gadgets.MAGNET), new ItemStack(Gadgets.REFILL), new ItemStack(Gadgets.POCKETS));
+                    case NETHERITE -> List.of(new ItemStack(Gadgets.MAGNET), new ItemStack(Gadgets.REFILL), new ItemStack(Gadgets.POCKETS), new ItemStack(Gadgets.BEDROLL), new ItemStack(Gadgets.VOID), new ItemStack(Gadgets.CRAFTING));
+                }));
+            }
+            Scenarios.sp(server).setAttached(Bags.BACK, bag);
+        }).waitTicks(8).run(mc -> ClientPlayNetworking.send(new BagKeyPayload(false)))
+            .until("the bag screen", 100, mc -> mc.player.containerMenu instanceof BagMenu).waitTicks(8);
+    }
+
+    private static void shot(Script s, String name, Predicate<Slot> pointer) {
+        s.run(mc -> hover(mc, pointer)).waitTicks(4).capture(name, 1).waitTicks(4);
     }
 
     // ------------------------------------------------------------ bedroll
@@ -148,7 +343,7 @@ final class ExtraScenes {
             BlockPos pos = new BlockPos(0, Scenarios.ground, Z);
             mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
                 new BlockHitResult(new Vec3(0.5, Scenarios.ground + fy, Z + 0.5), Direction.UP, pos, false));
-        }).waitTicks(10);
+        }).waitTicks(20);
     }
 
     private static String sleeping(MinecraftServer server) {
@@ -194,10 +389,13 @@ final class ExtraScenes {
                 }
                 Scenarios.command(server, "tp @p 0.5 " + Scenarios.ground + " 0.5 0 15");
             }).waitTicks(10);
-        roll(s, 0.62);
+        roll(s, 0.62 * Tier.SIZE);
         s.server(server -> result = sleeping(server))
             .check("bedroll: refused in daylight", mc -> result.equals("false") ? null : "slept at noon");
-        s.server(server -> Scenarios.command(server, "time set 14000")).waitTicks(5);
+        s.server(server -> {
+            Scenarios.command(server, "gamerule advance_time true"); // the scene glow stops the clock, and then no night is skipped
+            Scenarios.command(server, "time set 14000");
+        }).waitTicks(5);
         roll(s, 0.2);
         s.until("the bag screen", 100, mc -> mc.player.containerMenu instanceof BagMenu)
             .check("bedroll: a click on the bag body opens it, not the bed", mc -> !mc.player.isSleeping() ? null : "slept")
@@ -207,16 +405,22 @@ final class ExtraScenes {
             p.setRespawnPosition(new ServerPlayer.RespawnConfig(LevelData.RespawnData.of(Level.OVERWORLD, new BlockPos(7, Scenarios.ground, 7), 0, 0), false), false);
             respawn = p.getRespawnConfig();
         }).run(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT)).waitTicks(10);
-        roll(s, 0.62);
+        roll(s, 0.62 * Tier.SIZE);
         s.capture("bedroll-sleep", 90)
             .server(server -> result = sleeping(server))
             .check("bedroll: right-click on the roll at night makes the player sleep", mc -> result.equals("true") ? null : "not sleeping")
             .check("bedroll: the client sees the sleeper", mc -> mc.player.isSleeping() ? null : "client not sleeping")
+            .server(server -> result = lying(Scenarios.sp(server).position()))
+            .check("bedroll: the sleeper lies on the ground beside the bag", mc -> result.isEmpty() ? null : result)
+            .check("bedroll: and also as the client sees it", mc -> lying(mc.player.position()).isEmpty() ? null : lying(mc.player.position()))
             .server(server -> result = (Scenarios.sp(server).getRespawnConfig() == null ? "null" : Scenarios.sp(server).getRespawnConfig().toString()))
             .check("bedroll: the respawn point is unchanged", mc -> result.equals(respawn.toString()) ? null : result + " vs " + respawn)
             .until("night skipped and the sleeper woken", 400, mc -> !mc.player.isSleeping())
             .server(server -> result = server.overworld().isDarkOutside() + " " + Scenarios.sp(server).isSleeping())
             .check("bedroll: the night is skipped and the player is up", mc -> result.equals("false false") ? null : result)
+            .server(server -> result = server.overworld().getBlockEntity(new BlockPos(0, Scenarios.ground, Z)) instanceof io.github.profetgit.profetsbackpack.bag.BagBlockEntity e
+                ? e.matOut() + " " + (Scenarios.sp(server).getY() < Scenarios.ground + 0.1) : "no bag")
+            .check("bedroll: rolled up again, the player stands on the ground", mc -> result.equals("false true") ? null : result)
             .server(server -> result = Scenarios.sp(server).getRespawnConfig().toString())
             .check("bedroll: the respawn point is still unchanged after waking", mc -> result.equals(respawn.toString()) ? null : result)
             .until("capture", 600, mc -> !SelfTest.capturing())
@@ -225,7 +429,7 @@ final class ExtraScenes {
                 Scenarios.command(server, "time set 14000");
                 Scenarios.command(server, "tp @p 0.5 " + Scenarios.ground + " 0.5 0 15");
             }).waitTicks(10);
-        roll(s, 0.62);
+        roll(s, 0.62 * Tier.SIZE);
         s.check("bedroll: asleep again", mc -> mc.player.isSleeping() ? null : "not sleeping")
             .server(server -> Scenarios.command(server, "setblock 0 " + Scenarios.ground + " " + Z + " minecraft:air destroy")).waitTicks(10)
             .check("bedroll: breaking the bag wakes the sleeper", mc -> !mc.player.isSleeping() ? null : "still asleep")
@@ -252,6 +456,68 @@ final class ExtraScenes {
     }
 
     private static ServerPlayer.RespawnConfig respawn;
+
+    private static String lying(Vec3 at) {
+        double y = at.y - Scenarios.ground, z = at.z;
+        return y > 0.1 && y < 0.4 && z < Z && z > Z - 0.6 && Math.abs(at.x - 0.5) < 0.05 ? "" : "lies at " + at;
+    }
+
+    // ------------------------------------------------------------ setting down with empty hands
+
+    /** {@code up}: blocks above the floor the player stands on (the ground height is only known while the test runs). */
+    private static void click(Script s, int x, int up, int z, Direction side) {
+        s.run(mc -> {
+            int y = Scenarios.ground + up;
+            mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(new Vec3(x + 0.5, y + (side == Direction.UP ? 1 : 0.5), z + 0.5), side, new BlockPos(x, y, z), false));
+        });
+    }
+
+    private static void where(Script s, String name, String wanted) {
+        s.server(server -> result = (Bags.worn(Scenarios.sp(server)).isEmpty() ? "" : "worn ")
+                + (server.overworld().getBlockEntity(new BlockPos(0, Scenarios.ground, Z)) instanceof io.github.profetgit.profetsbackpack.bag.BagBlockEntity ? "down" : ""))
+            .check("setdown: " + name, mc -> result.trim().equals(wanted) ? null : "bag is '" + result + "'");
+    }
+
+    static void setdown(Script s) {
+        s.server(server -> {
+            bagWithBedroll(server);
+            Scenarios.command(server, "tp @p 0.5 " + Scenarios.ground + " 0.5 0 40");
+            Scenarios.command(server, "setblock 1 " + Scenarios.ground + " 2 minecraft:chest");
+        }).waitTicks(10);
+        click(s, 0, -1, Z, Direction.UP);
+        s.waitTicks(10);
+        where(s, "without sneaking nothing happens", "worn");
+        s.run(mc -> mc.options.keyShift.setDown(true)).waitTicks(8);
+        click(s, 1, 0, Z, Direction.UP);
+        s.until("the chest", 60, mc -> mc.player.containerMenu instanceof net.minecraft.world.inventory.ChestMenu)
+            .run(mc -> mc.player.closeContainer()).waitTicks(5);
+        where(s, "a sneaking click on a chest opens the chest", "worn");
+        s.run(mc -> mc.options.keyShift.setDown(true)).waitTicks(8)
+            .server(server -> Scenarios.sp(server).setItemInHand(InteractionHand.OFF_HAND, new ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING))).waitTicks(5);
+        click(s, 0, -1, Z, Direction.UP);
+        s.waitTicks(10);
+        where(s, "with something in the other hand nothing happens", "worn");
+        s.server(server -> Scenarios.sp(server).setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY)).waitTicks(5);
+        click(s, 0, -1, Z, Direction.UP);
+        s.waitTicks(4);
+        where(s, "sneak and click the ground with empty hands sets it down", "down");
+        for (int i = 0; i < 5; i++) {
+            click(s, 0, 0, Z, Direction.UP);
+            s.waitTicks(4);
+        }
+        where(s, "holding the button does not pick it up again", "down");
+        s.waitTicks(12);
+        click(s, 0, 0, Z, Direction.UP);
+        s.waitTicks(4);
+        where(s, "a new click picks it up", "worn");
+        for (int i = 0; i < 4; i++) {
+            click(s, 0, -1, Z, Direction.UP);
+            s.waitTicks(4);
+        }
+        where(s, "and holding does not set it down again", "worn");
+        s.run(mc -> mc.options.keyShift.setDown(false)).waitTicks(5);
+    }
 
     // ------------------------------------------------------------ washing
 

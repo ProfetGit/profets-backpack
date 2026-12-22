@@ -57,12 +57,15 @@ public final class Magnet {
         Vec3 center = player.position().add(0, player.getBbHeight() * 0.5, 0);
         var reach = player.getBoundingBox().inflate(1.0, 0.5, 1.0);
         BagContainer bag = null;
+        ItemStack magnet = Gadgets.find(worn, Gadgets.MAGNET);
+        boolean filtered = !Gadgets.list(magnet).isEmpty(), except = magnet.has(Bags.EXCEPT);
         for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(range))) {
             if (item.position().distanceToSqr(player.position()) > range * range || !wanted(player, item)) continue;
             ItemStack stack = item.getItem();
-            boolean inventory = fits(player.getInventory(), stack);
+            if (filtered && Gadgets.listed(magnet, stack) == except) continue;
+            boolean inventory = Surplus.eats(player, stack) || fits(player.getInventory(), stack);
             if (!inventory) {
-                if (!stack.getItem().canFitInsideContainerItems()) continue;
+                if (!Gadgets.allowed(stack)) continue;
                 if (bag == null) {
                     bag = new BagContainer(((BagItem) worn.getItem()).tier(), worn, p -> true, () -> Bags.resync(player, worn));
                 }

@@ -1,6 +1,18 @@
 {
+  "fabric:load_conditions": [
+    {
+      "condition": "profets_backpack:gadget_enabled",
+      "gadget": "refill"
+    }
+  ],
   "type": "minecraft:crafting_shapeless",
   "category": "equipment",
-  "ingredients": ["minecraft:hopper", "minecraft:string", "minecraft:leather"],
-  "result": {"id": "profets_backpack:refill"}
+  "ingredients": [
+    "minecraft:hopper",
+    "minecraft:string",
+    "minecraft:leather"
+  ],
+  "result": {
+    "id": "profets_backpack:refill"
+  }
 }

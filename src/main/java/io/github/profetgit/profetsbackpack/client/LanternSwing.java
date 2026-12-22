@@ -1,106 +1,102 @@
 package io.github.profetgit.profetsbackpack.client;
 
+import io.github.profetgit.profetsbackpack.bag.Tier;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A hung lantern as a real two-link pendulum in world space: the hook moves with the wearer, the chain and the lamp
- * are masses on it that gravity and inertia move, so walking, running, stopping, turning and jumping swing it loosely.
- * Steps by real frame time. Angles come out in the wearer's body frame (x left, y down, z behind).
+ * How a hung lantern leans: it trails behind the hook's own speed, and the lamp follows the chain. The speed is eased
+ * first and two damped springs do the rest, so nothing can jerk it: no hard stop at the arm or the bag, only a limit it
+ * gets closer to ever slower. Runs on game time, not on the clock, so uneven frames don't show and a paused game holds it.
+ * Angles are in the wearer's body frame: a leans it back, b towards the bag (radians).
  */
-final class LanternSwing {
+public final class LanternSwing {
     private static final Map<LivingEntity, LanternSwing> ALL = new WeakHashMap<>();
-    private static final double STEP = 1.0 / 120.0;
-    /** Chain and lamp lengths in blocks (8 and 5.5 model units, half a pixel each). */
-    static final double L1 = 8 * 0.5 / 16, L2 = 5.5 * 0.5 / 16;
+    private static final double STEP = 1.0 / 240.0;
+    /** Chain and lamp together, in blocks. */
+    static final double LENGTH = (8 + 5.5) * 0.5 / 16 * Tier.SIZE;
+    /** Seconds the hook's speed is eased over: longer than a tick, so the 20 steps a second don't show. */
+    private static final double EASE = 0.12, GAIT_EASE = 0.18;
+    /** Radians the lantern trails per block a second, and is lifted outwards by a fall or a jump. */
+    private static final double TRAIL = 0.045, LIFT = 0.018;
+    /** While running it hangs this much further out, clear of the arm, and rocks this much with the arm's swing. */
+    private static final double LEAN = 0.32, ROCK = 0.07;
+    /** The lamp answers the chain a little faster than the chain answers the hook. */
+    private static final double LAMP = 1.5;
+    private static final double BACK = 0.8, OUT = 0.8;
 
+    /** What is drawn: chain and lamp. */
     float a1, b1, a2, b2;
-    private double x1, y1, z1, x2, y2, z2, px1, py1, pz1, px2, py2, pz2;
-    private double lax, lay, laz;
+    private double vx, vy, vz, gait;
+    private double lax, lay, laz, last;
     private boolean fresh = true;
-    private long time;
+    private final double[] angle = new double[4], speed = new double[4];
+
+    /** Tests: the drawn angles now (chain a, b, lamp a, b), or null when this wearer's lantern was never drawn. */
+    public static float[] probe(LivingEntity entity) {
+        LanternSwing s = ALL.get(entity);
+        return s == null ? null : new float[] {s.a1, s.b1, s.a2, s.b2};
+    }
 
     static LanternSwing of(LivingEntity entity) {
         return ALL.computeIfAbsent(entity, e -> new LanternSwing());
     }
 
     /**
-     * Moves the pendulum on: {@code anchor} is the hook now, {@code yawDeg} the body's yaw, {@code minLeft} the least
-     * distance to the left of the body's middle (blocks) the lamp may be, so it does not swing into the bag.
+     * Moves the lantern on to {@code ticks}, the wearer's age with the part of the tick. {@code anchor} is the hook now,
+     * {@code yawDeg} the body's yaw, {@code walking} 0 to 1 how hard the wearer walks, {@code stride} the angle the arms
+     * swing by. {@code inward} and {@code ahead}: blocks the lamp may move towards the bag and in front of the hook.
      */
-    void update(Vec3 anchor, float yawDeg, double minLeft) {
+    void update(Vec3 anchor, float yawDeg, double ticks, double walking, double stride, double inward, double ahead) {
         Tune.reload();
-        long now = System.nanoTime();
-        double dt = time == 0 ? 0 : Math.min(0.1, (now - time) / 1.0e9);
-        time = now;
-        if (fresh || anchor.distanceToSqr(lax, lay, laz) > 9) {
+        double dt = (ticks - last) / 20;
+        if (fresh || dt < 0 || dt > 1 || anchor.distanceToSqr(lax, lay, laz) > 100) {
             fresh = false;
-            x1 = px1 = x2 = px2 = anchor.x;
-            z1 = pz1 = z2 = pz2 = anchor.z;
-            y1 = py1 = anchor.y - L1;
-            y2 = py2 = y1 - L2;
-            lax = anchor.x;
-            lay = anchor.y;
-            laz = anchor.z;
+            vx = vy = vz = 0;
+            gait = walking;
+            java.util.Arrays.fill(angle, 0);
+            java.util.Arrays.fill(speed, 0);
             dt = 0;
-        }
-        double yaw = Math.toRadians(yawDeg);
-        double leftX = Math.cos(yaw), leftZ = Math.sin(yaw);
-        int n = (int) Math.ceil(dt / STEP);
-        double g = Tune.lanternGravity, damp = Tune.lanternDamping;
-        for (int i = 1; i <= n; i++) {
-            double t = (double) i / n;
-            double ax = lax + (anchor.x - lax) * t, ay = lay + (anchor.y - lay) * t, az = laz + (anchor.z - laz) * t;
-            double h = dt / n;
-            double k = Math.max(0, 1 - damp * h);
-            double nx1 = x1 + (x1 - px1) * k, ny1 = y1 + (y1 - py1) * k - g * h * h, nz1 = z1 + (z1 - pz1) * k;
-            double nx2 = x2 + (x2 - px2) * k, ny2 = y2 + (y2 - py2) * k - g * h * h, nz2 = z2 + (z2 - pz2) * k;
-            px1 = x1; py1 = y1; pz1 = z1; px2 = x2; py2 = y2; pz2 = z2;
-            x1 = nx1; y1 = ny1; z1 = nz1; x2 = nx2; y2 = ny2; z2 = nz2;
-            for (int it = 0; it < 6; it++) {
-                // chain from the hook
-                double dx = x1 - ax, dy = y1 - ay, dz = z1 - az, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                if (d > 1e-9) {
-                    double s = L1 / d;
-                    x1 = ax + dx * s; y1 = ay + dy * s; z1 = az + dz * s;
-                }
-                // lamp from the chain's end, the chain end being the lighter mass
-                dx = x2 - x1; dy = y2 - y1; dz = z2 - z1;
-                d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                if (d > 1e-9) {
-                    double c = (d - L2) / d, w1 = 2.0 / 3.0, w2 = 1.0 / 3.0;
-                    x1 += dx * c * w1; y1 += dy * c * w1; z1 += dz * c * w1;
-                    x2 -= dx * c * w2; y2 -= dy * c * w2; z2 -= dz * c * w2;
-                }
-                // not into the bag: keep the lamp out to the left of the body
-                double side = (x2 - ax) * leftX + (z2 - az) * leftZ;
-                if (side < minLeft) {
-                    x2 += (minLeft - side) * leftX;
-                    z2 += (minLeft - side) * leftZ;
-                }
-            }
-        }
+        } else if (dt < 1.0e-5) return; // drawn twice in this frame, or the game is paused
+        double hx = dt == 0 ? 0 : (anchor.x - lax) / dt, hy = dt == 0 ? 0 : (anchor.y - lay) / dt, hz = dt == 0 ? 0 : (anchor.z - laz) / dt;
+        last = ticks;
         lax = anchor.x;
         lay = anchor.y;
         laz = anchor.z;
 
-        double[] first = angles(x1 - lax, y1 - lay, z1 - laz, leftX, leftZ);
-        a1 = (float) first[0];
-        b1 = (float) first[1];
-        double[] second = angles(x2 - x1, y2 - y1, z2 - z1, leftX, leftZ);
-        a2 = (float) second[0];
-        b2 = (float) second[1];
+        double yaw = Math.toRadians(yawDeg), leftX = Math.cos(yaw), leftZ = Math.sin(yaw);
+        int n = (int) Math.ceil(dt / STEP);
+        double h = n == 0 ? 0 : dt / n, ease = 1 - Math.exp(-h / EASE), gaitEase = 1 - Math.exp(-h / GAIT_EASE);
+        double sway = Tune.lanternSway, pace = Tune.lanternPace, calm = Tune.lanternCalm;
+        for (int i = 0; i < n; i++) {
+            vx += (hx - vx) * ease;
+            vy += (hy - vy) * ease;
+            vz += (hz - vz) * ease;
+            gait += (walking - gait) * gaitEase;
+            double forward = vz * leftX - vx * leftZ, left = vx * leftX + vz * leftZ;
+            spring(0, forward * TRAIL * sway, pace, calm, h);
+            spring(1, left * TRAIL * sway - Math.abs(vy) * LIFT * sway - gait * LEAN, pace, calm, h);
+            spring(2, angle[0], pace * LAMP, calm, h);
+            spring(3, angle[1], pace * LAMP, calm, h);
+        }
+        double rock = Math.cos(stride) * gait * ROCK * sway;
+        double front = Math.asin(Math.clamp(ahead / LENGTH, 0.05, 0.95)), in = Math.asin(Math.clamp(inward / LENGTH, 0.05, 0.95));
+        a1 = (float) soft(angle[0], front, BACK);
+        a2 = (float) soft(angle[2], front, BACK);
+        b1 = (float) soft(angle[1] - rock, OUT, in);
+        b2 = (float) soft(angle[3] - rock, OUT, in);
     }
 
-    /** World vector from a joint to its mass -> (turn about x, turn about z) in the body frame. */
-    private static double[] angles(double dx, double dy, double dz, double leftX, double leftZ) {
-        double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (len < 1e-9) return new double[] {0, 0};
-        double lx = (dx * leftX + dz * leftZ) / len;
-        double lz = (dx * leftZ - dz * leftX) / len;
-        double ly = -dy / len;
-        return new double[] {Math.asin(Math.max(-1, Math.min(1, lz))), Math.atan2(-lx, ly)};
+    private void spring(int i, double to, double pace, double calm, double h) {
+        speed[i] += (pace * pace * (to - angle[i]) - 2 * calm * pace * speed[i]) * h;
+        angle[i] += speed[i] * h;
+    }
+
+    /** Nearly x while small, and never past {@code -low} or {@code high}. */
+    private static double soft(double x, double low, double high) {
+        double limit = x < 0 ? low : high;
+        return limit * Math.tanh(x / limit);
     }
 }

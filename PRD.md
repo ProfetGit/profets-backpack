@@ -1,6 +1,6 @@
 # Profet's Backpack — PRD
 
-Status: draft (2026-12-18). Mod id `profetsbackpack`, package `io.github.profetgit.profetsbackpack`. Tracker: `STATUS.md`.
+Status: draft (2026-12-18). Mod id `profets_backpack`, package `io.github.profetgit.profetsbackpack`. Tracker: `STATUS.md`.
 
 ## 1. Summary
 Promise: a backpack that feels like a real bag, not a second chest screen.
@@ -23,7 +23,7 @@ Platforms: Fabric first, then NeoForge and Forge. Client and server both require
 | Gadgets in 1.0 | Magnet, Refill, Lantern hook, Bedroll | 2026-12-18 |
 
 My calls, open to veto:
-- Sizes: leather 1 row, iron 3 rows, netherite 6 rows. Gadget slots: 1, 2, 4.
+- Sizes: leather 1 row, iron 3 rows, netherite 6 rows. Gadget slots: 1, 2, 3 (one per gadget that exists; 4 until 2026-12-22).
 - Gadgets are items dragged into gadget slots on the bag screen, and can be taken out again.
 - Open key B. If Traveler's Lantern is installed (it uses B), the default is 0. Also a button in the inventory.
 - Leather bags can be dyed in the 16 vanilla colours.
@@ -74,7 +74,7 @@ My calls, open to veto:
 - Light method and model copied from Traveler's Lantern. Underwater it goes dark.
 - With Traveler's Lantern installed, both can be used; only one light source is added.
 ### Bedroll
-- Rolled on top of the bag. Right-click the roll on a set-down bag to sleep.
+- Rolled on top of the bag. Right-click the roll on a set-down bag: it rolls out on the ground beside the bag and you sleep in it (1.9.0).
 - Never changes your spawn point. Counts for the multiplayer sleep percentage.
 - Same rules as a bed for night, thunder and monsters. In the Nether and End it refuses with a message; nothing explodes.
 
@@ -123,7 +123,7 @@ Budgets as in Pillars. Magnet scans once every 4 ticks. Bag meshes are cached pe
 - Template: `mods/HotAirBalloons` for server and client test setup, `mods/BeltLantern` for the extra slot, the accessory adapters and the lantern, `mods/TidyPockets` for the multi-loader Stonecutter layout.
 - Parts: item, block + block entity, menu + screen, player slot, client swing model and renderer layer, gadget logic on the server tick.
 - Slot adapters live behind one interface so common code never names Curios, Accessories or Trinkets.
-- Guessed numbers live in `config/profetsbackpack.json`, re-read while the game runs.
+- Guessed numbers live in `config/profets_backpack.json`, re-read while the game runs.
 - Fabric 26.4 first. Check the scaffold's version and move it to 26.4 at M0.
 
 ## 12. Risks and spikes

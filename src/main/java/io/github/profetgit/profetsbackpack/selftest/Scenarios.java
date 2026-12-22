@@ -57,12 +57,19 @@ final class Scenarios {
         if (only.equals("all") || only.contains("death")) death(s);
         if (only.contains("tiers")) tiers(s);
         if (only.contains("lantern")) lantern(s);
+        if (only.contains("swing")) LanternScenes.swing(s);
+        if (only.contains("glow")) LanternScenes.glow(s);
         if (only.contains("armour")) armour(s);
         if (only.contains("hopper")) hopper(s);
         if (only.contains("magnet")) GadgetScenes.magnet(s);
         if (only.contains("refill")) GadgetScenes.refill(s);
+        if (only.contains("pack")) PackScenes.pack(s);
+        if (only.contains("jei")) JeiScene.jei(s);
+        if (only.contains("trinkets")) PackScenes.trinkets(s);
         if (only.contains("button")) ExtraScenes.button(s);
+        if (only.contains("ui")) ExtraScenes.ui(s);
         if (only.contains("bedroll")) ExtraScenes.bedroll(s);
+        if (only.contains("setdown")) ExtraScenes.setdown(s);
         if (only.contains("wash")) ExtraScenes.wash(s);
         if (only.contains("owner")) ExtraScenes.owner(s);
         return s;
@@ -101,7 +108,15 @@ final class Scenarios {
 
     private static Script guest(Script s) {
         s.until("the host to wear it", 2400, Scenarios::otherWears)
-            .check("sees the host wear it", mc -> null)
+            .check("sees the host wear it", mc -> null).waitTicks(20)
+            .check("the host's lantern lights the ground, without light blocks", mc -> {
+                var host = mc.level.players().stream().filter(p -> p != mc.player).findFirst().orElse(null);
+                if (host == null) return "no host";
+                BlockPos at = host.blockPosition();
+                int light = io.github.profetgit.profetsbackpack.client.light.LanternLight.light(at, 0) >> 4;
+                boolean block = mc.level.getBlockState(at.above()).is(net.minecraft.world.level.block.Blocks.LIGHT);
+                return light >= 12 && !block ? null : "light " + light + ", light block " + block;
+            })
             .until("the bag on the ground", 2400, mc -> mc.level.getBlockState(MP_SPOT).is(Bags.BLOCK))
             .waitTicks(20)
             .check("sees the host's back empty", mc -> otherWears(mc) ? "host still shown wearing it" : null);
@@ -417,9 +432,21 @@ final class Scenarios {
                 var menu = mc.player.containerMenu;
                 int lantern = 54 + 36;
                 return menu instanceof io.github.profetgit.profetsbackpack.bag.BagMenu && menu.getSlot(lantern).getItem().is(Items.LANTERN)
-                    && menu.slots.size() == 54 + 36 + 1 + 4 ? null : "menu " + menu.getClass().getSimpleName() + " slots " + menu.slots.size();
+                    && menu.slots.size() == 54 + 36 + 1 + io.github.profetgit.profetsbackpack.bag.Tier.NETHERITE.gadgetSlots + 1 + 10 ? null : "menu " + menu.getClass().getSimpleName() + " slots " + menu.slots.size();
             })
             .capture("lantern-screen", 1).waitTicks(5)
+            .server(server -> sp(server).getInventory().setItem(0, new ItemStack(Items.IRON_PICKAXE))).waitTicks(5)
+            .run(mc -> mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, 54 + 27, 0,
+                net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, mc.player)).waitTicks(10)
+            .check("shift-click straps a tool to the bag", mc -> Bags.tool(Bags.worn(mc.player)).is(Items.IRON_PICKAXE)
+                && mc.player.getInventory().getItem(0).isEmpty() ? null : "strap " + Bags.tool(Bags.worn(mc.player)))
+            .capture("strap-screen", 1).waitTicks(5)
+            .run(mc -> mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId,
+                ((io.github.profetgit.profetsbackpack.bag.BagMenu) mc.player.containerMenu).toolIndex(), 0,
+                net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, mc.player)).waitTicks(10)
+            .server(server -> counted = String.valueOf(sp(server).getInventory().countItem(Items.IRON_PICKAXE)))
+            .check("shift-click takes the tool back, one of it", mc -> Bags.tool(Bags.worn(mc.player)).isEmpty() && counted.equals("1")
+                ? null : "strap " + Bags.tool(Bags.worn(mc.player)) + " in inventory " + counted)
             .run(mc -> mc.player.closeContainer()).waitTicks(5);
     }
 

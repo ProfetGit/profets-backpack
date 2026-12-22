@@ -12,57 +12,29 @@ local function save(path, cols)
 end
 save(out .. 'canvas.png', key)
 
-local function hsl(n)
-  local r, g, b = (n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255
-  local mx, mn = math.max(r, g, b), math.min(r, g, b)
-  local l, h, s = (mx + mn) / 2, 0, 0
-  if mx ~= mn then
-    local d = mx - mn
-    s = l > 0.5 and d / (2 - mx - mn) or d / (mx + mn)
-    if mx == r then h = (g - b) / d + (g < b and 6 or 0) elseif mx == g then h = (b - r) / d + 2 else h = (r - g) / d + 4 end
-    h = h * 60
-  end
-  return h, s, l
-end
-local function rgb(h, s, l)
-  h = (h % 360) / 360
-  local function f(p, q, t)
-    if t < 0 then t = t + 1 elseif t > 1 then t = t - 1 end
-    if t < 1/6 then return p + (q - p) * 6 * t elseif t < 1/2 then return q elseif t < 2/3 then return p + (q - p) * (2/3 - t) * 6 end
-    return p
-  end
-  if s == 0 then local v = math.floor(l * 255 + .5) return (v << 16) | (v << 8) | v end
-  local q = l < 0.5 and l * (1 + s) or l + s - l * s
-  local p = 2 * l - q
-  local R, G, B = f(p, q, h + 1/3), f(p, q, h), f(p, q, h - 1/3)
-  return (math.floor(R * 255 + .5) << 16) | (math.floor(G * 255 + .5) << 8) | math.floor(B * 255 + .5)
+-- hand-set ramps, dark to light: hues and steps close to the game's own dyed bundles, a little muted so they read as canvas
+local dyes = {
+  white = {0x677474, 0xa0b1b0, 0xcfd5d4, 0xe0e2e0, 0xf5f5f3},
+  light_gray = {0x45463f, 0x62645e, 0x82847d, 0xa5a29a, 0xbeb8ac},
+  gray = {0x343e3f, 0x445355, 0x5a6a6b, 0x68767c, 0x778790},
+  black = {0x0f0e13, 0x1d1b2c, 0x2a2943, 0x35334b, 0x44425b},
+  brown = {0x4b311e, 0x7d5231, 0xaa7348, 0xc1865b, 0xd89b70},
+  red = {0x531313, 0x84221f, 0xa8362f, 0xbc3c33, 0xcf443b},
+  orange = {0x78390b, 0xa85312, 0xd4721e, 0xe88c2c, 0xf3a751},
+  yellow = {0x77461a, 0xb77722, 0xd69e25, 0xe6bc1f, 0xf4d85d},
+  lime = {0x355b10, 0x538b20, 0x7bb929, 0x96d141, 0xafe65c},
+  green = {0x2d3911, 0x44571a, 0x627e21, 0x739525, 0x87b228},
+  cyan = {0x114747, 0x186b6a, 0x1d8a8a, 0x22a4a3, 0x25c2c2},
+  light_blue = {0x1f4e6f, 0x2570a1, 0x308bb3, 0x3aa2cf, 0x61bce4},
+  blue = {0x273264, 0x38468d, 0x495ab0, 0x4a6cb7, 0x577ec6},
+  purple = {0x431764, 0x5d228d, 0x7424b1, 0x862eb7, 0x9c3dc9},
+  magenta = {0x5b1b56, 0x822879, 0xa8409e, 0xbb4cab, 0xcb5fba},
+  pink = {0x7d384f, 0xc0587f, 0xea82a1, 0xefa0b5, 0xf5bcc9},
+}
+for name, cols in pairs(dyes) do
+  save(out .. 'dye/' .. name .. '.png', cols)
 end
 
--- the canvas ramp's own lightness steps around its middle shade, and the dyes (vanilla dye colours)
-local _, _, lmid = hsl(key[3])
-local steps = {}
-for i, c in ipairs(key) do local _, _, l = hsl(c); steps[i] = l - lmid end
-local dyes = {
-  white = 0xF9FFFE, orange = 0xF9801D, magenta = 0xC74EBD, light_blue = 0x3AB3DA, yellow = 0xFED83D, lime = 0x80C71F,
-  pink = 0xF38BAA, gray = 0x474F52, light_gray = 0x9D9D97, cyan = 0x169C9C, purple = 0x8932B8, blue = 0x3C44AA,
-  brown = 0x835432, green = 0x5E7C16, red = 0xB02E26, black = 0x1D1D21,
-}
-for name, c in pairs(dyes) do
-  local h, s, l = hsl(c)
-  -- keep the whole ramp inside the range: dark dyes lift a little, light dyes sit lower
-  local mid = math.max(0.20, math.min(0.60, l))
-  if name == 'white' then h, s, mid = 48, 0.14, 0.72 end
-  if name == 'light_gray' or name == 'gray' then s = math.min(s, 0.04) end
-  s = math.min(s, 0.78) * 0.9
-  local cols = {}
-  for i = 1, 5 do
-    local li = math.max(0.035, math.min(0.93, mid + steps[i]))
-    -- shadows a touch cooler and richer, highlights a touch warmer and paler (the house ramp style)
-    local shift = (i - 3) * 3
-    local si = s * (1 + (3 - i) * 0.06)
-    if i == 5 then si = si * 0.9 end
-    cols[i] = rgb(h + shift, math.min(1, si), li)
-  end
-  save(out .. 'dye/' .. name .. '.png', cols)
-  print(name, string.format('%06x %06x %06x %06x %06x', table.unpack(cols)))
-end
+-- the bedroll's cream canvas, and the red of the roll on the netherite bag (netherite_backpack.png)
+save(out .. 'bedroll.png', {0x815439, 0xb48b5e, 0xd7b47c, 0xecd198, 0xffe6b1, 0xffffd5})
+save(out .. 'bedroll_netherite.png', {0x521c20, 0x782826, 0x993932, 0xbb5546, 0xcc6a57, 0xdc836b})

@@ -14,16 +14,20 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.phys.Vec3;
 
-/** A bag on the ground: it lands with a squash, and the flap flops open while someone looks inside. */
+/** A bag on the ground: it lands with a squash, and the lid flops back while someone looks inside. */
 final class BagBlockRenderer implements BlockEntityRenderer<BagBlockEntity, BagBlockRenderer.State> {
-    private static final float OPEN = 2.75F;
+    private static final int OWN_LIGHT = 11;
 
     static final class State extends BlockEntityRenderState {
-        float yaw, flap, squash;
+        float yaw, flap, tongue, lift, squash;
         Tier tier = Tier.LEATHER;
         net.minecraft.world.item.DyeColor color;
         net.minecraft.world.item.ItemStack lantern = net.minecraft.world.item.ItemStack.EMPTY;
-        float swingA, swingB;
+        net.minecraft.world.item.ItemStack tool = net.minecraft.world.item.ItemStack.EMPTY;
+        java.util.List<net.minecraft.world.item.ItemStack> things = java.util.List.of();
+        float rise;
+        final BedrollDraw.Look bedroll = new BedrollDraw.Look();
+        float a1, b1, a2, b2;
     }
 
     @Override
@@ -35,52 +39,55 @@ final class BagBlockRenderer implements BlockEntityRenderer<BagBlockEntity, BagB
     public void extractRenderState(BagBlockEntity bag, State state, float partial, Vec3 camera,
                                    ModelFeatureRenderer.CrumblingOverlay breaking) {
         BlockEntityRenderer.super.extractRenderState(bag, state, partial, camera, breaking);
+        // its own lantern fills its block with full light, which shader packs draw as a glowing, washed-out bag
+        if (bag.getBlockState().getValue(BagBlock.LIGHT) > 0) {
+            state.lightCoords = net.minecraft.util.LightCoordsUtil.pack(Math.min(OWN_LIGHT, net.minecraft.util.LightCoordsUtil.block(state.lightCoords)),
+                net.minecraft.util.LightCoordsUtil.sky(state.lightCoords));
+        }
         state.yaw = bag.getBlockState().getValue(BagBlock.FACING).toYRot();
         state.tier = bag.tier();
         state.color = Bags.color(bag.bag());
         state.lantern = Bags.lantern(bag.bag());
+        state.tool = Bags.tool(bag.bag());
 
-        float age = bag.getLevel().getGameTime() - bag.placedAt() + partial;
-        state.squash = age >= 0 && age < 12 ? (float) (Math.exp(-age / 3.5F) * Math.cos(age * 0.9F)) * 0.22F : 0;
-
-        // a lantern sways for a while after the bag lands
-        state.swingA = age >= 0 ? (float) (0.22 * Math.exp(-age / 28.0) * Math.sin(age * 0.42)) : 0;
-        state.swingB = age >= 0 ? (float) (0.16 * Math.exp(-age / 34.0) * Math.cos(age * 0.31)) : 0;
-
-        float target = bag.getBlockState().getValue(BagBlock.OPEN) ? OPEN : 0;
-        long now = System.nanoTime();
-        float dt = bag.flapTime == 0 ? 0 : Math.min(0.1F, (now - bag.flapTime) / 1.0e9F);
-        if (bag.flapTime == 0) bag.flapAngle = target;
-        bag.flapTime = now;
-        while (dt > 0) {
-            float h = Math.min(1 / 120.0F, dt);
-            dt -= h;
-            bag.flapSpeed += h * (120 * (target - bag.flapAngle) - 9 * bag.flapSpeed);
-            bag.flapAngle += h * bag.flapSpeed;
-            // shut flaps hit the bag and bounce
-            if (bag.flapAngle < 0) {
-                bag.flapAngle = 0;
-                bag.flapSpeed = -bag.flapSpeed * 0.3F;
-            }
-        }
-        state.flap = bag.flapAngle;
+        BedrollDraw.read(bag, state.bedroll, partial);
+        if (!(bag.motion instanceof BagMotion)) bag.motion = new BagMotion(bag.tier());
+        BagMotion motion = (BagMotion) bag.motion;
+        motion.update(bag.getBlockState().getValue(BagBlock.OPEN), bag.getLevel().getGameTime() - bag.placedAt() + partial);
+        state.flap = motion.flap;
+        state.tongue = motion.tongue;
+        state.rise = ContentsDraw.rise(motion.flap);
+        state.things = state.rise > 0 ? ContentsDraw.pick(bag.bag(), state.tier) : java.util.List.of();
+        state.lift = motion.lift;
+        state.squash = motion.squash;
+        state.a1 = motion.a1;
+        state.b1 = motion.b1;
+        state.a2 = motion.a2;
+        state.b2 = motion.b2;
     }
 
     @Override
     public void submit(State state, PoseStack pose, SubmitNodeCollector out, CameraRenderState camera) {
+        if (state.bedroll.shown) BedrollDraw.draw(out, pose, state.bedroll, state.lightCoords);
         pose.pushPose();
         pose.translate(0.5F, 0.0F, 0.5F);
         pose.rotateDegrees(Axis.YP, -state.yaw);
-        pose.scale(-0.5F * (1 + state.squash * 0.6F), -0.5F * (1 - state.squash), 0.5F * (1 + state.squash * 0.6F));
+        float wide = 1 + (1 - state.squash) * 0.4F;
+        pose.translate(0.0F, state.lift / 32.0F, 0.0F);
+        float size = 0.5F * Tier.SIZE;
+        pose.scale(-size * wide, -size * state.squash, size * wide);
         // the bag's own middle, front to back, over the block's middle
         BagDims d = state.tier.dims;
         pose.translate(0.0F, 0.0F, -(d.z0 + d.z1) / 2 / 16.0F);
-        BagDraw.body(out, pose, state.tier, BagDraw.type(state.tier, state.color), !state.lantern.isEmpty(), state.flap, state.lightCoords, 0);
+        BagDraw.body(out, pose, state.tier, BagDraw.type(state.tier, state.color), !state.lantern.isEmpty(), true, !state.bedroll.shown,
+            state.flap, state.tongue, state.lightCoords, 0);
+        ContentsDraw.draw(out, pose, state.tier, state.things, state.rise, state.lightCoords);
+        ToolDraw.draw(out, pose, state.tier, BagDraw.type(state.tier, state.color), state.tool, state.lightCoords, 0);
         if (!state.lantern.isEmpty()) {
             BagModel model = BagDraw.model(state.tier);
             pose.pushPose();
             pose.translate(-model.lanternX() / 16.0F, -model.lanternY() / 16.0F, model.lanternZ() / 16.0F);
-            LanternDraw.draw(out, pose, state.lantern, state.swingA, state.swingB, state.swingA * 1.4F, state.swingB * 1.4F, state.lightCoords, 0);
+            LanternDraw.draw(out, pose, state.lantern, state.a1, state.b1, state.a2, state.b2, state.lightCoords, 0);
             pose.popPose();
         }
         pose.popPose();

@@ -1,14 +1,20 @@
 {
+  "play_jars": [
+    "dev/compat/jei-*.jar",
+    "dev/compat/mezz_config-*.jar"
+  ],
   "id": "profets_backpack",
   "user": "Builder",
   "out_prop": "profets_backpack.selftest",
   "props": {
     "profets_backpack.selftest.mode": "{mode}",
-    "profets_backpack.selftest.scene": "{scene}"
+    "profets_backpack.selftest.scene": "{scene}",
+    "profets_backpack.selftest.light": "{light}"
   },
   "defaults": {
     "mode": "full",
-    "scene": "all"
+    "scene": "all",
+    "light": "gpu"
   },
   "fabric_api": true,
   "warm": true,
@@ -45,14 +51,19 @@
             "death",
             "tiers",
             "lantern",
+            "swing",
+            "glow",
             "hopper",
             "armour",
             "magnet",
             "refill",
+            "pack",
             "button",
             "bedroll",
+            "setdown",
             "wash",
-            "owner"
+            "owner",
+            "ui"
           ]
         }
       ],
@@ -73,14 +84,19 @@
             "death",
             "tiers",
             "lantern",
+            "swing",
+            "glow",
             "hopper",
             "armour",
             "magnet",
             "refill",
+            "pack",
             "button",
             "bedroll",
+            "setdown",
             "wash",
-            "owner"
+            "owner",
+            "ui"
           ]
         }
       ],
@@ -88,6 +104,23 @@
     }
   },
   "addons": {
+    "jei": {
+      "jars": [
+        "dev/compat/jei-*.jar",
+        "dev/compat/mezz_config-26.4.1-fabric-0.7.6.jar"
+      ]
+    },
+    "trinkets": {
+      "jars": [
+        "dev/compat/trinkets-updated-4.3.1+26.4.jar"
+      ]
+    },
+    "shaders": {
+      "profile": "/home/emppu/Projects/Minecraft Datapacks/mods/ProfetsBackpack/dev/page/look",
+      "mods": [],
+      "packs": [],
+      "shaders": true
+    },
     "fa": {
       "profile": {
         "26.4": "Fabric 26.4"
@@ -104,10 +137,11 @@
     "film": {
       "profile": "/home/emppu/Projects/Minecraft Datapacks/mods/ProfetsBackpack/dev/page/look",
       "mods": [
-        "iris-*.jar"
+        "iris-*.jar",
+        "sodium-*.jar", "skinlayers3d-*.jar", "punchy-moves-*.jar"
       ],
       "packs": [
-        "profet-skin.zip"
+        "profet-skin.zip", "fluid-foolish.zip"
       ],
       "shaders": true
     }
@@ -152,7 +186,7 @@
             "timeout": 240,
             "send": [
               "tp Guest 1.5 -60 -0.5 45 35",
-              "give Host profets_backpack:leather_backpack[container=[{slot:0,item:{id:\"minecraft:diamond\",count:5}}]]"
+              "give Host profets_backpack:leather_backpack[container=[{slot:0,item:{id:\"minecraft:diamond\",count:5}}],profets_backpack:lantern=[{slot:0,item:{id:\"minecraft:lantern\"}}]]"
             ]
           },
           {

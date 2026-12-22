@@ -1,5 +1,78 @@
 # Changelog
 
+## 1.9.2
+First public release.
+- The lantern hangs from a real iron chain of solid links. The old flat one flickered when it swung.
+- Asleep in the bedroll, arms and sleeves no longer poke through the cover when you also use animation or 3D skin mods.
+
+## 1.9.1
+- The netherite backpack's bedroll is red on the ground too, like the roll on the bag.
+- With shaders, a backpack on the ground no longer looks washed out by its own lantern.
+
+## 1.9.0
+- The bedroll rolls out on the ground beside the backpack and you lie in it, under the cover, with your head against the bag. It rolls itself up when you wake. It needs two free blocks next to the bag.
+- Sneak and right-click the ground with empty hands to set the backpack down, the same way you pick it up. Servers can turn this off with `sneakSetDown` in `config/profets_backpack_server.json`.
+
+## 1.8.1
+- Just Enough Items: the plus button on a crafting recipe fills the crafting grid in your backpack, shift-click fills it with full stacks. It takes from your inventory and from the backpack. Needs the Crafting Gadget.
+- The item list of Just Enough Items keeps clear of the backpack's side tabs.
+
+## 1.8.0
+- Choose what the magnet picks up: list up to nine items on the bag screen, and switch between "only these" and "all but these".
+- Deep Pockets, a new gadget: stacks in the bag grow to four times their normal size.
+- Void Gadget: list what you have too much of. Once you carry a full stack, picking up more of it deletes the extra. Nothing you already carry is touched.
+- Crafting Gadget: a crafting grid inside the bag.
+- Press V to swap the tool in your hand with the one strapped to the bag.
+- Iron backpacks have three gadget slots now, netherite six.
+- Works with other mods: with Trinkets the backpack sits in its back slot, pipes can fill and empty a backpack on the ground, and tools and lanterns from other mods fit on the bag.
+- For modpack makers: rows per backpack, stack size, gadgets on or off and banned items, in `config/profets_backpack_server.json`.
+
+## 1.7.0
+- A backpack in your hand, dropped on the ground or in an item frame is the real 3D backpack, with its colour, lantern and strapped tool. The inventory keeps the flat icon.
+
+## 1.6.0
+- Hang a backpack on an armour stand: right-click the stand with the backpack in your hand. It keeps its lantern light and strapped tool, and fits over armour.
+- Take it back with an empty hand from behind, or sneak and right-click to move it straight between the stand and your back.
+
+## 1.5.0
+- Tame cats nap on a backpack that stands on the ground while you are near. Open the bag and the cat hops off.
+- Parrots ride on the backpack instead of your shoulders, and hold on when you jump.
+
+## 1.4.0
+- Open a backpack that stands on the ground and the first few things inside poke out of the top.
+
+## 1.3.1
+- The strapped tool hangs by its head, from a strap right under it, and sits closer to the bag.
+
+## 1.3.0
+- Strap a tool to the side of your backpack: a new slot under the lantern takes a pickaxe, axe, shovel, hoe, sword, spear, bow, crossbow, trident, mace, fishing rod or brush. Everyone sees it, on your back and on the ground.
+
+## 1.2.0
+- Lost backpacks: about half of the abandoned camps out in the world have a backpack by the campfire, with travel supplies inside. Wear it and it is yours. Only in land nobody has visited yet.
+
+## 1.1.3
+- Backpacks are 30% bigger, on your back and on the ground.
+
+## 1.1.2
+- The lantern on your back swings calmly when you run, turn, jump and stop. It no longer whips around or jumps when you open your inventory.
+- Lantern light glides with you instead of stepping from block to block, and walls stop it. The graphics card draws it, so moving no longer makes the game rebuild the ground around you.
+- With a shader pack that lights held items, your lantern lights the ground just as smoothly.
+
+## 1.1.1
+- Every gadget slot now has a use: the netherite backpack has three, one for each gadget. A gadget in the old fourth slot moves to a free one.
+- Hover an empty slot to see what goes in it and what it does.
+
+## 1.1.0
+- The backpack has a real slot in your inventory, above the shield slot. Drag a bag in or out, shift-click to wear it or take it off, or use the number keys. Right-click it to open the bag. It is in the creative inventory too.
+- New bag screen: one slim tab with the lantern and gadget slots. Empty slots show an outline of what goes in them.
+- The magnet switch is now a small button: red when on, grey when off.
+
+## 1.0.1
+- All three backpacks redrawn: a proper open bag with a lining and things inside, a padded back, shoulder straps that run under your arms, and calmer iron and netherite fittings.
+- The lid now swings open and shut with weight, and a bigger bag has a heavier lid. Setting a bag down lands softer.
+- The lantern swings calmly and no longer flies up when you stop.
+- New item icons that match the bags, and dye colours closer to the game's own.
+
 ## 1.0.0 — 2026-12-21
 First release.
 - Three backpacks: leather (1 row), iron (3 rows) and netherite (6 rows). Upgrading keeps everything inside. Iron is a leather bag plus 8 iron ingots; netherite is a smithing upgrade.
