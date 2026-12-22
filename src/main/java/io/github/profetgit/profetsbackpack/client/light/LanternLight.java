@@ -2,12 +2,9 @@ package io.github.profetgit.profetsbackpack.client.light;
 
 import io.github.profetgit.profetsbackpack.bag.Bags;
 import io.github.profetgit.profetsbackpack.bag.LightModePayload;
+import io.github.profetgit.profetsbackpack.platform.Platform;
 import java.util.ArrayList;
 import java.util.List;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -49,22 +46,19 @@ public final class LanternLight {
 
     private LanternLight() {}
 
-    public static void register() {
-        ClientTickEvents.END_CLIENT_TICK.register(LanternLight::tick);
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> {
-            sent = -1;
-            waited = 0;
-        });
+    public static void joined() {
+        sent = -1;
+        waited = 0;
     }
 
-    private static void tick(Minecraft mc) {
+    public static void tick(Minecraft mc) {
         if (mc.level != level) {
             level = mc.level;
             GLOWS.clear();
         }
         if (level == null || mc.player == null) return;
         boolean pack = ShaderPacks.inUse();
-        gpu = !pack && !BLOCKS && ShaderPatcher.works(FabricLoader.getInstance().isModLoaded("sodium"));
+        gpu = !pack && !BLOCKS && ShaderPatcher.works(Platform.get().isModLoaded("sodium"));
         tell(pack);
         for (int i = 0; i < GLOWS.size(); i++) GLOWS.get(i).target = 0f;
         if (!gpu) return;
@@ -88,9 +82,9 @@ public final class LanternLight {
     private static void tell(boolean pack) {
         if (!gpu && !pack && !BLOCKS && !ShaderPatcher.failed() && ++waited < PATIENCE) return;
         int mode = gpu ? 0 : pack && HeldLight.asked() ? LightModePayload.OTHERS : LightModePayload.OWN | LightModePayload.OTHERS;
-        if (mode == sent || !ClientPlayNetworking.canSend(LightModePayload.TYPE)) return;
+        if (mode == sent) return;
         sent = mode;
-        ClientPlayNetworking.send(new LightModePayload(mode));
+        Platform.get().toServer(new LightModePayload(mode));
     }
 
     private static Glow glow(Entity player) {

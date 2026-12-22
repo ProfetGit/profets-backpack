@@ -5,19 +5,18 @@ import io.github.profetgit.profetsbackpack.bag.BagMenu;
 import io.github.profetgit.profetsbackpack.bag.Bags;
 import io.github.profetgit.profetsbackpack.bag.FilterPayload;
 import io.github.profetgit.profetsbackpack.bag.Gadgets;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import io.github.profetgit.profetsbackpack.platform.Platform;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.core.NonNullList;
+import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemContainerContents;
 
 /** One place of the magnet's or the void gadget's list: it shows an item without holding one. The tenth of the magnet's is the
  * switch between "only these" and "all but these". */
@@ -48,11 +47,10 @@ final class ListButton extends AbstractButton {
     void refresh() {
         ItemStack gadget = menu.gadget(ofMagnet ? Gadgets.MAGNET : Gadgets.VOID);
         setVisible(!gadget.isEmpty());
-        boolean exceptNow = gadget.has(Bags.EXCEPT);
+        boolean exceptNow = Bags.EXCEPT.has(gadget);
         ItemStack now = ItemStack.EMPTY;
         if (!isMode()) {
-            NonNullList<ItemStack> list = NonNullList.withSize(9, ItemStack.EMPTY);
-            gadget.getOrDefault(Bags.FILTER, ItemContainerContents.EMPTY).copyInto(list);
+            List<ItemStack> list = Gadgets.places(gadget);
             now = list.get(index);
             first = now.isEmpty() && list.subList(0, index).stream().noneMatch(ItemStack::isEmpty);
         }
@@ -74,7 +72,7 @@ final class ListButton extends AbstractButton {
 
     @Override
     public void onPress(InputWithModifiers input) {
-        ClientPlayNetworking.send(new FilterPayload(ofMagnet, index));
+        Platform.get().toServer(new FilterPayload(ofMagnet, index));
     }
 
     @Override

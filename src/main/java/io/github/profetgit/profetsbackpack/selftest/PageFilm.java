@@ -12,7 +12,6 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -333,8 +332,8 @@ final class PageFilm {
         actor.setPose(asneak ? Pose.CROUCHING : Pose.STANDING);
         ItemStack worn = Bags.worn(mc.player);
         if (!ItemStack.matches(Bags.worn(actor), worn)) {
-            if (worn.isEmpty()) actor.removeAttached(Bags.BACK);
-            else actor.setAttached(Bags.BACK, worn.copy());
+            if (worn.isEmpty()) Bags.put(actor, ItemStack.EMPTY);
+            else Bags.put(actor, worn.copy());
         }
     }
 
@@ -408,17 +407,17 @@ final class PageFilm {
         ServerPlayer p = Scenarios.sp(srv);
         p.closeContainer();
         Scenarios.command(srv, "gamemode " + (bag == null ? "spectator" : "survival") + " @p");
-        p.removeAttached(Bags.BACK);
+        Bags.put(p, ItemStack.EMPTY);
         p.getInventory().clearContent();
         ServerLevel level = srv.overworld();
         level.getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(80)).forEach(ItemEntity::discard);
-        if (bag != null) p.setAttached(Bags.BACK, bag);
+        if (bag != null) Bags.put(p, bag);
     }
 
     private static ItemStack bag(Tier tier, DyeColor colour, boolean lantern) {
         ItemStack bag = new ItemStack(Bags.item(tier));
-        if (colour != null) bag.set(Bags.COLOR, colour);
-        if (lantern) bag.set(Bags.LANTERN, ItemContainerContents.fromItems(List.of(new ItemStack(Items.LANTERN))));
+        if (colour != null) Bags.COLOR.set(bag, colour);
+        if (lantern) Bags.LANTERN.set(bag, List.of(new ItemStack(Items.LANTERN)));
         return bag;
     }
 
@@ -509,7 +508,7 @@ final class PageFilm {
         film(s, "down", 270);
         s.each(8, PageFilm::idle)
             .run(mc -> asneak = true).each(8, PageFilm::idle)
-            .run(mc -> ClientPlayNetworking.send(new BagKeyPayload(true))).each(6, PageFilm::idle)
+            .run(mc -> io.github.profetgit.profetsbackpack.platform.Platform.get().toServer(new BagKeyPayload(true))).each(6, PageFilm::idle)
             .run(mc -> asneak = false).each(14, PageFilm::idle)
             .run(mc -> {
                 BlockPos spot = new BlockPos(gx + D, gy + 1, gz);
@@ -536,7 +535,7 @@ final class PageFilm {
         s.server(srv -> {
             settleGround(srv);
             ItemStack bag = bag(Tier.NETHERITE, null, true);
-            bag.set(Bags.GADGETS, ItemContainerContents.fromItems(List.of(new ItemStack(Gadgets.MAGNET))));
+            Bags.GADGETS.set(bag, List.of(new ItemStack(Gadgets.MAGNET)));
             clean(srv, bag);
             Scenarios.command(srv, "time set 11200");
             Scenarios.command(srv, "tp @p " + (gx + 0.5) + " " + (gy + 1) + " " + (gz + 0.5) + " -90 0");
@@ -738,7 +737,7 @@ final class PageFilm {
             for (int t = 0; t < 3; t++) {
                 stand(srv, gx - 2 + t * 2, TIERS[t], null, true, t == 1);
                 var entity = (io.github.profetgit.profetsbackpack.bag.BagBlockEntity) srv.overworld().getBlockEntity(new BlockPos(gx - 2 + t * 2, gy + 1, gz));
-                entity.bag().set(Bags.TOOL, ItemContainerContents.fromItems(List.of(new ItemStack(tools[t]))));
+                Bags.TOOL.set(entity.bag(), List.of(new ItemStack(tools[t])));
                 srv.overworld().sendBlockUpdated(entity.getBlockPos(), entity.getBlockState(), entity.getBlockState(), 2);
             }
             Scenarios.command(srv, "tp @p " + (gx + 8) + " " + (gy + 12) + " " + (gz + 30) + " 180 0");
@@ -752,7 +751,7 @@ final class PageFilm {
             String n = tier.name().toLowerCase();
             s.server(srv -> {
                 ItemStack bag = bag(tier, null, true);
-                bag.set(Bags.TOOL, ItemContainerContents.fromItems(List.of(new ItemStack(tool))));
+                Bags.TOOL.set(bag, List.of(new ItemStack(tool)));
                 clean(srv, bag);
                 Scenarios.command(srv, "gamemode creative @p");
             }).run(mc -> actorStart(mc, 0, 0)).waitTicks(4).each(16, mc -> actorStep(mc, 0));
@@ -788,7 +787,7 @@ final class PageFilm {
                 Scenarios.command(srv, "time set 9000");
                 Scenarios.command(srv, "gamemode creative @p");
                 ItemStack bag = bag(TIERS[i], i == 1 ? DyeColor.RED : null, i > 0);
-                if (i == 2) bag.set(Bags.TOOL, ItemContainerContents.fromItems(List.of(new ItemStack(Items.IRON_PICKAXE))));
+                if (i == 2) Bags.TOOL.set(bag, List.of(new ItemStack(Items.IRON_PICKAXE)));
                 Scenarios.sp(srv).setItemInHand(InteractionHand.MAIN_HAND, bag);
             }).waitTicks(20).run(mc -> {
                 closeUp(mc);
@@ -849,7 +848,7 @@ final class PageFilm {
             Vec3 front = new Vec3(0, 1.2, -0.25), rear = new Vec3(0, 1.2, 0.25);
             for (int i = 0; i < 4; i++) {
                 ItemStack bag = bag(TIERS[i % 3], i == 1 ? DyeColor.RED : i == 3 ? DyeColor.LIGHT_BLUE : null, i != 3);
-                if (i == 0) bag.set(Bags.TOOL, ItemContainerContents.fromItems(List.of(new ItemStack(Items.IRON_PICKAXE))));
+                if (i == 0) Bags.TOOL.set(bag, List.of(new ItemStack(Items.IRON_PICKAXE)));
                 p.setItemInHand(InteractionHand.MAIN_HAND, bag);
                 p.interactOn(STANDS[i], InteractionHand.MAIN_HAND, front);
                 SelfTest.record("stand " + i + " takes the held bag, creative too", Bags.worn(STANDS[i]) == bag && p.getMainHandItem().isEmpty(), p.getMainHandItem().toString());

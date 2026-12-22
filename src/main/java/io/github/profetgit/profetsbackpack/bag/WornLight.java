@@ -4,8 +4,6 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.server.MinecraftServer;
@@ -35,12 +33,11 @@ public final class WornLight {
 
     private WornLight() {}
 
-    static void register() {
-        ServerTickEvents.END_SERVER_TICK.register(WornLight::tick);
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> MODES.remove(handler.player.getUUID()));
+    static void left(ServerPlayer player) {
+        MODES.remove(player.getUUID());
     }
 
-    private static void tick(MinecraftServer server) {
+    static void tick(MinecraftServer server) {
         ticks++;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             ItemStack bag = Bags.shining(player);

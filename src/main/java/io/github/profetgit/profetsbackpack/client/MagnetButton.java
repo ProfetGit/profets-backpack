@@ -2,7 +2,7 @@ package io.github.profetgit.profetsbackpack.client;
 
 import io.github.profetgit.profetsbackpack.ProfetsBackpack;
 import io.github.profetgit.profetsbackpack.bag.MagnetPayload;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import io.github.profetgit.profetsbackpack.platform.Platform;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
@@ -35,7 +35,7 @@ final class MagnetButton extends AbstractButton {
 
     @Override
     public void onPress(InputWithModifiers input) {
-        ClientPlayNetworking.send(new MagnetPayload());
+        Platform.get().toServer(new MagnetPayload());
     }
 
     @Override

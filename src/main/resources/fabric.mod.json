@@ -14,13 +14,13 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "io.github.profetgit.profetsbackpack.ProfetsBackpack"
+      "io.github.profetgit.profetsbackpack.platform.fabric.FabricEntry"
     ],
     "client": [
-      "io.github.profetgit.profetsbackpack.client.ProfetsBackpackClient"
+      "io.github.profetgit.profetsbackpack.platform.fabric.FabricClientEntry"
     ],
     "jei_mod_plugin": [
-      "io.github.profetgit.profetsbackpack.client.JeiCompat"
+      "io.github.profetgit.profetsbackpack.platform.fabric.JeiCompat"
     ]
   },
   "mixins": [
@@ -33,7 +33,7 @@
   "depends": {
     "fabricloader": ">=${fabric_loader}",
     "fabric-api": "*",
-    "minecraft": "~${mc}",
-    "java": ">=25"
+    "minecraft": "${mc_range}",
+    "java": ">=${java}"
   }
 }

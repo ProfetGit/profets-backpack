@@ -1,21 +1,22 @@
-package io.github.profetgit.profetsbackpack.bag;
+package io.github.profetgit.profetsbackpack.platform.fabric;
 
 import eu.pb4.trinkets.api.DefaultTrinketSlots;
 import eu.pb4.trinkets.api.TrinketInventory;
 import eu.pb4.trinkets.api.TrinketsApi;
+import io.github.profetgit.profetsbackpack.bag.Bags;
+import io.github.profetgit.profetsbackpack.bag.OtherSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /** Trinkets' back slot. The only class that names Trinkets; only touched when it is installed. */
-final class TrinketSlot {
-    private TrinketSlot() {}
-
+final class TrinketSlot implements OtherSlot {
     private static TrinketInventory back(Player player) {
         var attachment = TrinketsApi.getAttachment(player);
         return attachment == null ? null : attachment.getInventory(DefaultTrinketSlots.CHEST_BACK);
     }
 
-    static boolean has(Player player) {
+    @Override
+    public boolean has(Player player) {
         TrinketInventory back = back(player);
         return back != null && back.getContainerSize() > 0;
     }
@@ -25,13 +26,15 @@ final class TrinketSlot {
         return -1;
     }
 
-    static ItemStack worn(Player player) {
+    @Override
+    public ItemStack worn(Player player) {
         TrinketInventory back = back(player);
         int slot = find(back);
         return slot < 0 ? ItemStack.EMPTY : back.getItem(slot);
     }
 
-    static boolean put(Player player, ItemStack bag) {
+    @Override
+    public boolean put(Player player, ItemStack bag) {
         TrinketInventory back = back(player);
         if (back == null) return false;
         for (int i = 0; i < back.getContainerSize(); i++) {
@@ -42,7 +45,8 @@ final class TrinketSlot {
         return false;
     }
 
-    static ItemStack take(Player player) {
+    @Override
+    public ItemStack take(Player player) {
         TrinketInventory back = back(player);
         int slot = find(back);
         if (slot < 0) return ItemStack.EMPTY;
@@ -51,7 +55,8 @@ final class TrinketSlot {
         return bag;
     }
 
-    static void changed(Player player) {
+    @Override
+    public void changed(Player player) {
         TrinketInventory back = back(player);
         if (back != null) back.setChanged();
     }

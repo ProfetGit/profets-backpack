@@ -1,6 +1,5 @@
 package io.github.profetgit.profetsbackpack.client;
 
-import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.github.profetgit.profetsbackpack.bag.BagBlock;
@@ -15,8 +14,6 @@ import net.minecraft.util.Mth;
  * when someone lies in it. All in pixels, +z away from the bag. Texture areas: dev/art/bedroll.
  */
 public final class BedrollDraw {
-    /** On a player's render state: lies under a cover, so only the head shows. */
-    public static final RenderStateDataKey<Boolean> COVERED = RenderStateDataKey.create(() -> "profets_backpack:covered");
     /** The cover is a little wider than the mat when someone is in it, so arms stay inside. */
     private static final float WIDER = 0.5F;
     private static final float LONG = 33, HALF = 8, MAT = 2, COVER = 10, FLAT = 1.5F, FULL = 5;

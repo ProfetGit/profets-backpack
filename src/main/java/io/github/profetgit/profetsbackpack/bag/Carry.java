@@ -3,15 +3,12 @@ package io.github.profetgit.profetsbackpack.bag;
 import io.github.profetgit.profetsbackpack.Config;
 import io.github.profetgit.profetsbackpack.ProfetsBackpack;
 import java.util.List;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import io.github.profetgit.profetsbackpack.platform.Platform;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -24,7 +21,6 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -37,56 +33,18 @@ import net.minecraft.world.phys.Vec3;
 public final class Carry {
     private Carry() {}
 
-    public static void register() {
-        PayloadTypeRegistry.serverboundPlay().register(BagKeyPayload.TYPE, BagKeyPayload.CODEC);
-        PayloadTypeRegistry.serverboundPlay().register(MagnetPayload.TYPE, MagnetPayload.CODEC);
-        PayloadTypeRegistry.serverboundPlay().register(LightModePayload.TYPE, LightModePayload.CODEC);
-        PayloadTypeRegistry.serverboundPlay().register(FilterPayload.TYPE, FilterPayload.CODEC);
-        PayloadTypeRegistry.serverboundPlay().register(SwapToolPayload.TYPE, SwapToolPayload.CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(SettingsPayload.TYPE, SettingsPayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(FilterPayload.TYPE, (payload, context) ->
-            context.server().execute(() -> {
-                if (context.player().containerMenu instanceof BagMenu menu) menu.setFilter(payload.magnet(), payload.index());
-            }));
-        ServerPlayNetworking.registerGlobalReceiver(SwapToolPayload.TYPE, (payload, context) ->
-            context.server().execute(() -> swapTool(context.player())));
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            if (ServerPlayNetworking.canSend(handler.player, SettingsPayload.TYPE)) sender.sendPacket(new SettingsPayload(Config.shared()));
-            // Trinkets came later: the bag moves over to its slot
-            ItemStack own = handler.player.getAttached(Bags.BACK);
-            if (own != null && !own.isEmpty() && Bags.slotElsewhere(handler.player)) Bags.wear(handler.player, handler.player.removeAttached(Bags.BACK));
-        });
-        ServerPlayNetworking.registerGlobalReceiver(LightModePayload.TYPE, (payload, context) ->
-            context.server().execute(() -> WornLight.mode(context.player(), payload.blocks())));
-        ServerPlayNetworking.registerGlobalReceiver(MagnetPayload.TYPE, (payload, context) ->
-            context.server().execute(() -> {
-                if (context.player().containerMenu instanceof BagMenu menu) menu.toggleMagnet();
-            }));
-        ServerPlayNetworking.registerGlobalReceiver(BagKeyPayload.TYPE, (payload, context) ->
-            context.server().execute(() -> key(context.player(), payload.setDown())));
-
-        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-            if (!(entity instanceof ServerPlayer player) || Bags.worn(player).isEmpty()) return;
-            ServerLevel level = player.level();
-            // kept: keepInventory, and the void, where a dropped bag would be gone for good
-            if (level.getGameRules().get(GameRules.KEEP_INVENTORY) || source.is(DamageTypes.FELL_OUT_OF_WORLD)
-                || player.getY() < level.getMinY()) return;
-            close(level, Bags.worn(player));
-            ItemStack stack = Bags.takeOff(player);
-            ItemEntity item = new ItemEntity(level, player.getX(), player.getY() + 0.5, player.getZ(), stack);
-            item.setDefaultPickUpDelay();
-            level.addFreshEntity(item);
-        });
-        WornLight.register();
-        Magnet.register();
-        Refill.register();
-        Snack.register();
-        ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-            if (entity instanceof ItemEntity item && Bags.isBag(item.getItem())) {
-                item.setUnlimitedLifetime();
-                item.setPermanentlyInvulnerable(true);
-            }
-        });
+    /** A player died: the bag drops with everything else, unless it is kept. */
+    public static void died(ServerPlayer player, DamageSource source) {
+        if (Bags.worn(player).isEmpty()) return;
+        ServerLevel level = player.level();
+        // kept: keepInventory, and the void, where a dropped bag would be gone for good
+        if (level.getGameRules().get(GameRules.KEEP_INVENTORY) || source.is(DamageTypes.FELL_OUT_OF_WORLD)
+            || player.getY() < level.getMinY()) return;
+        close(level, Bags.worn(player));
+        ItemStack stack = Bags.takeOff(player);
+        ItemEntity item = new ItemEntity(level, player.getX(), player.getY() + 0.5, player.getZ(), stack);
+        item.setDefaultPickUpDelay();
+        level.addFreshEntity(item);
     }
 
     static void say(Player player, String key) {
@@ -145,8 +103,9 @@ public final class Carry {
 
     /** A stand that goes, however it goes, leaves its bag. */
     public static void dropFrom(ServerLevel level, ArmorStand stand) {
-        ItemStack bag = stand.removeAttached(Bags.BACK);
-        if (bag != null && !bag.isEmpty()) Block.popResource(level, stand.blockPosition().above(), bag);
+        ItemStack bag = Platform.get().back().get(stand);
+        Bags.put(stand, ItemStack.EMPTY);
+        if (!bag.isEmpty()) Block.popResource(level, stand.blockPosition().above(), bag);
     }
 
     /** Stands {@code from} (a hand stack or the worn one) at {@code pos}; false leaves it where it was. */
@@ -212,28 +171,14 @@ public final class Carry {
     }
 
     /** The menu for one bag: its tier goes to the client, which builds the empty screen and is filled by slot updates. */
-    private static ExtendedMenuProvider<Integer> menu(Tier tier, Component title, BagContainer contents, HookContainer lantern, HookContainer tool, GadgetContainer gadgets) {
-        return new ExtendedMenuProvider<>() {
-            @Override
-            public Integer getScreenOpeningData(ServerPlayer player) {
-                return BagMenu.opening(tier, contents.getContainerSize() / 9);
-            }
-
-            @Override
-            public Component getDisplayName() {
-                return title;
-            }
-
-            @Override
-            public net.minecraft.world.inventory.AbstractContainerMenu createMenu(int id, net.minecraft.world.entity.player.Inventory inventory, Player p) {
-                return new BagMenu(id, inventory, tier, contents, lantern, tool, gadgets, contents.bag());
-            }
-        };
+    private static void open(ServerPlayer player, Tier tier, Component title, BagContainer contents, HookContainer lantern, HookContainer tool, GadgetContainer gadgets) {
+        Platform.get().openMenu(player, new SimpleMenuProvider((id, inventory, p) -> new BagMenu(id, inventory, tier, contents, lantern, tool, gadgets, contents.bag()), title),
+            BagMenu.opening(tier, contents.getContainerSize() / 9));
     }
 
     static void openPlaced(ServerPlayer player, BagBlockEntity bag) {
         if (bag.bag().isEmpty() || !allowed(player, bag)) return;
-        player.openMenu(menu(bag.tier(), bag.bag().getHoverName(), bag.contents(), bag.lanternSlot(), bag.toolSlot(), bag.gadgetSlots()));
+        open(player, bag.tier(), bag.bag().getHoverName(), bag.contents(), bag.lanternSlot(), bag.toolSlot(), bag.gadgetSlots());
     }
 
     private static void openWorn(ServerPlayer player, ItemStack worn) {
@@ -242,11 +187,11 @@ public final class Carry {
         HookContainer lantern = HookContainer.lantern(worn, () -> Bags.resync(player, worn));
         HookContainer tool = HookContainer.tool(worn, () -> Bags.resync(player, worn));
         GadgetContainer gadgets = new GadgetContainer(tier.gadgetSlots, worn, () -> Bags.resync(player, worn));
-        player.openMenu(menu(tier, worn.getHoverName(), contents, lantern, tool, gadgets));
+        open(player, tier, worn.getHoverName(), contents, lantern, tool, gadgets);
     }
 
     /** The open key or a right-click on the back slot, or sneak + open key to set the bag down. */
-    private static void key(ServerPlayer player, boolean setDown) {
+    static void key(ServerPlayer player, boolean setDown) {
         ItemStack worn = Bags.worn(player);
         if (worn.isEmpty() || !player.isAlive() || player.isSpectator()) return;
         if (!setDown) {
@@ -265,7 +210,7 @@ public final class Carry {
     }
 
     /** The held tool and the strapped one change places; an empty hand takes the tool, an empty strap takes what is held. */
-    private static void swapTool(ServerPlayer player) {
+    static void swapTool(ServerPlayer player) {
         ItemStack worn = Bags.worn(player), held = player.getMainHandItem(), strapped = Bags.tool(worn);
         if (worn.isEmpty() || !player.isAlive() || player.isSpectator() || player.containerMenu != player.inventoryMenu) return;
         if (held.isEmpty() && strapped.isEmpty()) return;
@@ -274,8 +219,8 @@ public final class Carry {
             return;
         }
         Refill.moved(player);
-        if (held.isEmpty()) worn.remove(Bags.TOOL);
-        else worn.set(Bags.TOOL, ItemContainerContents.fromItems(List.of(held)));
+        if (held.isEmpty()) Bags.TOOL.remove(worn);
+        else Bags.TOOL.set(worn, List.of(held));
         player.setItemInHand(InteractionHand.MAIN_HAND, strapped);
         Bags.resync(player, worn);
         sound(player.level(), player.blockPosition(), 1.2F);

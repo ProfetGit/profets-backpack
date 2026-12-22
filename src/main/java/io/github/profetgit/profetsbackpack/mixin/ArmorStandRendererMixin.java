@@ -1,7 +1,7 @@
 package io.github.profetgit.profetsbackpack.mixin;
 
 import io.github.profetgit.profetsbackpack.bag.Bags;
-import io.github.profetgit.profetsbackpack.client.StandBagLayer;
+import io.github.profetgit.profetsbackpack.client.DrawnState;
 import net.minecraft.client.renderer.entity.ArmorStandRenderer;
 import net.minecraft.client.renderer.entity.state.ArmorStandRenderState;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -15,6 +15,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class ArmorStandRendererMixin {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/decoration/ArmorStand;Lnet/minecraft/client/renderer/entity/state/ArmorStandRenderState;F)V", at = @At("TAIL"))
     private void profets_backpack$bag(ArmorStand stand, ArmorStandRenderState state, float partial, CallbackInfo info) {
-        state.setData(StandBagLayer.BAG, Bags.worn(stand));
+        ((DrawnState) state).profets_backpack$bag(Bags.worn(stand));
     }
 }

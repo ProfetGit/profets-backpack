@@ -15,7 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import net.fabricmc.loader.api.FabricLoader;
+import io.github.profetgit.profetsbackpack.platform.Platform;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -95,7 +95,7 @@ public final class Config {
     }
 
     public static void load() {
-        Path file = FabricLoader.getInstance().getConfigDir().resolve("profets_backpack_server.json");
+        Path file = Platform.get().configDir().resolve("profets_backpack_server.json");
         JsonObject json = new JsonObject();
         if (Files.exists(file)) {
             try (Reader in = Files.newBufferedReader(file)) {

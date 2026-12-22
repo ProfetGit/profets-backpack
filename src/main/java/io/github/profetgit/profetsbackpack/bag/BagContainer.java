@@ -3,13 +3,11 @@ package io.github.profetgit.profetsbackpack.bag;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemContainerContents;
 
 /** The slots of one bag stack; every change is written straight back onto the stack. */
 public class BagContainer extends SimpleContainer {
@@ -25,21 +23,22 @@ public class BagContainer extends SimpleContainer {
         this.bag = bag;
         this.valid = valid;
         this.changed = changed;
-        bag.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(getItems());
-        List<Integer> extra = bag.getOrDefault(Bags.EXTRA, List.of());
+        List<ItemStack> in = Bags.CONTENTS.getOr(bag, List.of());
+        for (int i = 0; i < in.size() && i < getContainerSize(); i++) getItems().set(i, in.get(i));
+        List<Integer> extra = Bags.EXTRA.getOr(bag, List.of());
         for (int i = 0; i < extra.size() && i < getContainerSize(); i++) if (!getItems().get(i).isEmpty()) getItems().get(i).grow(extra.get(i));
     }
 
     /** The rows this bag has: what the pack says, but never fewer than its things need. */
     static int rows(Tier tier, ItemStack bag) {
-        int used = (int) bag.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).itemCopies().count();
+        int used = Bags.CONTENTS.getOr(bag, List.of()).size();
         return Math.clamp((used + 8) / 9, tier.rows(), 6);
     }
 
     /** How many of an item are in a bag. */
     static int count(ItemStack bag, Item item) {
-        List<ItemStack> all = bag.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).itemCopies().toList();
-        List<Integer> extra = bag.getOrDefault(Bags.EXTRA, List.of());
+        List<ItemStack> all = Bags.CONTENTS.getOr(bag, List.of());
+        List<Integer> extra = Bags.EXTRA.getOr(bag, List.of());
         int total = 0;
         for (int i = 0; i < all.size(); i++) if (all.get(i).is(item)) total += all.get(i).getCount() + (i < extra.size() ? extra.get(i) : 0);
         return total;
@@ -78,9 +77,9 @@ public class BagContainer extends SimpleContainer {
             extra.add(more);
             big |= more > 0;
         }
-        bag.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(normal));
-        if (big) bag.set(Bags.EXTRA, List.copyOf(extra));
-        else bag.remove(Bags.EXTRA);
+        Bags.CONTENTS.set(bag, normal);
+        if (big) Bags.EXTRA.set(bag, List.copyOf(extra));
+        else Bags.EXTRA.remove(bag);
         changed.run();
     }
 

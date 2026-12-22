@@ -2,7 +2,7 @@ package io.github.profetgit.profetsbackpack.client.light;
 
 import io.github.profetgit.profetsbackpack.client.ProfetsBackpackClient;
 import java.util.function.BooleanSupplier;
-import net.fabricmc.loader.api.FabricLoader;
+import io.github.profetgit.profetsbackpack.platform.Platform;
 
 /** Whether Iris is drawing the world with a shader pack. Its API is reached by name, so Iris stays optional at build time too. */
 final class ShaderPacks {
@@ -15,7 +15,7 @@ final class ShaderPacks {
     }
 
     private static BooleanSupplier find() {
-        if (!FabricLoader.getInstance().isModLoaded("iris")) return () -> false;
+        if (!Platform.get().isModLoaded("iris")) return () -> false;
         try {
             Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
             Object iris = api.getMethod("getInstance").invoke(null);

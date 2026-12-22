@@ -1,0 +1,71 @@
+[
+ {
+  "regex": ", Slot\\.Section\\.\\w+\\)",
+  "to": ")",
+  "when": "<26.4"
+ },
+ {
+  "regex": "SoundEvents\\.WOOL\\.placeSound\\(\\)\\.orElseThrow\\(\\)\\.value\\(\\)",
+  "to": "SoundEvents.WOOL_PLACE",
+  "when": "<26.4"
+ },
+ {
+  "regex": "net\\.minecraft\\.world\\.level\\.block\\.sounds\\.BlockSoundSets",
+  "to": "net.minecraft.world.level.block.SoundType",
+  "when": "<26.4"
+ },
+ {
+  "from": "BlockSoundSets",
+  "to": "SoundType",
+  "when": "<26.4"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.gui\\.GuiPipeline",
+  "to": "net.minecraft.client.renderer.RenderPipelines",
+  "when": ">=1.21.6 <26.4"
+ },
+ {
+  "regex": "\\bGuiPipeline\\.TEXTURED",
+  "to": "RenderPipelines.GUI_TEXTURED",
+  "when": ">=1.21.6 <26.4"
+ },
+ {
+  "from": "HolderGetter",
+  "to": "HolderLookup",
+  "when": "<26.4",
+  "files": "BagBlockEntity"
+ },
+ {
+  "regex": "\\bisHighlighted\\(\\)",
+  "to": "isHoveredOrFocused()",
+  "when": "<26.4"
+ },
+ {
+  "regex": "\\bisVisible\\(\\)",
+  "to": "visible",
+  "when": "<26.4"
+ },
+ {
+  "regex": "\\bsetVisible\\((.*)\\);",
+  "to": "visible = $1;",
+  "when": "<26.4",
+  "groups": "1"
+ },
+ {
+  "regex": "extractContents\\(GuiGraphicsExtractor graphics\\)",
+  "to": "extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial)",
+  "when": "<26.4"
+ },
+ {
+  "regex": "\"showTab\"",
+  "to": "\"selectTab\"",
+  "when": "<26.4",
+  "files": "CreativeModeInventoryScreenMixin"
+ },
+ {
+  "regex": "backSlot\\(GuiGraphicsExtractor graphics, CallbackInfo ci\\)",
+  "to": "backSlot(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial, CallbackInfo ci)",
+  "when": ">=1.21.6 <26.4",
+  "files": "InventoryScreenMixin"
+ }
+]

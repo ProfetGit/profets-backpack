@@ -4,7 +4,7 @@ import io.github.profetgit.profetsbackpack.bag.BagMenu;
 import io.github.profetgit.profetsbackpack.bag.Bags;
 import io.github.profetgit.profetsbackpack.bag.Gadgets;
 import io.github.profetgit.profetsbackpack.bag.Tier;
-import io.github.profetgit.profetsbackpack.client.JeiCompat;
+import io.github.profetgit.profetsbackpack.platform.fabric.JeiCompat;
 import java.lang.reflect.Field;
 import java.util.List;
 import mezz.jei.api.constants.VanillaTypes;
@@ -78,10 +78,10 @@ final class JeiScene {
             p.getInventory().clearContent();
             p.getInventory().setItem(9, new ItemStack(Items.OAK_PLANKS, 10));
             ItemStack bag = new ItemStack(Bags.item(Tier.NETHERITE));
-            bag.set(Bags.GADGETS, ItemContainerContents.fromItems(List.of(new ItemStack(Gadgets.CRAFTING), new ItemStack(Gadgets.POCKETS), new ItemStack(Gadgets.MAGNET))));
+            Bags.GADGETS.set(bag, List.of(new ItemStack(Gadgets.CRAFTING), new ItemStack(Gadgets.POCKETS), new ItemStack(Gadgets.MAGNET)));
             bag.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.OAK_PLANKS, 64))));
-            bag.set(Bags.EXTRA, List.of(192));
-            p.setAttached(Bags.BACK, bag);
+            Bags.EXTRA.set(bag, List.of(192));
+            Bags.put(p, bag);
         }).waitTicks(10);
         Scenarios.openKey(s);
         s.waitTicks(10).capture("jei-bag", 1).waitTicks(4)
@@ -98,7 +98,7 @@ final class JeiScene {
                 int n = 0;
                 for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(Items.OAK_PLANKS)) n += p.getInventory().getItem(i).getCount();
                 n += Bags.worn(p).getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItemCopyStream().mapToInt(ItemStack::getCount).sum();
-                List<Integer> extra = Bags.worn(p).get(Bags.EXTRA);
+                List<Integer> extra = Bags.EXTRA.get(Bags.worn(p));
                 if (extra != null) for (int more : extra) n += more;
                 result = String.valueOf(n);
             }).check("jei: all planks are back after closing", mc -> result.equals("266") ? null : result);

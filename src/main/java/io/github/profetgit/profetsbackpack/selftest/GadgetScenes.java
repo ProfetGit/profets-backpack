@@ -7,7 +7,6 @@ import io.github.profetgit.profetsbackpack.bag.MagnetPayload;
 import io.github.profetgit.profetsbackpack.bag.Tier;
 import java.util.ArrayList;
 import java.util.List;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -34,7 +33,7 @@ final class GadgetScenes {
         ItemStack bag = new ItemStack(Bags.item(tier));
         List<ItemStack> list = new ArrayList<>();
         for (Item gadget : gadgets) list.add(new ItemStack(gadget));
-        bag.set(Bags.GADGETS, ItemContainerContents.fromItems(list));
+        Bags.GADGETS.set(bag, list);
         return bag;
     }
 
@@ -42,7 +41,7 @@ final class GadgetScenes {
         ServerLevel level = server.overworld();
         ServerPlayer p = Scenarios.sp(server);
         p.closeContainer();
-        p.removeAttached(Bags.BACK);
+        Bags.put(p, ItemStack.EMPTY);
         p.getInventory().clearContent();
         level.getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(64)).forEach(ItemEntity::discard);
         Scenarios.command(server, "time set noon");
@@ -82,7 +81,7 @@ final class GadgetScenes {
         Scenarios.openKey(s);
         s.check("bag screen shows the magnet switch " + (expectOn ? "off" : "on"), mc ->
                 mc.player.containerMenu instanceof BagMenu menu && menu.magnetOn() != expectOn ? null : "menu or switch state wrong")
-            .run(mc -> ClientPlayNetworking.send(new MagnetPayload())).waitTicks(10)
+            .run(mc -> io.github.profetgit.profetsbackpack.platform.Platform.get().toServer(new MagnetPayload())).waitTicks(10)
             .check("magnet switch " + (expectOn ? "on" : "off") + " on the screen and on the stack", mc ->
                 mc.player.containerMenu instanceof BagMenu menu && menu.magnetOn() == expectOn
                     && Gadgets.magnetOn(Bags.worn(mc.player)) == expectOn ? null : "screen/stack not " + expectOn)
@@ -98,7 +97,7 @@ final class GadgetScenes {
         s.server(server -> {
             clean(server);
             ServerPlayer p = Scenarios.sp(server);
-            p.setAttached(Bags.BACK, bag(Tier.LEATHER));
+            Bags.put(p, bag(Tier.LEATHER));
             full(p);
             p.getInventory().setItem(5, new ItemStack(Items.APPLE, 62));
             spawn(server, Items.APPLE, 5, 0.5, 0.5);
@@ -136,7 +135,7 @@ final class GadgetScenes {
         ServerPlayer p = Scenarios.sp(server);
         ItemStack bag = bag(Tier.IRON, Gadgets.SNACK);
         bag.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(things)));
-        p.setAttached(Bags.BACK, bag);
+        Bags.put(p, bag);
         p.getFoodData().setFoodLevel(hunger);
         p.getFoodData().setSaturation(5);
     }
@@ -180,7 +179,7 @@ final class GadgetScenes {
     static void magnet(Script s) {
         s.server(server -> {
             clean(server);
-            Scenarios.sp(server).setAttached(Bags.BACK, bag(Tier.NETHERITE, Gadgets.MAGNET));
+            Bags.put(Scenarios.sp(server), bag(Tier.NETHERITE, Gadgets.MAGNET));
         }).waitTicks(20)
             .server(server -> {
                 spawn(server, Items.DIAMOND, 3, 4.5, 0.5);
@@ -225,7 +224,7 @@ final class GadgetScenes {
             .server(server -> {
                 clean(server);
                 Scenarios.command(server, "gamemode spectator @p");
-                Scenarios.sp(server).setAttached(Bags.BACK, bag(Tier.NETHERITE, Gadgets.MAGNET));
+                Bags.put(Scenarios.sp(server), bag(Tier.NETHERITE, Gadgets.MAGNET));
                 spawn(server, Items.EMERALD, 1, 2.5, 0.5);
             }).waitTicks(40)
             .server(server -> {
@@ -237,7 +236,7 @@ final class GadgetScenes {
             .check("upgrades keep the gadgets", mc -> result.equals("ok") ? null : result)
             .server(server -> {
                 clean(server);
-                Scenarios.sp(server).setAttached(Bags.BACK, bag(Tier.NETHERITE, Gadgets.MAGNET, Gadgets.REFILL));
+                Bags.put(Scenarios.sp(server), bag(Tier.NETHERITE, Gadgets.MAGNET, Gadgets.REFILL));
             }).waitTicks(5);
         Scenarios.kill(s);
         s.server(server -> {
@@ -277,7 +276,7 @@ final class GadgetScenes {
         ServerPlayer p = Scenarios.sp(server);
         ItemStack bag = bag(Tier.NETHERITE, Gadgets.REFILL);
         bag.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.COBBLESTONE, 64))));
-        p.setAttached(Bags.BACK, bag);
+        Bags.put(p, bag);
     }
 
     private static String report(MinecraftServer server) {

@@ -36,8 +36,17 @@ abstract class ArmorStandMixin {
         if (Carry.stand(server, stand, hand, location, armour)) info.setReturnValue(InteractionResult.SUCCESS_SERVER);
     }
 
+//? if >=26.4 {
     @Inject(method = "kill(Lnet/minecraft/server/level/ServerLevel;)V", at = @At("HEAD"))
     private void profets_backpack$drop(ServerLevel level, CallbackInfo info) {
+//?} else if >=26.1 {
+/*    @Inject(method = "kill(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;)V", at = @At("HEAD"))
+    private void profets_backpack$drop(ServerLevel level, net.minecraft.world.entity.Entity killer, CallbackInfo info) {
+*///?} else {
+/*    @Inject(method = "kill()V", at = @At("HEAD"))
+    private void profets_backpack$drop(CallbackInfo info) {
+        if (!(((ArmorStand) (Object) this).level() instanceof ServerLevel level)) return;
+*///?}
         Carry.dropFrom(level, (ArmorStand) (Object) this);
     }
 }

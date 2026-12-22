@@ -1,10 +1,4 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "profets_backpack:gadget_enabled",
-      "gadget": "snack"
-    }
-  ],
   "type": "minecraft:crafting_shapeless",
   "category": "equipment",
   "ingredients": [

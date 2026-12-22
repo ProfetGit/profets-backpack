@@ -26,7 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /** The bag on a player's back. */
-final class BagLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+public final class BagLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     /** The torso's back face sits at z = 2; the jacket layer at 2.25 and chestplate at 3 (pixels). A hair of air beyond. */
     private static final float BACK_JACKET = 2.3F, BACK_ARMOUR = 3.05F, FRONT_JACKET = 2.5F, FRONT_ARMOUR = 3.25F;
     /** Half the torso's width that the straps must clear at the sides, in the same pixels. */
@@ -44,7 +44,7 @@ final class BagLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 
     private final ParrotModel parrot;
 
-    BagLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent, EntityModelSet models) {
+    public BagLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent, EntityModelSet models) {
         super(parent);
         parrot = new ParrotModel(models.bakeLayer(ModelLayers.PARROT));
     }

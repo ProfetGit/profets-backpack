@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.profetgit.profetsbackpack.bag.BagItem;
 import io.github.profetgit.profetsbackpack.bag.Bags;
 import io.github.profetgit.profetsbackpack.bag.Tier;
-import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.object.armorstand.ArmorStandArmorModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -15,19 +14,17 @@ import net.minecraft.world.item.ItemStack;
 
 /** The bag on an armour stand: the same bag as on a player, everything on it hanging still. */
 public final class StandBagLayer extends RenderLayer<ArmorStandRenderState, ArmorStandArmorModel> {
-    /** The bag of the stand being drawn. */
-    public static final RenderStateDataKey<ItemStack> BAG = RenderStateDataKey.create(() -> "profets_backpack:bag");
     /** The shoulder bar is thinner than a torso: pixels to its back and front. */
     private static final float BACK_WOOD = 1.6F, FRONT_WOOD = 1.8F;
 
-    StandBagLayer(RenderLayerParent<ArmorStandRenderState, ArmorStandArmorModel> parent) {
+    public StandBagLayer(RenderLayerParent<ArmorStandRenderState, ArmorStandArmorModel> parent) {
         super(parent);
     }
 
     @Override
     public void submit(PoseStack pose, SubmitNodeCollector out, int light, ArmorStandRenderState state, float yRot, float xRot) {
         // an invisible stand still shows what it wears, like its armour
-        ItemStack worn = state.getDataOrDefault(BAG, ItemStack.EMPTY);
+        ItemStack worn = ((DrawnState) state).profets_backpack$bag();
         if (!(worn.getItem() instanceof BagItem item)) return;
         Tier tier = item.tier();
         RenderType type = BagDraw.type(tier, Bags.color(worn));

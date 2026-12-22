@@ -1,7 +1,7 @@
 package io.github.profetgit.profetsbackpack.mixin;
 
 import io.github.profetgit.profetsbackpack.bag.Bedroll;
-import io.github.profetgit.profetsbackpack.client.BedrollDraw;
+import io.github.profetgit.profetsbackpack.client.DrawnState;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.core.BlockPos;
@@ -18,7 +18,7 @@ abstract class AvatarRendererMixin {
     private void profets_backpack$covered(Avatar entity, AvatarRenderState state, float partial, CallbackInfo info) {
         BlockPos bed = entity.getSleepingPos().orElse(null);
         boolean covered = bed != null && Bedroll.under(entity.level(), bed) != null;
-        state.setData(BedrollDraw.COVERED, covered);
+        ((DrawnState) state).profets_backpack$covered(covered);
         if (covered) state.showJacket = state.showLeftPants = state.showRightPants = state.showLeftSleeve = state.showRightSleeve = false;
     }
 }

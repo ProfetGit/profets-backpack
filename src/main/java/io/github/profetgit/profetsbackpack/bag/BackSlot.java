@@ -1,5 +1,6 @@
 package io.github.profetgit.profetsbackpack.bag;
 
+import io.github.profetgit.profetsbackpack.platform.Platform;
 import io.github.profetgit.profetsbackpack.ProfetsBackpack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -62,10 +63,12 @@ public final class BackSlot extends Slot {
         return EMPTY;
     }
 
+//? if >=26.4 {
     @Override
     public Component getNarrationName() {
         return Component.translatable("gui.profets_backpack.back_slot");
     }
+//?}
 
     private static final class Back extends SimpleContainer {
         private final Player owner;
@@ -111,8 +114,7 @@ public final class BackSlot extends Slot {
         /** Menu code empties a stack in place and then calls this: an emptied bag must not stay attached. */
         @Override
         public void setChanged() {
-            ItemStack worn = owner.getAttached(Bags.BACK);
-            if (worn != null && worn.isEmpty()) owner.removeAttached(Bags.BACK);
+            Platform.get().back().tidy(owner);
         }
 
         @Override

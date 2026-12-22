@@ -42,8 +42,8 @@ final class LanternScenes {
             Scenarios.command(server, "time set " + time);
             Scenarios.command(server, "tp @p 0.5 " + Scenarios.ground + " 0.5 0 12");
             ItemStack bag = new ItemStack(Bags.item(Tier.IRON));
-            bag.set(Bags.LANTERN, ItemContainerContents.fromItems(List.of(new ItemStack(Items.LANTERN))));
-            p.setAttached(Bags.BACK, bag);
+            Bags.LANTERN.set(bag, List.of(new ItemStack(Items.LANTERN)));
+            Bags.put(p, bag);
         }).waitTicks(30).run(mc -> {
             if (!mc.gui.hud.isHidden()) mc.gui.hud.toggle();
             mc.options.bobView().set(false);
@@ -128,8 +128,8 @@ final class LanternScenes {
         wear(s, "midnight");
         s.server(server -> {
             ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
-            ItemStack bag = p.getAttached(Bags.BACK).copy();
-            p.removeAttached(Bags.BACK);
+            ItemStack bag = Bags.worn(p).copy();
+            Bags.put(p, ItemStack.EMPTY);
             p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, bag);
             int g = Scenarios.ground;
             Scenarios.command(server, "fill 4 " + g + " 8 4 " + (g + 3) + " 14 minecraft:stone");

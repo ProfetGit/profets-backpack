@@ -82,7 +82,9 @@ public final class SelfTest {
     }
 
     public static void onFrame(Minecraft mc) {
+//? if >=26.4 {
         LanternScenes.onFrame(mc);
+//?}
         if (captureLeft <= 0) return;
         Path file = Path.of(out, "frames", captureName, String.format("f%03d.png", captureFrame++));
         captureLeft--;
@@ -124,7 +126,7 @@ public final class SelfTest {
         } catch (InterruptedException ignored) {
         }
         String json = String.format("{\"loader\":\"%s\",\"mc\":\"%s\",\"results\":[%s]}%n",
-            "fabric", TestCompat.versionName(), String.join(",", RESULTS));
+            io.github.profetgit.profetsbackpack.platform.Platform.get().loader(), TestCompat.versionName(), String.join(",", RESULTS));
         try {
             Files.createDirectories(Path.of(out));
             Files.writeString(Path.of(out, "results.json"), json);

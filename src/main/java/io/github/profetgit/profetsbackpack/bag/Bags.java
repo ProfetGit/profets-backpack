@@ -1,14 +1,13 @@
 package io.github.profetgit.profetsbackpack.bag;
 
 import io.github.profetgit.profetsbackpack.ProfetsBackpack;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import io.github.profetgit.profetsbackpack.platform.Platform;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.core.Registry;
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
@@ -37,90 +36,89 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 
 /** Everything the mod registers, and the back slot. */
 public final class Bags {
+    /** What is in the bag. */
+    public static final Comp<List<ItemStack>> CONTENTS = Comp.contents();
     /** The canvas colour: absent means the undyed green. */
-    public static final DataComponentType<DyeColor> COLOR = DataComponentType.<DyeColor>builder()
-        .persistent(DyeColor.CODEC).networkSynchronized(DyeColor.STREAM_CODEC).build();
-
+    public static final Comp<DyeColor> COLOR = Comp.dye("color");
     /** The hung lantern, one stack in a one-slot container; absent means none. */
-    public static final DataComponentType<ItemContainerContents> LANTERN = DataComponentType.<ItemContainerContents>builder()
-        .persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC).build();
+    public static final Comp<List<ItemStack>> LANTERN = Comp.stacks("lantern");
     /** The tool strapped to the side, one stack in a one-slot container; absent means none. */
-    public static final DataComponentType<ItemContainerContents> TOOL = DataComponentType.<ItemContainerContents>builder()
-        .persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC).build();
+    public static final Comp<List<ItemStack>> TOOL = Comp.stacks("tool");
     /** The gadgets in the side slots, one stack per slot; absent means none. */
-    public static final DataComponentType<ItemContainerContents> GADGETS = DataComponentType.<ItemContainerContents>builder()
-        .persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC).build();
+    public static final Comp<List<ItemStack>> GADGETS = Comp.stacks("gadgets");
     /** Whether the magnet is switched on; absent means on. */
-    public static final DataComponentType<Boolean> MAGNET_ON = DataComponentType.<Boolean>builder()
-        .persistent(com.mojang.serialization.Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build();
+    public static final Comp<Boolean> MAGNET_ON = Comp.flag("magnet");
     /** What Deep Pockets hold beyond a normal stack, one number per slot: the game itself refuses to save bigger stacks. */
-    public static final DataComponentType<List<Integer>> EXTRA = DataComponentType.<List<Integer>>builder()
-        .persistent(com.mojang.serialization.Codec.INT.listOf()).networkSynchronized(ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list())).build();
+    public static final Comp<List<Integer>> EXTRA = Comp.numbers("extra");
     /** On a magnet or void gadget: the items it is set to. */
-    public static final DataComponentType<ItemContainerContents> FILTER = DataComponentType.<ItemContainerContents>builder()
-        .persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC).build();
+    public static final Comp<List<ItemStack>> FILTER = Comp.stacks("filter");
     /** On a magnet: its list is what it leaves lying; absent means the list is all it takes. */
-    public static final DataComponentType<Boolean> EXCEPT = DataComponentType.<Boolean>builder()
-        .persistent(com.mojang.serialization.Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build();
+    public static final Comp<Boolean> EXCEPT = Comp.flag("filter_except");
     public static final TagKey<Item> LANTERNS = TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("lanterns"));
     public static final TagKey<Item> TOOLS = TagKey.create(Registries.ITEM, ProfetsBackpack.id("strap_tools"));
-    public static final ExtendedMenuType<BagMenu, Integer> MENU = new ExtendedMenuType<>(
-        BagMenu::new, ByteBufCodecs.VAR_INT.cast());
+    /** These exist once the loader is at that kind of thing ({@link #register}): Forge refuses to make them any earlier. */
+    public static MenuType<BagMenu> MENU;
 
     private static final Block[] BLOCKS = new Block[Tier.values().length];
     private static final Item[] ITEMS = new Item[Tier.values().length];
 
-    static {
-        for (Tier tier : Tier.values()) {
-            ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, ProfetsBackpack.id(tier.id));
-            ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, ProfetsBackpack.id(tier.id));
-            Block block = new BagBlock(tier, BlockBehaviour.Properties.of()
-                .setId(blockKey).strength(0.6F, 3600000.0F).sound(BlockSoundSets.WOOL).noOcclusion().forceSolidOn().noLootTable()
-                .lightLevel(state -> state.getValue(BagBlock.LIGHT)));
-            BLOCKS[tier.ordinal()] = block;
-            ITEMS[tier.ordinal()] = new BagItem(block, tier, new Item.Properties().setId(itemKey).stacksTo(1).fireResistant()
-                .component(DataComponents.CONTAINER, ItemContainerContents.EMPTY));
-        }
+    public static BlockEntityType<BagBlockEntity> BLOCK_ENTITY;
+
+    private static Block makeBlock(Tier tier) {
+        BlockBehaviour.Properties how = BlockBehaviour.Properties.of()
+//? if >=1.21.2 {
+            .setId(ResourceKey.create(Registries.BLOCK, ProfetsBackpack.id(tier.id)))
+//?}
+            .strength(0.6F, 3600000.0F).sound(BlockSoundSets.WOOL).noOcclusion().forceSolidOn().noLootTable()
+            .lightLevel(state -> state.getValue(BagBlock.LIGHT));
+        return BLOCKS[tier.ordinal()] = new BagBlock(tier, how);
     }
 
-    public static final Block BLOCK = BLOCKS[0];
-    public static final Item ITEM = ITEMS[0];
-    public static final BlockEntityType<BagBlockEntity> BLOCK_ENTITY = FabricBlockEntityTypeBuilder.create(BagBlockEntity::new, BLOCKS).build();
+    private static Item makeItem(Tier tier) {
+        Item.Properties how = new Item.Properties()
+//? if >=1.21.2 {
+            .setId(ResourceKey.create(Registries.ITEM, ProfetsBackpack.id(tier.id)))
+//?}
+//? if >=1.21 {
+            .component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
+//?}
+            .stacksTo(1).fireResistant();
+        return ITEMS[tier.ordinal()] = new BagItem(block(tier), tier, how);
+    }
 
-    /** The back slot: saved with the player, seen by everyone who sees the player. */
-    public static final AttachmentType<ItemStack> BACK = AttachmentRegistry.create(ProfetsBackpack.id("back"), b -> b
-        .persistent(ItemStack.CODEC)
-        // a death that drops the bag removes it first, so only a kept bag is copied
-        .copyOnDeath()
-        .syncWith(ItemStack.STREAM_CODEC, AttachmentSyncPredicate.all()));
-
-    private static final boolean TRINKETS = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("trinkets_updated");
+    private static final OtherSlot OTHER = Platform.get().otherSlot();
 
     private Bags() {}
 
     /** The bag on a player's or an armour stand's back, or empty. */
     public static ItemStack worn(LivingEntity wearer) {
-        ItemStack stack = wearer.getAttached(BACK);
-        if (stack != null && !stack.isEmpty()) return stack;
-        return TRINKETS && wearer instanceof Player player ? TrinketSlot.worn(player) : ItemStack.EMPTY;
+        ItemStack stack = Platform.get().back().get(wearer);
+        if (!stack.isEmpty()) return stack;
+        return OTHER != null && wearer instanceof Player player ? OTHER.worn(player) : ItemStack.EMPTY;
     }
 
     /** Puts a bag on an empty back: into Trinkets' back slot where there is one, else into our own. */
     static void wear(LivingEntity wearer, ItemStack bag) {
-        if (TRINKETS && wearer instanceof Player player && TrinketSlot.put(player, bag)) return;
-        wearer.setAttached(BACK, bag);
+        if (OTHER != null && wearer instanceof Player player && OTHER.put(player, bag)) return;
+        put(wearer, bag);
+    }
+
+    /** Our own slot, whatever is in it; empty takes the bag off. */
+    public static void put(LivingEntity wearer, ItemStack bag) {
+        Platform.get().back().set(wearer, bag);
     }
 
     /** Takes the bag off, from whichever slot it is in. */
     static ItemStack takeOff(LivingEntity wearer) {
-        ItemStack own = wearer.removeAttached(BACK);
-        if (own != null && !own.isEmpty()) return own;
-        return TRINKETS && wearer instanceof Player player ? TrinketSlot.take(player) : ItemStack.EMPTY;
+        ItemStack own = Platform.get().back().get(wearer);
+        put(wearer, ItemStack.EMPTY);
+        if (!own.isEmpty()) return own;
+        return OTHER != null && wearer instanceof Player player ? OTHER.take(player) : ItemStack.EMPTY;
     }
 
     /** Whether Trinkets' back slot stands in for ours. */
     public static boolean slotElsewhere(Player player) {
-        return TRINKETS && TrinketSlot.has(player);
+        return OTHER != null && OTHER.has(player);
     }
 
     public static Block block(Tier tier) {
@@ -142,14 +140,12 @@ public final class Bags {
 
     /** The lantern hung on a bag stack, or empty. */
     public static ItemStack lantern(ItemStack bag) {
-        ItemContainerContents contents = bag.get(LANTERN);
-        return contents == null ? ItemStack.EMPTY : contents.copyOne();
+        return Comp.one(LANTERN, bag);
     }
 
     /** The tool strapped to a bag stack, or empty. */
     public static ItemStack tool(ItemStack bag) {
-        ItemContainerContents contents = bag.get(TOOL);
-        return contents == null ? ItemStack.EMPTY : contents.copyOne();
+        return Comp.one(TOOL, bag);
     }
 
     /** Light the hung lantern gives, 0 for none. */
@@ -175,17 +171,13 @@ public final class Bags {
     /** A bag stack changed in place: tell the clients who see it worn (the attachment only syncs when set). */
     public static void resync(Player player, ItemStack worn) {
         if (worn.isEmpty() || player.level().isClientSide()) return;
-        if (player.getAttached(BACK) != worn) {
-            if (TRINKETS) TrinketSlot.changed(player);
-            return;
-        }
-        player.removeAttached(BACK);
-        player.setAttached(BACK, worn);
+        if (Platform.get().back().get(player) == worn) put(player, worn);
+        else if (OTHER != null) OTHER.changed(player);
     }
 
     /** The dye on a bag stack, or null for the green canvas. */
     public static DyeColor color(ItemStack stack) {
-        return stack.get(COLOR);
+        return COLOR.get(stack);
     }
 
     public static boolean isBag(ItemStack stack) {
@@ -195,38 +187,50 @@ public final class Bags {
     /** A held dyed bag in a water cauldron loses its colour and costs one layer, like leather armour. */
     private static net.minecraft.world.InteractionResult wash(BlockState state, Level level, BlockPos pos, Player player,
                                                               net.minecraft.world.InteractionHand hand, ItemStack stack) {
-        if (!stack.has(COLOR)) return net.minecraft.world.InteractionResult.TRY_WITH_EMPTY_HAND;
+        if (!COLOR.has(stack)) return net.minecraft.world.InteractionResult.TRY_WITH_EMPTY_HAND;
         if (!level.isClientSide()) {
-            stack.remove(COLOR);
+            COLOR.remove(stack);
             player.awardStat(net.minecraft.stats.Stats.CLEAN_ARMOR);
             LayeredCauldronBlock.lowerFillLevel(state, level, pos);
         }
         return net.minecraft.world.InteractionResult.SUCCESS;
     }
 
-    public static void register() {
-        Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, ProfetsBackpack.id("color"), COLOR);
-        Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, ProfetsBackpack.id("lantern"), LANTERN);
-        Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, ProfetsBackpack.id("tool"), TOOL);
-        Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, ProfetsBackpack.id("gadgets"), GADGETS);
-        Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, ProfetsBackpack.id("magnet"), MAGNET_ON);
-        Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, ProfetsBackpack.id("extra"), EXTRA);
-        Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, ProfetsBackpack.id("filter"), FILTER);
-        Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, ProfetsBackpack.id("filter_except"), EXCEPT);
-        Gadgets.register();
-        Registry.register(BuiltInRegistries.MENU, ProfetsBackpack.id("bag"), MENU);
+    /** Registers one thing under our own name, when the loader is at that kind of thing. */
+    public interface Registrar {
+        <T> void add(ResourceKey<? extends Registry<T>> registry, String name, Supplier<? extends T> thing);
+    }
+
+    /** NeoForge and Forge call this once per kind of thing and take what fits, Fabric once for all. */
+    public static void register(Registrar to) {
+//? if >=1.21 {
+        Map<String, Comp<?>> kept = Map.of("color", COLOR, "lantern", LANTERN, "tool", TOOL, "gadgets", GADGETS, "magnet", MAGNET_ON,
+            "extra", EXTRA, "filter", FILTER, "filter_except", EXCEPT);
+        kept.forEach((name, comp) -> to.add(Registries.DATA_COMPONENT_TYPE, name, () -> (net.minecraft.core.component.DataComponentType<?>) comp.type));
+//?}
+        Gadgets.register(to);
         for (Tier tier : Tier.values()) {
-            Registry.register(BuiltInRegistries.BLOCK, ProfetsBackpack.id(tier.id), block(tier));
-            Registry.register(BuiltInRegistries.ITEM, ProfetsBackpack.id(tier.id), item(tier));
-            Item.BY_BLOCK.put(block(tier), item(tier));
+            to.add(Registries.BLOCK, tier.id, () -> makeBlock(tier));
+            to.add(Registries.ITEM, tier.id, () -> makeItem(tier));
         }
+        to.add(Registries.MENU, "bag", () -> MENU = Platform.get().menuType());
+        to.add(Registries.BLOCK_ENTITY_TYPE, "leather_backpack", () -> BLOCK_ENTITY = Platform.get().blockEntityType(BagBlockEntity::new, BLOCKS));
+    }
+
+    /** Once everything is registered. */
+    public static void ready() {
         for (Tier tier : Tier.values()) {
+            Item.BY_BLOCK.put(block(tier), item(tier));
             ((io.github.profetgit.profetsbackpack.mixin.DispatcherInvoker) (Object) net.minecraft.core.cauldron.CauldronInteractions.WATER)
                 .profets$put(item(tier), Bags::wash);
         }
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ProfetsBackpack.id("leather_backpack"), BLOCK_ENTITY);
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(out -> {
-            for (Tier tier : Tier.values()) out.accept(item(tier));
-        });
+    }
+
+    /** What goes on the creative tab of tools, in order. */
+    public static List<Item> creative() {
+        List<Item> all = new ArrayList<>();
+        for (Tier tier : Tier.values()) all.add(item(tier));
+        all.addAll(List.of(Gadgets.MAGNET, Gadgets.REFILL, Gadgets.BEDROLL, Gadgets.SNACK, Gadgets.CRAFTING, Gadgets.POCKETS, Gadgets.VOID));
+        return all;
     }
 }

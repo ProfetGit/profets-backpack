@@ -57,7 +57,7 @@ public final class LostBags {
 
         Tier tier = random.nextFloat() < IRON_CHANCE ? Tier.IRON : Tier.LEATHER;
         ItemStack bag = new ItemStack(Bags.item(tier));
-        if (random.nextFloat() < DYED_CHANCE) bag.set(Bags.COLOR, DyeColor.byId(random.nextInt(16)));
+        if (random.nextFloat() < DYED_CHANCE) Bags.COLOR.set(bag, DyeColor.byId(random.nextInt(16)));
         LootParams params = new LootParams.Builder(level.getLevel()).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(spot))
             .create(LootContextParamSets.CHEST);
         // whole stacks in scattered slots: the game's own fill splits them until a small bag is full of single things

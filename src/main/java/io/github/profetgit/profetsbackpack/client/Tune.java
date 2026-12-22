@@ -7,7 +7,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
-import net.fabricmc.loader.api.FabricLoader;
+import io.github.profetgit.profetsbackpack.platform.Platform;
 
 /** The swing's knobs, in config/profets_backpack.json; re-read while the game runs. */
 final class Tune {
@@ -29,7 +29,7 @@ final class Tune {
         long now = System.currentTimeMillis();
         if (now - checked < 500) return;
         checked = now;
-        Path file = FabricLoader.getInstance().getConfigDir().resolve("profets_backpack.json");
+        Path file = Platform.get().configDir().resolve("profets_backpack.json");
         try {
             if (!Files.exists(file) || !Files.readString(file).contains("lanternSway")) {
                 if (Files.exists(file)) take(JsonParser.parseString(Files.readString(file)).getAsJsonObject());

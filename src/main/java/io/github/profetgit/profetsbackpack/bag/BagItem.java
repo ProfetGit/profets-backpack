@@ -22,6 +22,8 @@ import net.minecraft.world.level.block.Block;
 public final class BagItem extends Item {
     /** Asks the server to open the worn bag; set by the client entry. */
     public static Runnable openWorn = () -> {};
+    /** Whether this very stack is on the player's back; set by the client entry. */
+    public static java.util.function.Predicate<ItemStack> isWorn = stack -> false;
     private final Block block;
     private final Tier tier;
 
@@ -60,7 +62,7 @@ public final class BagItem extends Item {
     @SuppressWarnings("deprecation")
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
                                 Consumer<Component> builder, TooltipFlag flag) {
-        builder.accept(Component.translatable("tooltip.profets_backpack.bag").withStyle(ChatFormatting.GRAY));
+        builder.accept(Component.translatable(isWorn.test(stack) ? "tooltip.profets_backpack.bag_worn" : "tooltip.profets_backpack.bag").withStyle(ChatFormatting.GRAY));
         builder.accept(Component.translatable("tooltip.profets_backpack.bag_size", tier.rows(), tier.gadgetSlots).withStyle(ChatFormatting.DARK_GRAY));
     }
 

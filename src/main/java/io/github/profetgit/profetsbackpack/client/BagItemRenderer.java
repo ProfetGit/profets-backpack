@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
 
 /** The bag as an item outside the inventory: the set-down bag with all that hangs on it. How it is held is in the item model
  * {@code backpack_held.json}. */
-final class BagItemRenderer implements SpecialModelRenderer<BagItemRenderer.Held> {
+public final class BagItemRenderer implements SpecialModelRenderer<BagItemRenderer.Held> {
     private final Tier tier;
 
     private BagItemRenderer(Tier tier) {
@@ -29,7 +29,7 @@ final class BagItemRenderer implements SpecialModelRenderer<BagItemRenderer.Held
     }
 
     /** A bag stack and the player who has it in a hand, if anyone. */
-    record Held(ItemStack bag, @Nullable Player holder) {}
+    public record Held(ItemStack bag, @Nullable Player holder) {}
 
     @Override
     public Held extractArgument(ItemStack stack) {
@@ -74,8 +74,8 @@ final class BagItemRenderer implements SpecialModelRenderer<BagItemRenderer.Held
         }
     }
 
-    record Unbaked(Tier tier) implements SpecialModelRenderer.Unbaked<Held> {
-        static final MapCodec<Unbaked> CODEC = Codec.STRING.xmap(name -> Tier.valueOf(name.toUpperCase(Locale.ROOT)), tier -> tier.name().toLowerCase(Locale.ROOT))
+    public record Unbaked(Tier tier) implements SpecialModelRenderer.Unbaked<Held> {
+        public static final MapCodec<Unbaked> CODEC = Codec.STRING.xmap(name -> Tier.valueOf(name.toUpperCase(Locale.ROOT)), tier -> tier.name().toLowerCase(Locale.ROOT))
             .fieldOf("tier").xmap(Unbaked::new, Unbaked::tier);
 
         @Override

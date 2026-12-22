@@ -1,4 +1,6 @@
-package io.github.profetgit.profetsbackpack.client;
+package io.github.profetgit.profetsbackpack.platform.fabric;
+
+import io.github.profetgit.profetsbackpack.client.BagScreen;
 
 import io.github.profetgit.profetsbackpack.ProfetsBackpack;
 import io.github.profetgit.profetsbackpack.bag.BagMenu;

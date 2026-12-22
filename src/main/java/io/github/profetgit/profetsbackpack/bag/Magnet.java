@@ -6,7 +6,6 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,11 +32,7 @@ public final class Magnet {
 
     private Magnet() {}
 
-    static void register() {
-        ServerTickEvents.END_SERVER_TICK.register(Magnet::tick);
-    }
-
-    private static void tick(MinecraftServer server) {
+    static void tick(MinecraftServer server) {
         int now = server.getTickCount();
         if (now % INTERVAL != 0) return;
         if (now % 1200 == 0) prune(server);
@@ -59,7 +54,7 @@ public final class Magnet {
         var reach = player.getBoundingBox().inflate(1.0, 0.5, 1.0);
         BagContainer bag = null;
         ItemStack magnet = Gadgets.find(worn, Gadgets.MAGNET);
-        boolean filtered = !Gadgets.list(magnet).isEmpty(), except = magnet.has(Bags.EXCEPT);
+        boolean filtered = !Gadgets.list(magnet).isEmpty(), except = Bags.EXCEPT.has(magnet);
         for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(range))) {
             if (item.position().distanceToSqr(player.position()) > range * range || !wanted(player, item)) continue;
             ItemStack stack = item.getItem();

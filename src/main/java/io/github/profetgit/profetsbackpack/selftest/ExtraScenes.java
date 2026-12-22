@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.function.Predicate;
 import io.github.profetgit.profetsbackpack.bag.BackSlot;
 import io.github.profetgit.profetsbackpack.bag.BagKeyPayload;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -53,7 +52,7 @@ final class ExtraScenes {
     private static ItemStack stocked() {
         ItemStack bag = new ItemStack(Bags.item(Tier.IRON));
         bag.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND, 5))));
-        bag.set(Bags.GADGETS, ItemContainerContents.fromItems(List.of(new ItemStack(Gadgets.MAGNET))));
+        Bags.GADGETS.set(bag, List.of(new ItemStack(Gadgets.MAGNET)));
         return bag;
     }
 
@@ -61,7 +60,7 @@ final class ExtraScenes {
         ServerPlayer p = Scenarios.sp(server);
         ServerLevel level = server.overworld();
         p.closeContainer();
-        p.removeAttached(Bags.BACK);
+        Bags.put(p, ItemStack.EMPTY);
         p.getInventory().clearContent();
         level.getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(64)).forEach(ItemEntity::discard);
         Scenarios.command(server, "time set noon");
@@ -162,7 +161,7 @@ final class ExtraScenes {
     static void button(Script s) {
         s.server(server -> {
             clean(server);
-            Scenarios.sp(server).setAttached(Bags.BACK, stocked());
+            Bags.put(Scenarios.sp(server), stocked());
             Scenarios.sp(server).getInventory().setItem(8, new ItemStack(Items.APPLE, 3));
         }).waitTicks(10);
         inventory(s);
@@ -218,7 +217,7 @@ final class ExtraScenes {
         s.server(server -> {
             clean(server);
             Scenarios.command(server, "gamemode creative @p");
-            Scenarios.sp(server).setAttached(Bags.BACK, stocked());
+            Bags.put(Scenarios.sp(server), stocked());
         }).waitTicks(10)
             .run(mc -> mc.gui.setScreen(new InventoryScreen(mc.player))).until("the creative screen", 40, mc -> mc.gui.screen() instanceof CreativeModeInventoryScreen)
             .run(mc -> {
@@ -253,7 +252,7 @@ final class ExtraScenes {
         }).server(ExtraScenes::clean).waitTicks(10);
         inventory(s);
         shot(s, "ui-inventory-empty", inv(4));
-        s.server(server -> Scenarios.sp(server).setAttached(Bags.BACK, stocked())).waitTicks(10);
+        s.server(server -> Bags.put(Scenarios.sp(server), stocked())).waitTicks(10);
         shot(s, "ui-inventory-worn", inv(4));
         s.run(ExtraScenes::recipeBook).waitTicks(5);
         shot(s, "ui-inventory-book", inv(4));
@@ -318,15 +317,15 @@ final class ExtraScenes {
             ItemStack bag = new ItemStack(Bags.item(tier));
             if (full) {
                 bag.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND, 5), new ItemStack(Items.BREAD, 12), new ItemStack(Items.TORCH, 40))));
-                bag.set(Bags.LANTERN, ItemContainerContents.fromItems(List.of(new ItemStack(Items.LANTERN))));
-                bag.set(Bags.GADGETS, ItemContainerContents.fromItems(switch (tier) {
+                Bags.LANTERN.set(bag, List.of(new ItemStack(Items.LANTERN)));
+                Bags.GADGETS.set(bag, switch (tier) {
                     case LEATHER -> List.of(new ItemStack(Gadgets.MAGNET));
                     case IRON -> List.of(new ItemStack(Gadgets.MAGNET), new ItemStack(Gadgets.REFILL), new ItemStack(Gadgets.POCKETS));
                     case NETHERITE -> List.of(new ItemStack(Gadgets.MAGNET), new ItemStack(Gadgets.REFILL), new ItemStack(Gadgets.POCKETS), new ItemStack(Gadgets.BEDROLL), new ItemStack(Gadgets.VOID), new ItemStack(Gadgets.CRAFTING), new ItemStack(Gadgets.SNACK));
-                }));
+                });
             }
-            Scenarios.sp(server).setAttached(Bags.BACK, bag);
-        }).waitTicks(8).run(mc -> ClientPlayNetworking.send(new BagKeyPayload(false)))
+            Bags.put(Scenarios.sp(server), bag);
+        }).waitTicks(8).run(mc -> io.github.profetgit.profetsbackpack.platform.Platform.get().toServer(new BagKeyPayload(false)))
             .until("the bag screen", 100, mc -> mc.player.containerMenu instanceof BagMenu).waitTicks(8);
     }
 
@@ -358,8 +357,8 @@ final class ExtraScenes {
         Scenarios.command(server, "fill -10 " + Scenarios.ground + " -10 10 " + (Scenarios.ground + 6) + " 10 minecraft:air");
         ServerPlayer p = Scenarios.sp(server);
         ItemStack bag = new ItemStack(Bags.item(Tier.IRON));
-        bag.set(Bags.GADGETS, ItemContainerContents.fromItems(List.of(new ItemStack(Gadgets.BEDROLL))));
-        p.setAttached(Bags.BACK, bag);
+        Bags.GADGETS.set(bag, List.of(new ItemStack(Gadgets.BEDROLL)));
+        Bags.put(p, bag);
         p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
     }
 
@@ -385,7 +384,7 @@ final class ExtraScenes {
                 var level = server.overworld();
                 if (level.getBlockEntity(new BlockPos(0, Scenarios.ground, Z)) instanceof io.github.profetgit.profetsbackpack.bag.BagBlockEntity e) {
                     ItemStack bag = e.bag();
-                    bag.set(Bags.GADGETS, ItemContainerContents.fromItems(List.of(new ItemStack(Gadgets.BEDROLL))));
+                    Bags.GADGETS.set(bag, List.of(new ItemStack(Gadgets.BEDROLL)));
                 }
                 Scenarios.command(server, "tp @p 0.5 " + Scenarios.ground + " 0.5 0 15");
             }).waitTicks(10);
@@ -528,7 +527,7 @@ final class ExtraScenes {
             Scenarios.command(server, "fill -10 " + Scenarios.ground + " -10 10 " + (Scenarios.ground + 6) + " 10 minecraft:air");
             Scenarios.command(server, "setblock 0 " + Scenarios.ground + " " + Z + " minecraft:water_cauldron[level=3]");
             ItemStack bag = stocked();
-            bag.set(Bags.COLOR, net.minecraft.world.item.DyeColor.RED);
+            Bags.COLOR.set(bag, net.minecraft.world.item.DyeColor.RED);
             ServerPlayer p = Scenarios.sp(server);
             p.getInventory().setSelectedSlot(0);
             p.getInventory().setItem(0, bag);
@@ -539,7 +538,7 @@ final class ExtraScenes {
             .server(server -> {
                 ItemStack bag = Scenarios.sp(server).getInventory().getItem(0);
                 var state = server.overworld().getBlockState(new BlockPos(0, Scenarios.ground, Z));
-                result = bag.has(Bags.COLOR) + " " + tally(server) + " " + state.getValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL);
+                result = Bags.COLOR.has(bag) + " " + tally(server) + " " + state.getValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL);
             })
             .check("wash: colour gone, contents and gadgets kept, one layer used", mc -> result.equals("false " + BAG + " 2") ? null : result)
             .run(mc -> mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
@@ -554,7 +553,7 @@ final class ExtraScenes {
 
     private static void setOwnerOnly(boolean on) {
         try {
-            java.nio.file.Files.writeString(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("profets_backpack_server.json"),
+            java.nio.file.Files.writeString(io.github.profetgit.profetsbackpack.platform.Platform.get().configDir().resolve("profets_backpack_server.json"),
                 "{\"magnetRange\":5,\"magnetEnabled\":true,\"ownerOnly\":" + on + "}");
         } catch (java.io.IOException e) {
             throw new IllegalStateException(e);
@@ -578,7 +577,7 @@ final class ExtraScenes {
             Scenarios.command(server, "fill -10 " + Scenarios.ground + " -10 10 " + (Scenarios.ground + 6) + " 10 minecraft:air");
             setOwnerOnly(true);
             server.getWorldData().overworldData().setAllowCommands(false);
-            Scenarios.sp(server).setAttached(Bags.BACK, stocked());
+            Bags.put(Scenarios.sp(server), stocked());
             Scenarios.command(server, "tp @p 0.5 " + Scenarios.ground + " 1.5 0 10");
         }).waitTicks(10)
             .run(mc -> mc.options.keyShift.setDown(true)).waitTicks(8)

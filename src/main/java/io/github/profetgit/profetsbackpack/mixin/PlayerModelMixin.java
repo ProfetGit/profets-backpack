@@ -1,6 +1,6 @@
 package io.github.profetgit.profetsbackpack.mixin;
 
-import io.github.profetgit.profetsbackpack.client.BedrollDraw;
+import io.github.profetgit.profetsbackpack.client.DrawnState;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
@@ -19,7 +19,7 @@ abstract class PlayerModelMixin extends HumanoidModel<AvatarRenderState> {
 
     @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)V", at = @At("TAIL"))
     private void profets_backpack$headOnly(AvatarRenderState state, CallbackInfo info) {
-        if (state.getDataOrDefault(BedrollDraw.COVERED, false)) {
+        if (((DrawnState) state).profets_backpack$covered()) {
             body.visible = leftArm.visible = rightArm.visible = leftLeg.visible = rightLeg.visible = false;
         }
     }

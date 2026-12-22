@@ -1,6 +1,5 @@
 package io.github.profetgit.profetsbackpack.bag;
 
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
 import net.minecraft.server.MinecraftServer;
@@ -22,11 +21,7 @@ public final class Snack {
 
     private Snack() {}
 
-    static void register() {
-        ServerTickEvents.END_SERVER_TICK.register(Snack::tick);
-    }
-
-    private static void tick(MinecraftServer server) {
+    static void tick(MinecraftServer server) {
         if (server.getTickCount() % INTERVAL != 0) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (!player.isAlive() || player.isSpectator() || player.isUsingItem() || !player.canEat(false)) continue;
@@ -53,8 +48,12 @@ public final class Snack {
         Consumable how = bite.get(DataComponents.CONSUMABLE);
         ItemStack rest = bite.finishUsingItem(player.level(), player);
         // the game leaves the eater out: their own client normally makes the sound itself
-        how.sound().ifPresent(sound -> player.connection.send(
-            new ClientboundSoundEntityPacket(sound, SoundSource.PLAYERS, player, 0.6F, 1.0F, player.getRandom().nextLong())));
+//? if >=26.4 {
+        var sound = how.sound().orElse(null);
+//?} else {
+/*        var sound = how.sound();
+*///?}
+        if (sound != null) player.connection.send(new ClientboundSoundEntityPacket(sound, SoundSource.PLAYERS, player, 0.6F, 1.0F, player.getRandom().nextLong()));
         if (rest.isEmpty()) return;
         rest = bag.addItem(rest); // the bowl or bottle
         if (!rest.isEmpty() && !player.getInventory().add(rest)) player.drop(rest, false, Prediction.SERVER_ONLY);

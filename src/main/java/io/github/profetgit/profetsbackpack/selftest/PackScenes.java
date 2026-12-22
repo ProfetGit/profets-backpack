@@ -11,10 +11,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+//? if fabric {
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+//?}
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -43,7 +44,7 @@ final class PackScenes {
         ItemStack bag = new ItemStack(Bags.item(tier));
         List<ItemStack> list = new ArrayList<>();
         for (Item gadget : gadgets) list.add(new ItemStack(gadget));
-        bag.set(Bags.GADGETS, ItemContainerContents.fromItems(list));
+        Bags.GADGETS.set(bag, list);
         return bag;
     }
 
@@ -63,8 +64,8 @@ final class PackScenes {
             Scenarios.command(server, "fill -10 " + (Scenarios.ground - 1) + " -10 10 " + (Scenarios.ground - 1) + " 10 minecraft:stone");
             Scenarios.command(server, "fill -10 " + Scenarios.ground + " -10 10 " + (Scenarios.ground + 6) + " 10 minecraft:air");
             Scenarios.command(server, "tp @p 0.5 " + Scenarios.ground + " 0.5 0 20");
-            if (bag.get() == null) p.removeAttached(Bags.BACK);
-            else p.setAttached(Bags.BACK, bag.get());
+            if (bag.get() == null) Bags.put(p, ItemStack.EMPTY);
+            else Bags.put(p, bag.get());
         }).waitTicks(10);
     }
 
@@ -159,14 +160,14 @@ final class PackScenes {
         start(s, () -> {
             ItemStack bag = bag(Tier.NETHERITE, Gadgets.POCKETS);
             bag.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.COBBLESTONE, 64))));
-            bag.set(Bags.EXTRA, List.of(192));
+            Bags.EXTRA.set(bag, List.of(192));
             return bag;
         });
         check(s, "a big stack survives saving", "true", server -> {
             var ops = server.registryAccess().createSerializationContext(NbtOps.INSTANCE);
             ItemStack worn = Bags.worn(Scenarios.sp(server));
             ItemStack back = ItemStack.CODEC.parse(ops, ItemStack.CODEC.encodeStart(ops, worn).getOrThrow()).getOrThrow();
-            return ItemStack.matches(worn, back) && back.get(Bags.EXTRA).equals(List.of(192));
+            return ItemStack.matches(worn, back) && Bags.EXTRA.get(back).equals(List.of(192));
         });
     }
 
@@ -238,14 +239,14 @@ final class PackScenes {
         s.server(server -> {
             Scenarios.sp(server).getInventory().setSelectedSlot(0);
             Scenarios.sp(server).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
-        }).waitTicks(5).run(mc -> ClientPlayNetworking.send(new SwapToolPayload())).waitTicks(8);
+        }).waitTicks(5).run(mc -> io.github.profetgit.profetsbackpack.platform.Platform.get().toServer(new SwapToolPayload())).waitTicks(8);
         Function<MinecraftServer, Object> both = server -> Scenarios.sp(server).getMainHandItem().getItem() + "/" + Bags.tool(Bags.worn(Scenarios.sp(server))).getItem();
         check(s, "the key straps the held tool on", "minecraft:air/minecraft:iron_axe", both);
         s.server(server -> Scenarios.sp(server).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_PICKAXE))).waitTicks(5)
-            .run(mc -> ClientPlayNetworking.send(new SwapToolPayload())).waitTicks(8);
+            .run(mc -> io.github.profetgit.profetsbackpack.platform.Platform.get().toServer(new SwapToolPayload())).waitTicks(8);
         check(s, "with one in hand they trade places", "minecraft:iron_axe/minecraft:diamond_pickaxe", both);
         s.server(server -> Scenarios.sp(server).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT, 5))).waitTicks(5)
-            .run(mc -> ClientPlayNetworking.send(new SwapToolPayload())).waitTicks(8);
+            .run(mc -> io.github.profetgit.profetsbackpack.platform.Platform.get().toServer(new SwapToolPayload())).waitTicks(8);
         check(s, "dirt does not go on the strap", "minecraft:dirt/minecraft:diamond_pickaxe", both);
     }
 
@@ -257,6 +258,7 @@ final class PackScenes {
             server.overworld().setBlockAndUpdate(at[0], Bags.block(Tier.NETHERITE).defaultBlockState());
             ((BagBlockEntity) server.overworld().getBlockEntity(at[0])).put(bag(Tier.NETHERITE, Gadgets.POCKETS), server.overworld().getGameTime());
         }).waitTicks(5);
+//? if fabric {
         check(s, "pipes put things in and take them out", "300/300/100/200", server -> {
             var storage = ItemStorage.SIDED.find(server.overworld(), at[0], Direction.UP);
             if (storage == null) return "no storage";
@@ -281,12 +283,13 @@ final class PackScenes {
             }
             return stored(server, at[0]);
         });
+//?}
     }
 
     private static long stored(MinecraftServer server, BlockPos pos) {
         ItemStack bag = ((BagBlockEntity) server.overworld().getBlockEntity(pos)).bag();
         long n = bag.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItemCopyStream().mapToInt(ItemStack::getCount).sum();
-        List<Integer> extra = bag.get(Bags.EXTRA);
+        List<Integer> extra = Bags.EXTRA.get(bag);
         if (extra != null) for (int more : extra) n += more;
         return n;
     }
@@ -332,7 +335,7 @@ final class PackScenes {
         }).waitTicks(5).run(mc -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND)).waitTicks(10);
         check(s, "using the bag puts it in the Trinkets slot", "true/false/true", server -> {
             ServerPlayer p = Scenarios.sp(server);
-            return Bags.isBag(Bags.worn(p)) + "/" + p.hasAttached(Bags.BACK) + "/" + p.getMainHandItem().isEmpty();
+            return Bags.isBag(Bags.worn(p)) + "/" + !io.github.profetgit.profetsbackpack.platform.Platform.get().back().get(p).isEmpty() + "/" + p.getMainHandItem().isEmpty();
         });
         s.check("pack: the client sees it on the back too", mc -> Bags.isBag(Bags.worn(mc.player)) ? null : "not worn");
         Scenarios.openKey(s);
@@ -362,16 +365,16 @@ final class PackScenes {
                     case IRON -> bag(tier, Gadgets.MAGNET, Gadgets.CRAFTING, Gadgets.POCKETS);
                     case NETHERITE -> bag(tier, Gadgets.MAGNET, Gadgets.REFILL, Gadgets.BEDROLL, Gadgets.POCKETS, Gadgets.VOID, Gadgets.CRAFTING, Gadgets.SNACK);
                 };
-                List<ItemStack> gadgets = new ArrayList<>(bag.get(Bags.GADGETS).itemCopies().toList());
+                List<ItemStack> gadgets = new ArrayList<>(Bags.GADGETS.get(bag));
                 for (ItemStack g : gadgets) {
-                    if (g.is(Gadgets.MAGNET)) g.set(Bags.FILTER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND), new ItemStack(Items.RAW_IRON), new ItemStack(Items.RAW_GOLD), new ItemStack(Items.COAL))));
-                    if (g.is(Gadgets.VOID)) g.set(Bags.FILTER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.COBBLESTONE), new ItemStack(Items.COBBLED_DEEPSLATE), new ItemStack(Items.DIRT))));
+                    if (g.is(Gadgets.MAGNET)) Bags.FILTER.set(g, List.of(new ItemStack(Items.DIAMOND), new ItemStack(Items.RAW_IRON), new ItemStack(Items.RAW_GOLD), new ItemStack(Items.COAL)));
+                    if (g.is(Gadgets.VOID)) Bags.FILTER.set(g, List.of(new ItemStack(Items.COBBLESTONE), new ItemStack(Items.COBBLED_DEEPSLATE), new ItemStack(Items.DIRT)));
                 }
-                bag.set(Bags.GADGETS, ItemContainerContents.fromItems(gadgets));
+                Bags.GADGETS.set(bag, gadgets);
                 bag.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.COBBLESTONE, 64), new ItemStack(Items.RAW_IRON, 64), new ItemStack(Items.BREAD, 12), new ItemStack(Items.TORCH, 40))));
-                if (tier != Tier.LEATHER) bag.set(Bags.EXTRA, List.of(192, 74));
-                bag.set(Bags.LANTERN, ItemContainerContents.fromItems(List.of(new ItemStack(Items.LANTERN))));
-                bag.set(Bags.TOOL, ItemContainerContents.fromItems(List.of(new ItemStack(Items.IRON_PICKAXE))));
+                if (tier != Tier.LEATHER) Bags.EXTRA.set(bag, List.of(192, 74));
+                Bags.LANTERN.set(bag, List.of(new ItemStack(Items.LANTERN)));
+                Bags.TOOL.set(bag, List.of(new ItemStack(Items.IRON_PICKAXE)));
                 return bag;
             });
             Scenarios.openKey(s);

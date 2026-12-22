@@ -2,6 +2,8 @@ package io.github.profetgit.profetsbackpack.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import io.github.profetgit.profetsbackpack.bag.Bags;
+import io.github.profetgit.profetsbackpack.bag.Comp;
 import io.github.profetgit.profetsbackpack.bag.Tier;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,11 +11,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemContainerContents;
 
 /** The first few different things in a set-down bag, fanned out of its open mouth. Model units. */
 final class ContentsDraw {
@@ -37,9 +37,7 @@ final class ContentsDraw {
 
     static List<ItemStack> pick(ItemStack bag, Tier tier) {
         List<ItemStack> picked = new ArrayList<>();
-        ItemContainerContents contents = bag.get(DataComponents.CONTAINER);
-        if (contents == null) return picked;
-        for (ItemStack stack : (Iterable<ItemStack>) contents.nonEmptyItemCopyStream()::iterator) {
+        for (ItemStack stack : Comp.filled(Bags.CONTENTS, bag)) {
             if (picked.stream().anyMatch(other -> other.is(stack.getItem()))) continue;
             picked.add(stack);
             if (picked.size() == tier.ordinal() + 3) break;

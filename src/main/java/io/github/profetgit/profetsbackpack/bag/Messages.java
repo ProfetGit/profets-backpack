@@ -1,0 +1,39 @@
+package io.github.profetgit.profetsbackpack.bag;
+
+import io.github.profetgit.profetsbackpack.Config;
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+
+/** Every message between game and server. The loader entries register them and call the handlers on the game's own thread. */
+public final class Messages {
+    public record ToServer<T extends CustomPacketPayload>(Class<T> kind, CustomPacketPayload.Type<T> type,
+                                                          StreamCodec<? super RegistryFriendlyByteBuf, T> codec, BiConsumer<ServerPlayer, T> handler) {}
+
+    public record ToClient<T extends CustomPacketPayload>(Class<T> kind, CustomPacketPayload.Type<T> type,
+                                                          StreamCodec<? super RegistryFriendlyByteBuf, T> codec, Consumer<T> handler) {}
+
+    /** Set by the client. */
+    public static Consumer<BackPayload> onBack = payload -> {};
+
+    public static final List<ToServer<?>> TO_SERVER = List.of(
+        new ToServer<>(BagKeyPayload.class, BagKeyPayload.TYPE, BagKeyPayload.CODEC, (player, m) -> Carry.key(player, m.setDown())),
+        new ToServer<>(MagnetPayload.class, MagnetPayload.TYPE, MagnetPayload.CODEC, (player, m) -> {
+            if (player.containerMenu instanceof BagMenu menu) menu.toggleMagnet();
+        }),
+        new ToServer<>(LightModePayload.class, LightModePayload.TYPE, LightModePayload.CODEC, (player, m) -> WornLight.mode(player, m.blocks())),
+        new ToServer<>(FilterPayload.class, FilterPayload.TYPE, FilterPayload.CODEC, (player, m) -> {
+            if (player.containerMenu instanceof BagMenu menu) menu.setFilter(m.magnet(), m.index());
+        }),
+        new ToServer<>(SwapToolPayload.class, SwapToolPayload.TYPE, SwapToolPayload.CODEC, (player, m) -> Carry.swapTool(player)));
+
+    public static final List<ToClient<?>> TO_CLIENT = List.of(
+        new ToClient<>(SettingsPayload.class, SettingsPayload.TYPE, SettingsPayload.CODEC, m -> Config.use(m.settings())),
+        new ToClient<>(BackPayload.class, BackPayload.TYPE, BackPayload.CODEC, m -> onBack.accept(m)));
+
+    private Messages() {}
+}

@@ -11,7 +11,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Tooltip;
+//? if >=26.4 {
 import net.minecraft.client.gui.components.inventory.SlotWidget;
+//?}
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CyclingSlotBackground;
 import net.minecraft.client.renderer.Rect2i;
@@ -25,7 +27,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /** The chest screen of one, three or six rows, with one slim tab on the right: lantern, tool strap, gadgets, magnet switch. */
-final class BagScreen extends AbstractContainerScreen<BagMenu> {
+public final class BagScreen extends AbstractContainerScreen<BagMenu> {
     private static final Identifier BACKGROUND = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
     /** The tab starts under the window's own edge, so it looks hooked on. */
     private static final int TAB_X = 172, TAB_W = 33, PAD = 7, GAP = 4;
@@ -40,7 +42,13 @@ final class BagScreen extends AbstractContainerScreen<BagMenu> {
     /** The left tab, a mirror of the right one, for what needs more room: crafting grid, magnet list, void list. */
     private static final int LEFT_X = -65, LEFT_W = 69, LEFT_SLOT = -57, BLOCK = 54, SPACE = 6;
 
-    BagScreen(BagMenu menu, Inventory inventory, Component title) {
+//? if >=26.4 {
+    public static net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<BagMenu, BagScreen> constructor() {
+        return BagScreen::new;
+    }
+//?}
+
+    public BagScreen(BagMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, 176, 114 + menu.getRowCount() * 18);
         this.rows = menu.getRowCount();
         this.toolGhost = new CyclingSlotBackground(menu.toolIndex());
@@ -96,7 +104,7 @@ final class BagScreen extends AbstractContainerScreen<BagMenu> {
     }
 
     /** Both tabs on the screen, for mods that draw beside the window. */
-    List<Rect2i> tabs() {
+    public List<Rect2i> tabs() {
         List<Rect2i> tabs = new ArrayList<>();
         tabs.add(new Rect2i(leftPos + TAB_X, topPos + TAB_Y, TAB_W, tabHeight()));
         if (leftHeight() > 0) tabs.add(new Rect2i(leftPos + LEFT_X, topPos + TAB_Y, LEFT_W, leftHeight()));
@@ -113,7 +121,9 @@ final class BagScreen extends AbstractContainerScreen<BagMenu> {
             else button.setPosition(leftPos + LEFT_SLOT + button.index % 3 * 18, topPos + listY(button.ofMagnet) + button.index / 3 * 18);
         }
         // hidden slots would still catch the clicks meant for the lists: they are only there with the gadget
+//? if >=26.4 {
         if (crafting != menu.crafting()) updateSlotWidgets();
+//?}
     }
 
     private List<String> missing() {
@@ -155,6 +165,7 @@ final class BagScreen extends AbstractContainerScreen<BagMenu> {
         }
     }
 
+//? if >=26.4 {
     @Override
     protected void updateSlotWidgets() {
         List<SlotWidget> widgets = new ArrayList<>();
@@ -164,6 +175,29 @@ final class BagScreen extends AbstractContainerScreen<BagMenu> {
         setSlotWidgets(widgets);
     }
 
+//?} else {
+/*    @Override
+    protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY) {
+        ItemStack stack = slot.getItem();
+        // counts of three and more digits smaller, so they stay inside their slot
+        if (stack.getCount() < 100 || isQuickCrafting && quickCraftSlots.contains(slot)) {
+            super.extractSlot(graphics, slot, mouseX, mouseY);
+            return;
+        }
+        graphics.item(stack, slot.x, slot.y, slot.x + slot.y * imageWidth);
+        graphics.itemDecorations(font, stack, slot.x, slot.y, "");
+        Gui.smallCount(graphics, minecraft, String.valueOf(stack.getCount()), slot.x, slot.y);
+    }
+
+    @Override
+    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        super.extractTooltip(graphics, mouseX, mouseY);
+        if (hoveredSlot == null || hoveredSlot.hasItem() || !menu.getCarried().isEmpty()) return;
+        Tooltip tip = emptyTip(hoveredSlot);
+        if (tip != null) graphics.setTooltipForNextFrame(font, tip.toCharSequence(minecraft), mouseX, mouseY);
+    }
+
+*///?}
     /** Says what the slot is for: the lantern, or each gadget it stands for with what that gadget does. */
     private Tooltip emptyTip(Slot slot) {
         if (slot.index == menu.lanternIndex()) return tip("lantern_slot", List.of("lantern"));
@@ -181,15 +215,29 @@ final class BagScreen extends AbstractContainerScreen<BagMenu> {
     }
 
     @Override
+//? if >=26.4 {
     protected boolean hasClickedOutside(double mx, double my) {
+//?} else {
+/*    protected boolean hasClickedOutside(double mx, double my, int left, int top) {
+*///?}
         boolean onTab = mx >= leftPos + TAB_X && mx < leftPos + TAB_X + TAB_W && my >= topPos + TAB_Y && my < topPos + TAB_Y + tabHeight();
         boolean onLeft = mx >= leftPos + LEFT_X && mx < leftPos && my >= topPos + TAB_Y && my < topPos + TAB_Y + leftHeight();
+//? if >=26.4 {
         return super.hasClickedOutside(mx, my) && !onTab && !onLeft;
+//?} else {
+/*        return super.hasClickedOutside(mx, my, left, top) && !onTab && !onLeft;
+*///?}
     }
 
     @Override
+//? if >=26.4 {
     public void extractBackground(GuiGraphicsExtractor graphics) {
+        float partial = 0;
         super.extractBackground(graphics);
+//?} else {
+/*    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial) {
+        super.extractBackground(graphics, mouseX, mouseY, partial);
+*///?}
         int x = leftPos, y = topPos;
         layoutSwitch();
         if (leftHeight() > 0) Gui.sideTab(graphics, x + LEFT_X, y + TAB_Y, LEFT_W, leftHeight());
@@ -198,15 +246,24 @@ final class BagScreen extends AbstractContainerScreen<BagMenu> {
         graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, x, y + rows * 18 + 17, 0.0F, 126.0F, this.imageWidth, 96, 256, 256);
         Gui.slot(graphics, x + BagMenu.LANTERN_X, y + BagMenu.LANTERN_Y);
         Gui.slot(graphics, x + BagMenu.TOOL_X, y + BagMenu.TOOL_Y);
-        toolGhost.extractRenderState(menu, graphics, x, y);
+        ghost(toolGhost, graphics, partial);
         for (int i = 0; i < menu.gadgetSlots(); i++) Gui.slot(graphics, x + BagMenu.GADGET_X, y + BagMenu.GADGET_Y + i * BagMenu.GADGET_STEP);
         if (menu.crafting()) {
             for (int i = 0; i < 9; i++) Gui.slot(graphics, x + BagMenu.CRAFT_X + i % 3 * 18, y + BagMenu.CRAFT_Y + i / 3 * 18);
             Gui.slot(graphics, x + BagMenu.RESULT_X, y + BagMenu.RESULT_Y);
         }
-        for (CyclingSlotBackground ghost : ghosts) ghost.extractRenderState(menu, graphics, x, y);
+        for (CyclingSlotBackground ghost : ghosts) ghost(ghost, graphics, partial);
     }
 
+    private void ghost(CyclingSlotBackground ghost, GuiGraphicsExtractor graphics, float partial) {
+//? if >=26.4 {
+        ghost.extractRenderState(menu, graphics, leftPos, topPos);
+//?} else {
+/*        ghost.extractRenderState(menu, graphics, partial, leftPos, topPos);
+*///?}
+    }
+
+//? if >=26.4 {
     /** Writes counts of three and more digits smaller, so they stay inside their slot. */
     private static final class CountedSlot extends SlotWidget {
         private boolean overridden;
@@ -234,4 +291,5 @@ final class BagScreen extends AbstractContainerScreen<BagMenu> {
             Gui.smallCount(graphics, minecraft, String.valueOf(count), getX() + 1, getY() + 1);
         }
     }
+//?}
 }

@@ -3,10 +3,9 @@ package io.github.profetgit.profetsbackpack.bag;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -32,13 +31,9 @@ public final class Refill {
 
     private Refill() {}
 
-    static void register() {
-        ServerTickEvents.END_SERVER_TICK.register(Refill::tick);
-        ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-            if (entity instanceof ItemEntity item && item.getOwner() instanceof ServerPlayer player) {
-                STATES.computeIfAbsent(player.getUUID(), k -> new State()).lastDrop = level.getServer().getTickCount();
-            }
-        });
+    /** A dropped item came into the world. */
+    static void dropped(ItemEntity item, ServerLevel level) {
+        if (item.getOwner() instanceof ServerPlayer player) STATES.computeIfAbsent(player.getUUID(), k -> new State()).lastDrop = level.getServer().getTickCount();
     }
 
     /** A tool went from the hand to the bag's strap: that is not using it up. */
@@ -46,7 +41,7 @@ public final class Refill {
         STATES.computeIfAbsent(player.getUUID(), k -> new State()).lastDrop = player.level().getServer().getTickCount();
     }
 
-    private static void tick(MinecraftServer server) {
+    static void tick(MinecraftServer server) {
         long now = server.getTickCount();
         if (now % 1200 == 0) STATES.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {

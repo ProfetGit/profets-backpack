@@ -48,7 +48,7 @@ final class BagDraw {
             Identifier id = ProfetsBackpack.id("textures/entity/" + tier.id + "_" + color.getSerializedName() + ".png");
             Identifier base = ProfetsBackpack.id("textures/entity/" + tier.id + ".png");
             Identifier palette = ProfetsBackpack.id("dye/" + color.getSerializedName());
-            Minecraft.getInstance().getTextureManager().registerProvider(id, new DyedTexture(base, ProfetsBackpack.id("canvas"), palette));
+            DyedTexture.register(id, new DyedTexture(base, ProfetsBackpack.id("canvas"), palette));
             type = RenderTypes.entityCutout(id);
             DYED[tier.ordinal()][color.ordinal()] = type;
         }
@@ -66,7 +66,7 @@ final class BagDraw {
         }
         if (redBedroll == null) {
             Identifier id = ProfetsBackpack.id("textures/entity/bedroll_netherite.png");
-            Minecraft.getInstance().getTextureManager().registerProvider(id, new DyedTexture(base, ProfetsBackpack.id("bedroll"), ProfetsBackpack.id("bedroll_netherite")));
+            DyedTexture.register(id, new DyedTexture(base, ProfetsBackpack.id("bedroll"), ProfetsBackpack.id("bedroll_netherite")));
             redBedroll = RenderTypes.entityCutout(id);
         }
         return redBedroll;

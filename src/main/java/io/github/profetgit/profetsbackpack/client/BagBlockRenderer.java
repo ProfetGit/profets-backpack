@@ -15,10 +15,16 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.phys.Vec3;
 
 /** A bag on the ground: it lands with a squash, and the lid flops back while someone looks inside. */
-final class BagBlockRenderer implements BlockEntityRenderer<BagBlockEntity, BagBlockRenderer.State> {
+public final class BagBlockRenderer implements BlockEntityRenderer<BagBlockEntity, BagBlockRenderer.State> {
     private static final int OWN_LIGHT = 11;
 
-    static final class State extends BlockEntityRenderState {
+//? if >=26.4 {
+    public static net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider<BagBlockEntity, State> provider() {
+        return context -> new BagBlockRenderer();
+    }
+//?}
+
+    public static final class State extends BlockEntityRenderState {
         float yaw, flap, tongue, lift, squash;
         Tier tier = Tier.LEATHER;
         net.minecraft.world.item.DyeColor color;

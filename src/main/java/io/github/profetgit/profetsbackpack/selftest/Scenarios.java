@@ -4,10 +4,10 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.profetgit.profetsbackpack.bag.BagBlock;
 import io.github.profetgit.profetsbackpack.bag.BagBlockEntity;
 import io.github.profetgit.profetsbackpack.bag.Bags;
+import io.github.profetgit.profetsbackpack.bag.Tier;
 import io.github.profetgit.profetsbackpack.client.Swing;
 import java.util.ArrayList;
 import java.util.List;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -44,7 +44,9 @@ final class Scenarios {
         String scene = System.getProperty("profets_backpack.selftest.scene", "all");
         if (scene.equals("mp-host")) return host(s);
         if (scene.equals("mp-guest")) return guest(s);
+//? if fabric && >=26.4 {
         if (scene.startsWith("film-")) return PageFilm.build(s, scene);
+//?}
         s.run(mc -> TestCompat.createWorld(mc, "profets_backpacktest-" + System.currentTimeMillis()))
             .until("world to load", 2400, mc -> mc.player != null && mc.level != null && mc.gui.screen() == null)
             .waitTicks(40)
@@ -57,9 +59,11 @@ final class Scenarios {
         if (only.equals("all") || only.contains("death")) death(s);
         if (only.contains("tiers")) tiers(s);
         if (only.contains("lantern")) lantern(s);
+//? if >=26.4 {
         if (only.contains("swing")) LanternScenes.swing(s);
         if (only.contains("glow")) LanternScenes.glow(s);
         if (only.contains("inhand")) LanternScenes.inhand(s);
+//?}
         if (only.contains("armour")) armour(s);
         if (only.contains("hopper")) hopper(s);
         if (only.contains("magnet")) GadgetScenes.magnet(s);
@@ -67,7 +71,9 @@ final class Scenarios {
         if (only.contains("snack")) GadgetScenes.snack(s);
         if (only.contains("refill")) GadgetScenes.refill(s);
         if (only.contains("pack")) PackScenes.pack(s);
+//? if fabric && >=26.4 {
         if (only.contains("jei")) JeiScene.jei(s);
+//?}
         if (only.contains("trinkets")) PackScenes.trinkets(s);
         if (only.contains("button")) ExtraScenes.button(s);
         if (only.contains("ui")) ExtraScenes.ui(s);
@@ -92,7 +98,7 @@ final class Scenarios {
     }
 
     private static Script host(Script s) {
-        s.until("the bag in hand", 2400, mc -> mc.player.getMainHandItem().is(Bags.ITEM)).waitTicks(20);
+        s.until("the bag in hand", 2400, mc -> mc.player.getMainHandItem().is(Bags.item(Tier.LEATHER))).waitTicks(20);
         wearFromHand(s);
         openKey(s);
         s.until("the worn bag's screen", 100, Scenarios::diamonds)
@@ -101,7 +107,7 @@ final class Scenarios {
         sneak(s, true);
         openKey(s);
         sneak(s, false);
-        s.until("the bag set down", 100, mc -> mc.level.getBlockState(MP_SPOT).is(Bags.BLOCK) && !worn(mc))
+        s.until("the bag set down", 100, mc -> mc.level.getBlockState(MP_SPOT).is(Bags.block(Tier.LEATHER)) && !worn(mc))
             .check("sneak + key: set down", mc -> null)
             .until("the other player to take it", 2400, mc -> mc.level.getBlockState(MP_SPOT).isAir() && otherWears(mc))
             .check("sees the guest wear it", mc -> !worn(mc) ? null : "host still wears a bag")
@@ -116,11 +122,16 @@ final class Scenarios {
                 var host = mc.level.players().stream().filter(p -> p != mc.player).findFirst().orElse(null);
                 if (host == null) return "no host";
                 BlockPos at = host.blockPosition();
+//? if >=26.4 {
                 int light = io.github.profetgit.profetsbackpack.client.light.LanternLight.light(at, 0) >> 4;
                 boolean block = mc.level.getBlockState(at.above()).is(net.minecraft.world.level.block.Blocks.LIGHT);
                 return light >= 12 && !block ? null : "light " + light + ", light block " + block;
+//?} else {
+/*                int light = mc.level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, at);
+                return light >= 12 ? null : "light " + light;
+*///?}
             })
-            .until("the bag on the ground", 2400, mc -> mc.level.getBlockState(MP_SPOT).is(Bags.BLOCK))
+            .until("the bag on the ground", 2400, mc -> mc.level.getBlockState(MP_SPOT).is(Bags.block(Tier.LEATHER)))
             .waitTicks(20)
             .check("sees the host's back empty", mc -> otherWears(mc) ? "host still shown wearing it" : null);
         use(s, () -> MP_SPOT);
@@ -137,7 +148,7 @@ final class Scenarios {
     }
 
     private static void smoke(Script s) {
-        s.check("mod loaded", mc -> FabricLoader.getInstance().isModLoaded("profets_backpack") ? null : "profets_backpack not loaded")
+        s.check("mod loaded", mc -> io.github.profetgit.profetsbackpack.platform.Platform.get().isModLoaded("profets_backpack") ? null : "profets_backpack not loaded")
             .capture("smoke", 1)
             .until("smoke frame written", 200, mc -> !SelfTest.capturing())
             .waitTicks(10);
@@ -155,7 +166,7 @@ final class Scenarios {
             ServerLevel level = server.overworld();
             ServerPlayer p = sp(server);
             p.closeContainer();
-            p.removeAttached(Bags.BACK);
+            Bags.put(p, ItemStack.EMPTY);
             p.getInventory().clearContent();
             level.getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(64)).forEach(ItemEntity::discard);
             if (placed != null && level.getBlockEntity(placed) instanceof BagBlockEntity) {
@@ -165,7 +176,7 @@ final class Scenarios {
             placed = null;
             command(server, "time set noon");
             command(server, "tp @p 0.5 " + ground + " 0.5 0 20");
-            ItemStack bag = new ItemStack(Bags.ITEM);
+            ItemStack bag = new ItemStack(Bags.item(Tier.LEATHER));
             bag.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND, 5))));
             p.getInventory().setSelectedSlot(0);
             p.getInventory().setItem(0, bag);
@@ -192,7 +203,7 @@ final class Scenarios {
             ItemStack stack = all.get(i);
             List<ItemStack> with = new ArrayList<>();
             with.add(stack);
-            if (stack.is(Bags.ITEM)) {
+            if (stack.is(Bags.item(Tier.LEATHER))) {
                 bags++;
                 stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItemCopyStream().forEach(with::add);
             }
@@ -304,7 +315,7 @@ final class Scenarios {
         openKey(s);
         sneak(s, false);
         s.waitTicks(20).run(mc -> placed = new BlockPos(0, ground, 1))
-            .check("set down in front", mc -> mc.level.getBlockState(placed).is(Bags.BLOCK) && !worn(mc) ? null
+            .check("set down in front", mc -> mc.level.getBlockState(placed).is(Bags.block(Tier.LEATHER)) && !worn(mc) ? null
                 : "block " + mc.level.getBlockState(placed) + " worn " + worn(mc));
         same(s, "set down");
         s.server(server -> sp(server).getInventory().setSelectedSlot(3)).run(mc -> mc.player.getInventory().setSelectedSlot(3))
@@ -323,11 +334,11 @@ final class Scenarios {
         s.run(mc -> mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, 1, 0, ContainerInput.QUICK_MOVE, mc.player))
             .waitTicks(10);
         // a second bag is refused
-        s.server(server -> sp(server).getInventory().setItem(7, new ItemStack(Bags.ITEM))).waitTicks(10)
+        s.server(server -> sp(server).getInventory().setItem(7, new ItemStack(Bags.item(Tier.LEATHER)))).waitTicks(10)
             .run(mc -> mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, 43, 0, ContainerInput.QUICK_MOVE, mc.player))
             .waitTicks(10)
             .check("no bag inside a bag", mc -> {
-                for (int i = 0; i < 9; i++) if (mc.player.containerMenu.getSlot(i).getItem().is(Bags.ITEM)) return "bag in slot " + i;
+                for (int i = 0; i < 9; i++) if (mc.player.containerMenu.getSlot(i).getItem().is(Bags.item(Tier.LEATHER))) return "bag in slot " + i;
                 return null;
             })
             .server(server -> sp(server).getInventory().setItem(7, ItemStack.EMPTY))
@@ -406,9 +417,9 @@ final class Scenarios {
             command(server, "tp @p 0.5 " + ground + " 0.5 0 12");
             ItemStack bag = new ItemStack(net.minecraft.world.item.Items.AIR);
             bag = new ItemStack(Bags.item(io.github.profetgit.profetsbackpack.bag.Tier.NETHERITE));
-            bag.set(Bags.COLOR, net.minecraft.world.item.DyeColor.BLUE);
-            bag.set(Bags.LANTERN, ItemContainerContents.fromItems(List.of(new ItemStack(Items.LANTERN))));
-            p.setAttached(Bags.BACK, bag);
+            Bags.COLOR.set(bag, net.minecraft.world.item.DyeColor.BLUE);
+            Bags.LANTERN.set(bag, List.of(new ItemStack(Items.LANTERN)));
+            Bags.put(p, bag);
         }).waitTicks(30)
             .check("light from the lantern", mc -> Bags.light(Bags.worn(mc.player)) == 15 ? null : "light " + Bags.light(Bags.worn(mc.player)))
             .run(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK)).waitTicks(20)
@@ -461,7 +472,7 @@ final class Scenarios {
             command(server, "tp @p 0.5 " + ground + " 0.5 0 12");
             p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
             ItemStack bag = new ItemStack(Bags.item(io.github.profetgit.profetsbackpack.bag.Tier.IRON));
-            p.setAttached(Bags.BACK, bag);
+            Bags.put(p, bag);
         }).waitTicks(30)
             .run(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK)).waitTicks(20)
             .capture("armour-still", 1).waitTicks(5)
