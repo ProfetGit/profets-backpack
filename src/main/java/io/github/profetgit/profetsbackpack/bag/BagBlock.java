@@ -94,6 +94,13 @@ public final class BagBlock extends AbstractBedBlock implements EntityBlock {
 
     @Override
     protected void destroyOnLeave(Level level, BlockPos pos) {}
+    //? if forge && <26.4 {
+    /*// this Forge counts only the game's own bed class, and wakes nobody properly on anything else
+    @Override
+    public boolean isBed(BlockState state, BlockGetter level, BlockPos pos, net.minecraft.world.entity.Entity sleeper) {
+        return true;
+    }
+    *///?}
 //?} else {
 /*    @Override
     public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float distance) {
