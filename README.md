@@ -4,7 +4,7 @@
 
 ![Wear it on your back. Hang a lantern from it and it swings as you run and stop.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/hero-93e320b3.webp)
 
-![How to craft it: a leather backpack from leather, string and a chest. Iron: the bag and 8 iron ingots in a crafting grid. Netherite: the iron bag, a netherite ingot and an upgrade template at a smithing table.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/recipes-fbb1b57f.webp)
+![How to craft it: a leather backpack from leather, string and a chest. Iron: the bag and 8 iron ingots in a crafting grid. Netherite: the iron bag, a netherite ingot and an upgrade template at a smithing table.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/recipes-56fb41a3.webp)
 
 ![Features](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/desc/title-features.webp)
 
