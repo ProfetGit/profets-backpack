@@ -79,6 +79,7 @@ final class Scenarios {
         if (only.contains("trinkets")) PackScenes.trinkets(s);
         if (only.contains("button")) ExtraScenes.button(s);
         if (only.contains("ui")) ExtraScenes.ui(s);
+        if (only.contains("recipes")) ExtraScenes.recipes(s);
         if (only.contains("bedroll")) ExtraScenes.bedroll(s);
         if (only.contains("setdown")) ExtraScenes.setdown(s);
         if (only.contains("wash")) ExtraScenes.wash(s);
@@ -149,10 +150,20 @@ final class Scenarios {
         return s;
     }
 
+    private static boolean recipeKnown;
+
     private static void smoke(Script s) {
         s.check("mod loaded", mc -> io.github.profetgit.profetsbackpack.platform.Platform.get().isModLoaded("profets_backpack") ? null : "profets_backpack not loaded")
             .capture("smoke", 1)
             .until("smoke frame written", 200, mc -> !SelfTest.capturing())
+            .server(server -> {
+                command(server, "give @p[advancements={profets_backpack:recipes/leather_backpack=true}] minecraft:stick 1");
+                ServerPlayer p = sp(server);
+                recipeKnown = false;
+                for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (p.getInventory().getItem(i).is(net.minecraft.world.item.Items.STICK)) recipeKnown = true;
+                command(server, "clear @p minecraft:stick");
+            })
+            .check("the leather backpack recipe is in the book from the first minute", mc -> recipeKnown ? null : "recipe not unlocked")
             .waitTicks(10);
     }
 

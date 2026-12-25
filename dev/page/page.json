@@ -26,6 +26,7 @@
      "alt": "Sleep anywhere: the bedroll gadget rolls out beside the bag and rolls itself up again."}
   ],
   "pics": [
+    {"id": "recipes", "window": 75, "shots": [{"shot": "mods/ProfetsBackpack/dev/page/stills/recipe-leather.png", "crop": [370, 220, 775, 268], "title": "LEATHER", "sub": "LEATHER, STRING, CHEST."}, {"shot": "mods/ProfetsBackpack/dev/page/stills/recipe-iron.png", "crop": [370, 220, 775, 268], "title": "IRON", "sub": "BAG + 8 IRON INGOTS."}, {"shot": "mods/ProfetsBackpack/dev/page/stills/recipe-netherite.png", "crop": [370, 220, 710, 268], "title": "NETHERITE", "sub": "BAG, INGOT, TEMPLATE."}], "alt": "How to craft it: a leather backpack from leather, string and a chest. Iron: the bag and 8 iron ingots in a crafting grid. Netherite: the iron bag, a netherite ingot and an upgrade template at a smithing table."},
     {"id": "gear2", "shots": [{"shot": "mods/ProfetsBackpack/dev/page/stills/tool.png", "crop": [1180, 737, 300, 100], "title": "STRAP A TOOL", "sub": "ONE KEY SWAPS IT."}, {"shot": "mods/ProfetsBackpack/dev/page/stills/night.png", "crop": [1440, 899, 0, 560], "title": "LIGHTS THE WAY", "sub": "WORN OR IN YOUR HAND."}], "alt": "Strap a tool to the side and swap it with one key. The lantern lights the way, worn or in your hand."},
     {"id": "pets", "shots": [{"shot": "mods/ProfetsBackpack/dev/page/stills/cat.png", "crop": [1120, 699, 380, 317], "title": "CATS NAP ON IT", "sub": "TAME ONES, WITH YOU NEAR."}, {"shot": "mods/ProfetsBackpack/dev/page/stills/parrot.png", "crop": [1281, 800, 320, 0], "title": "PARROTS RIDE", "sub": "THEY HOLD ON AS YOU JUMP."}], "alt": "Tame cats nap on a set-down bag while you are near. Parrots ride on the one you wear and hold on when you jump."},
     {"id": "show", "shots": [{"shot": "mods/ProfetsBackpack/dev/page/stills/poke.png", "crop": [1000, 624, 450, 330], "title": "SEE INSIDE", "sub": "YOUR ITEMS POKE OUT."}, {"shot": "mods/ProfetsBackpack/dev/page/stills/stand.png", "crop": [1345, 840, 220, 140], "title": "HANG IT UP", "sub": "FITS ON ARMOUR STANDS."}], "alt": "Open a set-down bag and your items poke out. Hang a bag on an armour stand."},
@@ -45,7 +46,7 @@
     "Mod by **Profet**, developed with the help of an AI assistant."
   ],
   "license": "All rights reserved. Free on any server. Modpacks: credit Profet and link here. No re-uploading or selling.",
-  "layout": ["tags", "clip:hero", "title:Features", "clip:dyes", "pic:gear2", "clip:down", "pic:show", "clip:bed", "pic:pets", "pic:lost", "pic:screen",
+  "layout": ["tags", "clip:hero", "pic:recipes", "title:Features", "clip:dyes", "pic:gear2", "clip:down", "pic:show", "clip:bed", "pic:pets", "pic:lost", "pic:screen",
              "strip:also", "strip:facts",
              "install", "title:More from Profet", "promo", "title:Support", "support", "title:License", "license", "divider"]
 }

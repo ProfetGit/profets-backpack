@@ -10,6 +10,7 @@
 ## 1.13.1
 - Right-clicking a backpack you just set down now opens it, even if you are still sneaking, instead of putting it back on. Let go of sneak and sneak again to pick it up.
 - A backpack with a bedroll now opens when you click its top and you cannot sleep there, such as in daytime.
+- The leather backpack recipe is in your recipe book from the moment you join, with the usual "recipe unlocked" pop-up, so you can see how to craft it. Before, it only showed up after you picked up leather.
 
 ## 1.13.0
 - Now also for Minecraft 26.3, 1.21.1 and 1.20.1, and for NeoForge and Forge (26.4, 26.3, 1.21.1, 1.20.1), with the same smooth lantern light everywhere.
