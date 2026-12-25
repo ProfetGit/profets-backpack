@@ -542,5 +542,8 @@
   "files": "TestCompat"
  },
  {"regex": "com\\.mojang\\.blaze3d\\.pipeline\\.(RenderPipeline|ShaderSource)\\b", "to": "com.mojang.renderpearl.api.pipeline.$1", "when": ">=26.1 <26.4", "groups": "1"},
- {"regex": "com\\.mojang\\.blaze3d\\.pipeline\\.PipelineBuilder\\b", "to": "com.mojang.renderpearl.frontend.shaders.PipelineBuilder", "when": ">=26.1 <26.4"}
+ {"regex": "com\\.mojang\\.blaze3d\\.pipeline\\.PipelineBuilder\\b", "to": "com.mojang.renderpearl.frontend.shaders.PipelineBuilder", "when": ">=26.1 <26.4"},
+ {"regex": "SoundEvents\\.WOOL\\.hitSound\\(\\)\\.orElseThrow\\(\\)\\.value\\(\\)", "to": "SoundEvents.WOOL_HIT", "when": "<26.4"},
+ {"regex": "SoundEvents\\.WOOL\\.stepSound\\(\\)\\.orElseThrow\\(\\)\\.value\\(\\)", "to": "SoundEvents.WOOL_STEP", "when": "<26.4"},
+ {"regex": "\\bsubmit(Right|Left)Hand\\(", "to": "render$1Hand(", "when": "<26.4", "groups": "1", "files": "FirstPerson"}
 ]

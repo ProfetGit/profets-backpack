@@ -84,6 +84,7 @@ public final class SelfTest {
     public static void onFrame(Minecraft mc) {
 //? if >=26.1 {
         LanternScenes.onFrame(mc);
+        MoveScenes.onFrame();
 //?}
         if (captureLeft <= 0) return;
         Path file = Path.of(out, "frames", captureName, String.format("f%03d.png", captureFrame++));
@@ -100,6 +101,24 @@ public final class SelfTest {
 
     static Path out() {
         return Path.of(out);
+    }
+
+    /** Ends a capture and leaves a note beside its frames. */
+    static void stopCapture(String note) {
+        captureLeft = 0;
+        Path dir = Path.of(out, "frames", captureName);
+        try {
+            Files.createDirectories(dir);
+            Files.writeString(dir.resolve("stamps.txt"), note);
+        } catch (IOException e) {
+            ProfetsBackpackClient.LOG.warn("[selftest] note write failed: {}", e.toString());
+        }
+    }
+
+    /** Whether every captured frame is on disk: a game that quits earlier loses some. */
+    static boolean written() {
+        var pool = (java.util.concurrent.ThreadPoolExecutor) writer;
+        return pool.getQueue().isEmpty() && pool.getActiveCount() == 0;
     }
 
     static boolean capturing() {

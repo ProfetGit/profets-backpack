@@ -138,6 +138,13 @@ public final class FabricEntry implements ModInitializer, Platform {
 *///?}
     }
 
+//? if >=26.1 {
+    @Override
+    public boolean knows(ServerPlayer player, CustomPacketPayload payload) {
+        return ServerPlayNetworking.canSend(player, payload.type());
+    }
+//?}
+
     @Override
     public MenuType<BagMenu> menuType() {
 //? if >=26.1 {

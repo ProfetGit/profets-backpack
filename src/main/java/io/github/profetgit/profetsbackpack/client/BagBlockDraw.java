@@ -17,6 +17,7 @@ public final class BagBlockDraw {
 
     public static final class Look {
         public int light;
+        boolean hidden;
         float yaw, flap, tongue, lift, squash;
         Tier tier = Tier.LEATHER;
         net.minecraft.world.item.DyeColor color;
@@ -35,6 +36,9 @@ public final class BagBlockDraw {
             state.light = net.minecraft.util.LightCoordsUtil.pack(Math.min(OWN_LIGHT, net.minecraft.util.LightCoordsUtil.block(state.light)),
                 net.minecraft.util.LightCoordsUtil.sky(state.light));
         }
+//? if >=26.1 {
+        state.hidden = io.github.profetgit.profetsbackpack.client.moves.Moves.hides(bag.getBlockPos());
+//?}
         state.yaw = bag.getBlockState().getValue(BagBlock.FACING).toYRot();
         state.tier = bag.tier();
         state.color = Bags.color(bag.bag());
@@ -44,6 +48,10 @@ public final class BagBlockDraw {
         BedrollDraw.read(bag, state.bedroll, partial);
         if (!(bag.motion instanceof BagMotion)) bag.motion = new BagMotion(bag.tier());
         BagMotion motion = (BagMotion) bag.motion;
+//? if >=26.1 {
+        float[] landing = io.github.profetgit.profetsbackpack.client.moves.Moves.landing(bag.getBlockPos());
+        if (landing != null) motion.land(landing[0], landing[1], landing[2], landing[3]);
+//?}
         motion.update(bag.getBlockState().getValue(BagBlock.OPEN), bag.getLevel().getGameTime() - bag.placedAt() + partial);
         state.flap = motion.flap;
         state.tongue = motion.tongue;
@@ -59,6 +67,10 @@ public final class BagBlockDraw {
 
     public static void draw(Look state, PoseStack pose, SubmitNodeCollector out) {
         if (state.bedroll.shown) BedrollDraw.draw(out, pose, state.bedroll, state.light);
+//? if >=26.1 {
+        CarriedDraw.blockDrawn(pose, state.hidden);
+//?}
+        if (state.hidden) return;
         pose.pushPose();
         pose.translate(0.5F, 0.0F, 0.5F);
         pose.rotateDegrees(Axis.YP, -state.yaw);

@@ -42,6 +42,9 @@ public final class ProfetsBackpackClient {
     public static void init() {
         BagItem.openWorn = () -> Platform.get().toServer(new BagKeyPayload(false));
         BagItem.isWorn = stack -> Minecraft.getInstance().player != null && stack == Bags.worn(Minecraft.getInstance().player);
+//? if >=26.1 {
+        Messages.onMove = io.github.profetgit.profetsbackpack.client.moves.Moves::start;
+//?}
         Messages.onBack = m -> {
             if (Minecraft.getInstance().level != null) OwnBackStore.told(Minecraft.getInstance().level.getEntity(m.entity()), m.bag());
         };
@@ -50,6 +53,9 @@ public final class ProfetsBackpackClient {
     /** The end of a client tick. */
     public static void tick(Minecraft mc) {
         Lights.tick(mc);
+//? if >=26.1 {
+        io.github.profetgit.profetsbackpack.client.moves.Moves.tick(mc);
+//?}
         while (swapTool.consumeClick()) {
             if (mc.player != null && !Bags.worn(mc.player).isEmpty()) Platform.get().toServer(new SwapToolPayload());
         }

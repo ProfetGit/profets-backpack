@@ -116,6 +116,11 @@ public final class ForgeEntry implements Platform {
     }
 
     @Override
+    public boolean knows(ServerPlayer player, CustomPacketPayload payload) {
+        return player.connection != null && channel.isRemotePresent(player.connection.getConnection());
+    }
+
+    @Override
     public MenuType<BagMenu> menuType() {
         return IForgeMenuType.create((id, inventory, buf) -> new BagMenu(id, inventory, buf.readVarInt()));
     }

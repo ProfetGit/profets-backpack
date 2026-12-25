@@ -118,11 +118,16 @@ public final class Carry {
             || !player.mayUseItemAt(pos, Direction.UP, from)
             || !level.isUnobstructed(state, pos, net.minecraft.world.phys.shapes.CollisionContext.empty())) return false;
         close(level, from);
+        boolean worn = from == Bags.worn(player);
         if (!level.setBlockAndUpdate(pos, state) || !(level.getBlockEntity(pos) instanceof BagBlockEntity bag)) return false;
         bag.put(from.split(1), level.getGameTime());
         bag.setOwner(player.getUUID());
-        level.playSound(null, pos, SoundEvents.WOOL.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 1.0F, 0.7F);
-        sound(level, pos, 0.8F);
+        if (worn) {
+            Moves.show(player, pos, facing.toYRot(), bag.bag(), false);
+        } else {
+            level.playSound(null, pos, SoundEvents.WOOL.placeSound().orElseThrow().value(), SoundSource.BLOCKS, 1.0F, 0.7F);
+            sound(level, pos, 0.8F);
+        }
         return true;
     }
 
@@ -186,9 +191,9 @@ public final class Carry {
         BlockPos pos = bag.getBlockPos();
         if (!level.mayInteract(player, pos)) return;
         close(level, bag.bag());
+        Moves.show(player, pos, bag.getBlockState().getValue(BagBlock.FACING).toYRot(), bag.bag(), true);
         Bags.wear(player, bag.take());
         level.removeBlock(pos, false);
-        sound(level, pos, 1.0F);
     }
 
     /** The menu for one bag: its tier goes to the client, which builds the empty screen and is filled by slot updates. */

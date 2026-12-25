@@ -10,6 +10,11 @@ public interface DrawnState {
     void profets_backpack$bag(ItemStack bag);
 
     /** Lies under a bedroll's cover, so only the head shows. */
+    /** A player in the middle of a bag move, or null. */
+    Object profets_backpack$move();
+
+    void profets_backpack$move(Object move);
+
     boolean profets_backpack$covered();
 
     void profets_backpack$covered(boolean covered);

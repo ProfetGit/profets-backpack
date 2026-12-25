@@ -9,12 +9,22 @@
   "props": {
     "profets_backpack.selftest.mode": "{mode}",
     "profets_backpack.selftest.scene": "{scene}",
-    "profets_backpack.selftest.light": "{light}"
+    "profets_backpack.selftest.light": "{light}",
+    "profets_backpack.selftest.views": "{views}",
+    "profets_backpack.selftest.tier": "{tier}",
+    "profets_backpack.selftest.left": "{left}",
+    "profets_backpack.selftest.fov": "{fov}",
+    "profets_backpack.selftest.held": "{held}"
   },
   "defaults": {
     "mode": "full",
     "scene": "all",
-    "light": "gpu"
+    "light": "gpu",
+    "views": "fp+far+front+back",
+    "tier": "leather",
+    "left": "",
+    "fov": "70",
+    "held": ""
   },
   "fabric_api": true,
   "warm": true,
@@ -66,11 +76,12 @@
             "setdown",
             "wash",
             "owner",
+            "moves",
             "ui"
           ]
         },
-        {"mc": "26.4", "loader": ["neoforge", "forge"], "scenes": ["smoke", "wear", "place", "death", "tiers", "lantern", "glow", "hopper", "armour", "magnet", "refill", "pack", "button", "bedroll", "ui"]},
-        {"mc": "26.3", "loader": ["fabric", "neoforge", "forge"], "scenes": ["smoke", "wear", "place", "death", "tiers", "lantern", "glow", "hopper", "armour", "magnet", "refill", "pack", "button", "bedroll", "ui"]},
+        {"mc": "26.4", "loader": ["neoforge", "forge"], "scenes": ["smoke", "wear", "place", "death", "tiers", "lantern", "glow", "hopper", "armour", "magnet", "refill", "pack", "button", "bedroll", "moves", "ui"]},
+        {"mc": "26.3", "loader": ["fabric", "neoforge", "forge"], "scenes": ["smoke", "wear", "place", "death", "tiers", "lantern", "glow", "hopper", "armour", "magnet", "refill", "pack", "button", "bedroll", "moves", "ui"]},
         {"mc": "1.21.1", "loader": ["fabric", "neoforge", "forge"], "scenes": ["all"]},
         {"mc": "1.20.1", "loader": ["fabric", "forge", "neoforge"], "scenes": ["all"]}
       ],
@@ -106,11 +117,12 @@
             "setdown",
             "wash",
             "owner",
+            "moves",
             "ui"
           ]
         },
-        {"mc": "26.4", "loader": ["neoforge", "forge"], "scenes": ["smoke", "wear", "place", "death", "tiers", "lantern", "glow", "hopper", "armour", "magnet", "refill", "pack", "button", "bedroll", "ui"]},
-        {"mc": "26.3", "loader": ["fabric", "neoforge", "forge"], "scenes": ["smoke", "wear", "place", "death", "tiers", "lantern", "glow", "hopper", "armour", "magnet", "refill", "pack", "button", "bedroll", "ui"]},
+        {"mc": "26.4", "loader": ["neoforge", "forge"], "scenes": ["smoke", "wear", "place", "death", "tiers", "lantern", "glow", "hopper", "armour", "magnet", "refill", "pack", "button", "bedroll", "moves", "ui"]},
+        {"mc": "26.3", "loader": ["fabric", "neoforge", "forge"], "scenes": ["smoke", "wear", "place", "death", "tiers", "lantern", "glow", "hopper", "armour", "magnet", "refill", "pack", "button", "bedroll", "moves", "ui"]},
         {"mc": "1.21.1", "loader": ["fabric", "neoforge", "forge"], "scenes": ["all"]},
         {"mc": "1.20.1", "loader": ["fabric", "forge", "neoforge"], "scenes": ["all"]}
       ],
@@ -133,6 +145,16 @@
       "jars": [
         "dev/compat/{mc}-{loader}/curios-*.jar"
       ]
+    },
+    "skin": {
+      "profile": "/home/emppu/Projects/Minecraft Datapacks/mods/ProfetsBackpack/dev/page/look",
+      "mods": [],
+      "packs": ["profet-skin.zip"]
+    },
+    "punchy": {
+      "profile": {"26.3": "Fabric 26.3"},
+      "mods": ["punchy-3.2c-*.jar"],
+      "packs": []
     },
     "shaders": {
       "profile": "/home/emppu/Projects/Minecraft Datapacks/mods/ProfetsBackpack/dev/page/look",

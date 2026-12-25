@@ -1,16 +1,15 @@
 # Changelog
 
-## 1.13.2
+## 1.14.2
+- New: setting your backpack down and taking it back up is animated, seen through your own eyes and from outside. The bag swings off your shoulder into your hands and lands with a little thump and dust; a pull on the straps sits it back on your back. Far spots get a toss. On Minecraft 26.3 and newer. To switch it off, set `moves` to false in the config.
+- Right-clicking a backpack you just set down now opens it, even if you are still sneaking, instead of putting it back on. Let go of sneak and sneak again to pick it up.
+- A backpack with a bedroll now opens when you click its top and you cannot sleep there, such as in daytime.
+- The leather backpack recipe is in your recipe book from the moment you join, so you can see how to craft it. Before, it only showed up after you picked up leather.
 - The block you mine no longer turns black in the light of your backpack's lantern when Snappy Blocks is installed, with or without Sodium Dynamic Lights.
 - Crumbs of a block that end up inside a wall are no longer black.
 - Create's cogs and shafts take the lantern's light as you walk past, and lose it when you leave.
 - Works with Colorful Lighting on 1.20.1, and next to Traveler's Lantern.
 - Where the light is drawn with light blocks, such as with some shader packs, it no longer goes out on ladders, in vines and in tight caves, or for a moment after you land (26.3).
-
-## 1.13.1
-- Right-clicking a backpack you just set down now opens it, even if you are still sneaking, instead of putting it back on. Let go of sneak and sneak again to pick it up.
-- A backpack with a bedroll now opens when you click its top and you cannot sleep there, such as in daytime.
-- The leather backpack recipe is in your recipe book from the moment you join, with the usual "recipe unlocked" pop-up, so you can see how to craft it. Before, it only showed up after you picked up leather.
 
 ## 1.13.0
 - Now also for Minecraft 26.3, 1.21.1 and 1.20.1, and for NeoForge and Forge (26.4, 26.3, 1.21.1, 1.20.1), with the same smooth lantern light everywhere.

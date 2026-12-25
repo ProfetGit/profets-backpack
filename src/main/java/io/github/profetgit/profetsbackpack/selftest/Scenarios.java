@@ -53,6 +53,11 @@ final class Scenarios {
             .check("world loaded", mc -> mc.player.isAlive() ? null : "player not alive")
             .run(mc -> ground = mc.player.blockPosition().getY());
         String only = System.getProperty("profets_backpack.selftest.scene", "all");
+//? if >=26.1 {
+        if (only.equals("moves-look")) MoveScenes.look(s);
+        if (only.equals("moves-film")) MoveScenes.film(s);
+        if (only.startsWith("moves-")) return s;
+//?}
         if (only.equals("all") || only.contains("smoke")) smoke(s);
         if (only.equals("all") || only.contains("wear")) wear(s);
         if (only.equals("all") || only.contains("place")) place(s);
@@ -65,6 +70,7 @@ final class Scenarios {
         if (only.contains("mine")) LanternScenes.mine(s);
         if (only.contains("climb")) LanternScenes.climb(s);
         if (only.contains("inhand")) LanternScenes.inhand(s);
+        if (only.contains("moves")) MoveScenes.moves(s);
 //?}
         if (only.contains("armour")) armour(s);
         if (only.contains("hopper")) hopper(s);
@@ -95,6 +101,13 @@ final class Scenarios {
         return mc.level.players().stream().anyMatch(p -> p != mc.player && !Bags.worn(p).isEmpty());
     }
 
+//? if >=26.1 {
+    private static boolean otherMoves(Minecraft mc, boolean up) {
+        return mc.level.players().stream().filter(p -> p != mc.player)
+            .map(p -> io.github.profetgit.profetsbackpack.client.moves.Moves.of(p.getId())).anyMatch(move -> move != null && move.up == up);
+    }
+
+//?}
     private static boolean diamonds(Minecraft mc) {
         return mc.gui.screen() != null && mc.player.containerMenu.getSlot(0).getItem().is(Items.DIAMOND)
             && mc.player.containerMenu.getSlot(0).getItem().getCount() == 5;
@@ -112,6 +125,10 @@ final class Scenarios {
         sneak(s, false);
         s.until("the bag set down", 100, mc -> mc.level.getBlockState(MP_SPOT).is(Bags.block(Tier.LEATHER)) && !worn(mc))
             .check("sneak + key: set down", mc -> null)
+//? if >=26.1 {
+            .until("the guest's hands on it", 2400, mc -> otherMoves(mc, true))
+            .check("sees the guest swing it on", mc -> null)
+//?}
             .until("the other player to take it", 2400, mc -> mc.level.getBlockState(MP_SPOT).isAir() && otherWears(mc))
             .check("sees the guest wear it", mc -> !worn(mc) ? null : "host still wears a bag")
             .waitTicks(60);
@@ -134,6 +151,10 @@ final class Scenarios {
                 return light >= 12 ? null : "light " + light;
 *///?}
             })
+//? if >=26.1 {
+            .until("the host's bag coming off", 2400, mc -> otherMoves(mc, false))
+            .check("sees the host swing it down", mc -> null)
+//?}
             .until("the bag on the ground", 2400, mc -> mc.level.getBlockState(MP_SPOT).is(Bags.block(Tier.LEATHER)))
             .waitTicks(20)
             .check("sees the host's back empty", mc -> otherWears(mc) ? "host still shown wearing it" : null);

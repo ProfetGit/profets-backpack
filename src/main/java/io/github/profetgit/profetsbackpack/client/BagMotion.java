@@ -22,12 +22,24 @@ final class BagMotion {
     private final float pace, give;
     private boolean open;
     private float clip = 10, down = 10, hit = 10, hitSize;
-    private float flapOff, tongueOff, off = 1;
+    private float flapOff, tongueOff, off = 1, thump = 1;
     private long time;
 
     BagMotion(Tier tier) {
         pace = switch (tier) { case LEATHER -> 1.0F; case IRON -> 0.94F; case NETHERITE -> 0.87F; };
         give = switch (tier) { case LEATHER -> 1.0F; case IRON -> 0.85F; case NETHERITE -> 0.7F; };
+    }
+
+    /** A carried bag was just put here: it lands now, with its lantern as it arrived. */
+    void land(float a1, float b1, float a2, float b2) {
+        down = LAND - STEP;
+        this.a1 = a1;
+        this.b1 = b1;
+        this.a2 = a2;
+        this.b2 = b2;
+        va1 = vb1 = va2 = vb2 = 0;
+        // put down by hand: straight into the ground, so it gives a little more
+        thump = 1.45F;
     }
 
     void update(boolean nowOpen, float age) {
@@ -39,6 +51,7 @@ final class BagMotion {
         } else if (age >= 0 && age / 20 < down - 0.2F) {
             // the same block was given a new bag
             down = age / 20;
+            thump = 1;
         }
         float dt = Math.min(0.1F, (now - time) / 1.0e9F);
         time = now;
@@ -73,7 +86,7 @@ final class BagMotion {
         flap = angle(open ? BagClips.OPEN_FLAP : BagClips.CLOSE_FLAP, clip) + flapOff * ease;
         tongue = angle(open ? BagClips.OPEN_TONGUE : BagClips.CLOSE_TONGUE, clip) + tongueOff * ease;
         lift = BagClips.DOWN_LIFT.at(down);
-        squash = 1 - (1 - BagClips.DOWN_SQUASH.at(down)) * give;
+        squash = 1 - (1 - BagClips.DOWN_SQUASH.at(down)) * give * thump;
         if (hit < 0.5F) squash -= hitSize * give * (float) Math.exp(-hit * 11 * give) * Mth.sin(hit * 34 * pace);
 
         // the lantern: two hanging links, the lamp a step behind the chain
