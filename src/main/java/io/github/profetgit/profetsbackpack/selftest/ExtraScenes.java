@@ -390,7 +390,8 @@ final class ExtraScenes {
             }).waitTicks(10);
         roll(s, 0.62 * Tier.SIZE);
         s.server(server -> result = sleeping(server))
-            .check("bedroll: refused in daylight", mc -> result.equals("false") ? null : "slept at noon");
+            .check("bedroll: refused in daylight", mc -> result.equals("false") ? null : "slept at noon")
+            .run(mc -> mc.player.closeContainer()).waitTicks(5);
         s.server(server -> {
             Scenarios.command(server, "gamerule advance_time true"); // the scene glow stops the clock, and then no night is skipped
             Scenarios.command(server, "time set 14000");
@@ -506,16 +507,34 @@ final class ExtraScenes {
             s.waitTicks(4);
         }
         where(s, "holding the button does not pick it up again", "down");
-        s.waitTicks(12);
+        s.check("setdown: holding the button does not open it", mc -> !(mc.player.containerMenu instanceof BagMenu) ? null : "opened")
+            .waitTicks(12);
+        click(s, 0, 0, Z, Direction.UP);
+        s.waitTicks(10);
+        s.capture("setdown-again", 1).waitTicks(4);
+        where(s, "a click in the same sneak leaves it standing", "down");
+        s.check("setdown: a click in the same sneak opens it", mc -> mc.player.containerMenu instanceof BagMenu ? null : "no bag screen")
+            .run(mc -> mc.player.closeContainer()).waitTicks(5)
+            .run(mc -> mc.options.keyShift.setDown(false)).waitTicks(8)
+            .run(mc -> mc.options.keyShift.setDown(true)).waitTicks(8);
         click(s, 0, 0, Z, Direction.UP);
         s.waitTicks(4);
-        where(s, "a new click picks it up", "worn");
+        where(s, "a new sneak click picks it up", "worn");
         for (int i = 0; i < 4; i++) {
             click(s, 0, -1, Z, Direction.UP);
             s.waitTicks(4);
         }
         where(s, "and holding does not set it down again", "worn");
-        s.run(mc -> mc.options.keyShift.setDown(false)).waitTicks(5);
+        s.waitTicks(12);
+        click(s, 0, -1, Z, Direction.UP);
+        s.waitTicks(4)
+            .run(mc -> mc.options.keyShift.setDown(false)).waitTicks(5)
+            .server(server -> Scenarios.command(server, "time set noon")).waitTicks(10);
+        where(s, "set down again for the roll", "down");
+        click(s, 0, 0, Z, Direction.UP);
+        s.waitTicks(10).capture("setdown-roll", 1).waitTicks(4)
+            .check("setdown: a click on the roll in daytime opens it", mc -> mc.player.containerMenu instanceof BagMenu ? null : "no bag screen")
+            .run(mc -> mc.player.closeContainer()).waitTicks(5);
     }
 
     // ------------------------------------------------------------ washing

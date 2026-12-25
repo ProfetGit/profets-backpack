@@ -136,6 +136,26 @@ public final class Carry {
         return last != null && now - last >= 0 && now - last < 7;
     }
 
+    /** Players who set a bag down and have not let go of sneak since. */
+    private static final java.util.Set<java.util.UUID> SAME_SNEAK = new java.util.HashSet<>();
+
+    static void tick(net.minecraft.server.MinecraftServer server) {
+        SAME_SNEAK.removeIf(id -> {
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            return player == null || !player.isShiftKeyDown();
+        });
+    }
+
+    static void left(ServerPlayer player) {
+        SAME_SNEAK.remove(player.getUUID());
+    }
+
+    /** A sneaking click on a placed bag: it takes the bag back, but in the sneak that set it down it opens it. */
+    static void sneakClick(ServerPlayer player, BagBlockEntity bag) {
+        if (!SAME_SNEAK.contains(player.getUUID())) pickUp(player, bag);
+        else if (!stillHeld(player)) openPlaced(player, bag);
+    }
+
     /** Sneak and right-click the top of a block with empty hands: the worn bag stands there. Only when the block itself had no use for the click. */
     public static boolean setDown(ServerPlayer player, InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
         if (!io.github.profetgit.profetsbackpack.Config.sneakSetDown() || hand != InteractionHand.MAIN_HAND || hit.getDirection() != Direction.UP
@@ -146,6 +166,7 @@ public final class Carry {
         var spot = new net.minecraft.world.item.context.BlockPlaceContext(player, hand, worn, hit);
         if (!spot.canPlace() || !place(player, spot.getClickedPos(), worn)) return false;
         Bags.takeOff(player);
+        SAME_SNEAK.add(player.getUUID());
         return true;
     }
 
@@ -203,6 +224,7 @@ public final class Carry {
         for (BlockPos pos : new BlockPos[] {front, front.above(), front.below()}) {
             if (place(player, pos, worn)) {
                 Bags.takeOff(player);
+                SAME_SNEAK.add(player.getUUID());
                 return;
             }
         }

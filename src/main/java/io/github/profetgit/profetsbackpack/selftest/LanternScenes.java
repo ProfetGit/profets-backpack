@@ -122,6 +122,16 @@ final class LanternScenes {
             .run(mc -> mc.options.keyUp.setDown(false)).waitTicks(10);
     }
 
+    static void mine(Script s) {
+        wear(s, "midnight");
+        MineScene.mine(s, () -> Scenarios.ground, Scenarios::command);
+    }
+
+    static void climb(Script s) {
+        wear(s, "midnight");
+        MineScene.climb(s, () -> Scenarios.ground, Scenarios::command);
+    }
+
     /** A bag in the hand: its lantern swings and lights the way, in both views. */
     static void inhand(Script s) {
         float[] low = {9}, high = {-9};

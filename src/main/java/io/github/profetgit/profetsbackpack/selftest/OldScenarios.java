@@ -63,6 +63,9 @@ final class OldScenarios {
         if (all || only.contains("ui")) ui(s);
         if (all || only.contains("death")) death(s);
         if (all || only.contains("glow")) glow(s);
+        if (all || only.contains("mine")) night(s, () -> MineScene.mine(s, () -> ground, OldScenarios::command));
+        if (only.contains("create")) night(s, () -> CreateScene.play(s, () -> ground, OldScenarios::command));
+        if (only.contains("climb")) night(s, () -> MineScene.climb(s, () -> ground, OldScenarios::command));
         if (only.contains("trinkets") || only.contains("curios")) otherSlot(s);
         if (only.contains("jei")) JeiScene.jei(s, OldScenarios::openKey);
         return s;
@@ -372,6 +375,23 @@ final class OldScenarios {
         }).waitTicks(10);
     }
 
+    /** At midnight, with a shining bag on the back. */
+    private static void night(Script s, Runnable scene) {
+        s.server(server -> {
+            clean(server);
+            command(server, "gamerule doDaylightCycle false");
+            command(server, "time set midnight");
+            ItemStack bag = bag(Tier.IRON);
+            Bags.LANTERN.set(bag, List.of(new ItemStack(Items.LANTERN)));
+            Bags.put(sp(server), bag);
+        }).run(mc -> {
+            mc.options.hideGui = true;
+            mc.options.bobView().set(false);
+        });
+        scene.run();
+        s.run(mc -> mc.options.hideGui = false).server(OldScenarios::clean).waitTicks(10);
+    }
+
     /** With Trinkets or Curios in: the bag sits in its back slot and works from there. Run with that addon. */
     private static void otherSlot(Script s) {
         fresh(s);
@@ -552,6 +572,7 @@ final class OldScenarios {
         }).waitTicks(10);
         roll(s, at);
         check(s, "bedroll: refused in daylight", "false", server -> sp(server).isSleeping());
+        s.run(mc -> mc.player.closeContainer()).waitTicks(5);
         s.server(server -> command(server, "time set 14000")).waitTicks(10)
             .run(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT)).waitTicks(10);
         roll(s, at);

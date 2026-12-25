@@ -51,19 +51,30 @@ public final class LightMap {
 
     private LightMap() {}
 
+    /** A full block: no light inside. */
+    static boolean full(BlockState state) {
+//? if >=26.1 {
+        return state.isSolidRender();
+//?} else {
+/*        return state.isSolidRender(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+*///?}
+    }
+
     private static boolean blocks(BlockState state) {
 //? if >=26.1 {
-        return !state.isAir() && (state.isSolidRender() || state.getLightDampening() >= 15);
+        return !state.isAir() && (full(state) || state.getLightDampening() >= 15);
 //?} else {
-/*        var nowhere = net.minecraft.world.level.EmptyBlockGetter.INSTANCE;
-        return !state.isAir() && (state.isSolidRender(nowhere, BlockPos.ZERO) || state.getLightBlock(nowhere, BlockPos.ZERO) >= 15);
+/*        return !state.isAir() && (full(state) || state.getLightBlock(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO) >= 15);
 *///?}
     }
 
     public static void changed(BlockPos pos, BlockState before, BlockState after) {
         if (!on || blocks(before) == blocks(after)) return;
         int x = pos.getX() - jobX, y = pos.getY() - jobY, z = pos.getZ() - jobZ;
-        if (x >= 0 && y >= 0 && z >= 0 && x < W && y < H && z < W) changed = true;
+        if (x >= 0 && y >= 0 && z >= 0 && x < W && y < H && z < W) {
+            changed = true;
+            KeptLight.stale();
+        }
     }
 
     static void place(Minecraft mc, List<LanternLight.Glow> glows) {
@@ -260,6 +271,21 @@ public final class LightMap {
             weight += w;
         }
         return weight > 0f ? sum / weight : 0f;
+    }
+
+    /** The same for a block's own place. Where the map has a full block, the brightest beside it: a copy of a block shows a side there. */
+    static float at(BlockPos pos) {
+        int x = pos.getX() - originX, y = pos.getY() - originY, z = pos.getZ() - originZ;
+        if (!ready || !inside(x, y, z)) return 0f;
+        float t = fade(System.nanoTime()), here = cell(x, y, z, t);
+        return here >= 0f ? here : Math.max(0f, Math.max(Math.max(cell(x + 1, y, z, t), cell(x - 1, y, z, t)),
+            Math.max(Math.max(cell(x, y + 1, z, t), cell(x, y - 1, z, t)), Math.max(cell(x, y, z + 1, t), cell(x, y, z - 1, t)))));
+    }
+
+    /** Below zero: a full block. */
+    private static float cell(int x, int y, int z, float t) {
+        int v = index(x, y, z) * 2, cur = field[v] & 255, prev = field[v + 1] & 255;
+        return cur == SOLID ? -1f : ((prev == SOLID ? cur : prev) * (1 - t) + cur * t) / 16f;
     }
 
     /** Whether the shader has anything to read. */

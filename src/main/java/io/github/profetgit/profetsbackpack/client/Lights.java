@@ -9,6 +9,7 @@ public final class Lights {
 
     static void tick(Minecraft mc) {
         LanternLight.tick(mc);
+        LanternLight.tellOthers();
     }
 
     static void joined() {

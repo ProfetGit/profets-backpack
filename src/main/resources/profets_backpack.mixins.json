@@ -16,7 +16,8 @@
     "ServerGamePacketListenerImplMixin",
     "ServerPlayerGameModeMixin",
     "ServerPlayerMixin",
-    "StructureStartMixin"
+    "StructureStartMixin",
+    "SupportBlocksMixin"
   ],
   "client": [
     "ArmorStandRendererLayerMixin",
@@ -35,6 +36,7 @@
     "light.LevelExtractorMixin",
     "light.LevelRendererMixin",
     "light.LightCoordsUtilMixin",
+    "light.ParticleMixin",
     "light.PipelineBuilderMixin",
     "light.RenderPipelineBuilderMixin",
     "light.RenderSystemMixin"

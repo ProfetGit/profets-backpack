@@ -32,6 +32,10 @@ public final class OldLight {
         new Patch(false, "vertexColor = Color * minecraft_sample_lightmap(Sampler2, UV2);",
             "vertexColor = Color * (ChunkOffset == vec3(0.0) ? minecraft_sample_lightmap(Sampler2, UV2) : pb_lightmap(pos, vec2(UV2) / 256.0));",
             "texture(Sampler2, clamp(uv, vec2(0.5 / 16.0), vec2(15.5 / 16.0)))"),
+        // the same after Traveler's Lantern added its own light
+        new Patch(false, "vertexColor = Color * minecraft_sample_lightmap(Sampler2, ivec2(max(UV2.x, int(tl_level(pos) * 16.0 + 0.5)), UV2.y));",
+            "vertexColor = Color * (ChunkOffset == vec3(0.0) ? minecraft_sample_lightmap(Sampler2, ivec2(max(UV2.x, int(tl_level(pos) * 16.0 + 0.5)), UV2.y)) : pb_lightmap(pos, vec2(max(float(UV2.x), tl_level(pos) * 16.0), UV2.y) / 256.0));",
+            "texture(Sampler2, clamp(uv, vec2(0.5 / 16.0), vec2(15.5 / 16.0)))"),
         new Patch(true, "v_Color = _vert_color * texture(u_LightTex, _vert_tex_light_coord);",
             "v_Color = _vert_color * pb_lightmap(position, _vert_tex_light_coord);", "texture(u_LightTex, uv)"),
         new Patch(true, "v_Color = _vert_color * _sample_lightmap(u_LightTex, _vert_tex_light_coord);",
@@ -41,7 +45,9 @@ public final class OldLight {
     private static final String STEPPED = "texelFetch(Sampler2, UV2 / 16, 0)", SMOOTH = "texture(Sampler2, (vec2(UV2) + 8.0) / 256.0)";
 
     private static String include;
-    private static boolean game, sodium, failed;
+    /** It keeps a colour where the game has the light level, and draws it with shaders of its own: light blocks there, it colours those. */
+    private static final boolean COLOURED = OldLight.class.getClassLoader().getResource("colorful_lighting.mixins.json") != null;
+    private static boolean game, sodium, failed = COLOURED;
     private static int block, map, mapTexture, unit, binding;
     private static boolean lit;
     private static int mapSent = -1;
@@ -61,6 +67,7 @@ public final class OldLight {
 
     /** The text of a shader on its way to the driver, with the light in it if it draws terrain. */
     public static String patch(String text) {
+        if (COLOURED) return text;
         if (text.contains(STEPPED)) return text.replace(STEPPED, SMOOTH);
         for (Patch p : PATCHES) {
             if (!text.contains(p.lit)) continue;

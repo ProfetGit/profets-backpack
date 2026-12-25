@@ -13,6 +13,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The light of lanterns on worn and held bags, drawn by the graphics card: found once a tick, moved every frame, worked out by
@@ -39,6 +41,8 @@ public final class LanternLight {
     }
 
     private static final List<Glow> GLOWS = new ArrayList<>();
+    /** The same for who asks for light: Create's drawing does from threads of its own. */
+    private static volatile Glow[] lit = {};
     private static ClientLevel level;
     private static boolean gpu;
     private static int sent = -1, waited;
@@ -55,6 +59,7 @@ public final class LanternLight {
         if (mc.level != level) {
             level = mc.level;
             GLOWS.clear();
+            lit = new Glow[0];
         }
         if (level == null || mc.player == null) return;
         boolean pack = ShaderPacks.inUse();
@@ -68,6 +73,11 @@ public final class LanternLight {
         for (Entity entity : level.entitiesForRendering()) {
             if (entity instanceof ArmorStand stand && !stand.isUnderWater()) shine(stand);
         }
+    }
+
+    /** After the tick, before anything is drawn. */
+    public static void tellOthers() {
+        if (level != null) KeptLight.tick(level, lit);
     }
 
 //? if >=26.1 {
@@ -128,27 +138,57 @@ public final class LanternLight {
             g.y = Mth.lerp(partial, g.player.yo, g.player.getY()) + g.player.getBbHeight() * 0.55;
             g.z = Mth.lerp(partial, g.player.zo, g.player.getZ());
         }
+        if (lit.length > 0 || !GLOWS.isEmpty()) lit = GLOWS.toArray(Glow[]::new);
         LightMap.place(mc, GLOWS);
     }
 
     /** An entity's light with the lanterns in it. Who carries one stands in all of it. */
     public static int light(Entity entity, float partial, int coords) {
-        if (GLOWS.isEmpty() && !LightMap.shining()) return coords;
-        Glow own = glow(entity);
-        return light(own == null ? 0f : own.shown, Mth.lerp(partial, entity.xo, entity.getX()),
+        Glow[] glows = lit;
+        if (glows.length == 0 && !LightMap.shining()) return coords;
+        float own = 0f;
+        for (Glow g : glows) if (g.player == entity) own = g.shown;
+        return light(own, Mth.lerp(partial, entity.xo, entity.getX()),
             Mth.lerp(partial, entity.yo, entity.getY()) + 0.5, Mth.lerp(partial, entity.zo, entity.getZ()), coords);
     }
 
-    /** The same for a block's place. */
-    public static int light(BlockPos pos, int coords) {
-        if (GLOWS.isEmpty() && !LightMap.shining()) return coords;
-        return light(0f, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, coords);
+    /** The same for a block's place. A full block has no light inside: smooth lighting counts on that. */
+    public static int light(BlockState state, BlockPos pos, int coords) {
+        if (lit.length == 0 && !LightMap.shining() || LightMap.full(state)) return coords;
+        return brighter(LightMap.at(pos), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, coords);
     }
 
+    public static int light(BlockPos pos, int coords) {
+        return light(Blocks.AIR.defaultBlockState(), pos, coords);
+    }
+
+    /** The same for a spot, such as where a crumb is: half in a wall it takes the light in front of the wall. */
+    public static int light(double x, double y, double z, int coords) {
+        return lit.length == 0 && !LightMap.shining() ? coords : light(0f, x, y, z, coords);
+    }
+
+    /**
+     * Whether what asks for the light of a block draws it anew every frame: the world itself, or the view one of my other
+     * mods has of it while it moves a copy of a block (a block being mined, a falling tree). Chunk meshes ask through
+     * views of their own and must not see the lights; the terrain shader adds them there.
+     */
+    public static boolean sees(Object view) {
+        return view instanceof ClientLevel || view != null && COPIES.get(view.getClass());
+    }
+
+    private static final ClassValue<Boolean> COPIES = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            return type.getName().startsWith("io.github.profetgit.");
+        }
+    };
+
     private static int light(float best, double x, double y, double z, int coords) {
-        best = Math.max(best, LightMap.at(x, y, z));
-        for (int i = 0; i < GLOWS.size(); i++) {
-            Glow g = GLOWS.get(i);
+        return brighter(Math.max(best, LightMap.at(x, y, z)), x, y, z, coords);
+    }
+
+    private static int brighter(float best, double x, double y, double z, int coords) {
+        for (Glow g : lit) {
             if (g.shown <= best || LightMap.holds(g.x, g.y, g.z)) continue;
             double dx = g.x - x, dy = g.y - y, dz = g.z - z;
             best = Math.max(best, g.shown - (float) Math.sqrt(dx * dx + dy * dy + dz * dz));

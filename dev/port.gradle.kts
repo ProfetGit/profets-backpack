@@ -41,8 +41,8 @@ if (old) left += listOf("BagBlockRenderer", "BagItemRenderer", "BagLayer", "Stan
 else left += listOf("**/profetsbackpack/old/**", "**/mixin/old/**")
 // the lantern's light on the graphics card: plain OpenGL before 26
 val glMixins = listOf("BrightnessCombinerMixin", "GlStateManagerMixin", "LevelRendererMixin")
-val oldLight = listOf("light.ClientLevelMixin", "light.EntityRendererMixin")
-val sodiumMixins = listOf("SodiumProgramMixin", "SodiumSourceMixin")
+val oldLight = listOf("light.ClientLevelMixin", "light.EntityRendererMixin", "light.ParticleMixin")
+val sodiumMixins = listOf("SodiumCopyMixin", "SodiumProgramMixin", "SodiumSourceMixin")
 if (old) left += listOf("LevelExtractorMixin", "LevelRendererMixin", "LightCoordsUtilMixin", "PipelineBuilderMixin", "RenderPipelineBuilderMixin", "RenderSystemMixin").map { "**/profetsbackpack/mixin/light/$it.java" } +
     listOf("**/client/light/LightBuffers.java", "**/client/light/ShaderPatcher.java", "**/selftest/LanternScenes.java")
 else left += listOf("**/client/light/OldLight.java") + sodiumMixins.map { "**/mixin/iris/$it.java" }
@@ -50,15 +50,18 @@ val oldest = !atLeast(1, 21)
 val oldestMixins = mapOf("mixins" to listOf("FriendlyByteBufMixin", "SimpleContainerAccessor"), "client" to listOf("AbstractContainerScreenMixin"))
 if (!oldest) left += oldestMixins.values.flatten().map { "**/mixin/old/$it.java" } + "**/profetsbackpack/old/net/**"
 if (old) left += listOf("ExtraScenes", "FilmScenes", "GadgetScenes", "PackScenes", "Scenarios").map { "**/selftest/$it.java" }
-else left += "**/selftest/OldScenarios.java"
+else left += listOf("**/selftest/OldScenarios.java", "**/selftest/CreateScene.java")
 
 if (!newest) left += "**/ShaderPatcherTest.java"
+val support = atLeast(26, 3) && !newest
+if (!support) left += "**/mixin/SupportBlocksMixin.java"
 
 tasks.withType<JavaCompile>().configureEach { exclude(left) }
 
 // mixins that only fit some versions: name -> does it fit here
 val fits: (String) -> Boolean = { name ->
     when {
+        name == "SupportBlocksMixin" -> support
         old && name.startsWith("light.") -> name in oldLight
         old -> name !in modernMixins
         else -> true

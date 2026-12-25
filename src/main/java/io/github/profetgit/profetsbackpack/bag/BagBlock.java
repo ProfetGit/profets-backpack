@@ -168,7 +168,7 @@ public final class BagBlock extends AbstractBedBlock implements EntityBlock {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (player instanceof ServerPlayer server && level.getBlockEntity(pos) instanceof BagBlockEntity bag) {
             if (!player.isShiftKeyDown() && Gadgets.has(bag.bag(), Gadgets.BEDROLL) && onRoll(state, level, pos, hit)) sleep(server, state, pos);
-            else if (player.isShiftKeyDown()) Carry.pickUp(server, bag);
+            else if (player.isShiftKeyDown()) Carry.sneakClick(server, bag);
             else Carry.openPlaced(server, bag);
         }
         return Bags.done(level);
@@ -191,18 +191,24 @@ public final class BagBlock extends AbstractBedBlock implements EntityBlock {
         BedRule rule = getBedRule(level, pos);
         if (!rule.canSleep(level)) {
             rule.errorMessage().ifPresent(player::sendOverlayMessage);
+            openInstead(player, level, pos);
             return;
         }
 //?} else {
 /*        Component no = Bedroll.refuses(level);
         if (no != null) {
             player.sendOverlayMessage(no);
+            openInstead(player, level, pos);
             return;
         }
 *///?}
         Direction way = Bedroll.room(level, pos, state.getValue(FACING));
         if (way == null) Carry.say(player, "no_bedroll_room");
         else if (level.getBlockEntity(pos) instanceof BagBlockEntity bag) bag.rollOut(way, player);
+    }
+
+    private static void openInstead(ServerPlayer player, ServerLevel level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof BagBlockEntity bag) Carry.openPlaced(player, bag);
     }
 
     /** The bedroll is out: into it, head against the bag. The game's own checks (monsters, distance) come now. */

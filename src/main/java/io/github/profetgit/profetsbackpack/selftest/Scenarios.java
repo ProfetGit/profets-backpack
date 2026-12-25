@@ -62,6 +62,8 @@ final class Scenarios {
 //? if >=26.1 {
         if (only.contains("swing")) LanternScenes.swing(s);
         if (only.contains("glow")) LanternScenes.glow(s);
+        if (only.contains("mine")) LanternScenes.mine(s);
+        if (only.contains("climb")) LanternScenes.climb(s);
         if (only.contains("inhand")) LanternScenes.inhand(s);
 //?}
         if (only.contains("armour")) armour(s);

@@ -163,6 +163,50 @@
         "profet-skin.zip", "fluid-foolish.zip"
       ],
       "shaders": true
+    },
+    "snappy": {
+      "jars": [
+        "../SnappyBlocks/versions/{mc}-{loader}/build/libs/snappy_blocks-1.1.1+{mc}-{loader}.jar"
+      ]
+    },
+    "sdl1": {
+      "jars": [
+        "dev/compat/{mc}-{loader}/sdl1/*.jar",
+        "dev/compat/{mc}-{loader}/sdldeps/*sodium_options_api-*.jar"
+      ]
+    },
+    "sdl2": {
+      "jars": [
+        "dev/compat/{mc}-{loader}/sdl2/*.jar",
+        "dev/compat/{mc}-{loader}/sdldeps/*.jar"
+      ]
+    },
+    "sodium094": {
+      "profile": {
+        "26.3": "/home/emppu/.cache/studio/addons/sodium094"
+      },
+      "mods": ["sodium-*.jar", "iris-*.jar"],
+      "packs": []
+    },
+    "sodiumextra": {
+      "jars": [
+        "dev/compat/{mc}-{loader}/sodiumextra/*.jar"
+      ]
+    },
+    "colorful": {
+      "jars": [
+        "dev/compat/{mc}-{loader}/colorful/*.jar"
+      ]
+    },
+    "lantern": {
+      "jars": [
+        "../BeltLantern/versions/{mc}-{loader}/build/libs/travelers_lantern-0.4.34+{mc}-{loader}.jar"
+      ]
+    },
+    "create": {
+      "jars": [
+        "../BeltLantern/dev/demo/.work/create/create-{mc}-*.jar"
+      ]
     }
   },
   "mp": {
