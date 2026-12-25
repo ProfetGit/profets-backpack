@@ -49,7 +49,9 @@ final class MoveScenes {
     private static int lastPhase;
 
     /** The game's own clock at each filmed frame, so the film can be cut to real speed. */
-    private static final StringBuilder stamps = new StringBuilder();
+    static final StringBuilder stamps = new StringBuilder();
+    /** Something a film wants done between two frames, like turning the head. */
+    static java.util.function.Consumer<Minecraft> eachFrame;
 
     static void onFrame() {
         int worn = CarriedDraw.wornDraws - wornSeen, block = CarriedDraw.blockDraws - blockSeen, carried = CarriedDraw.carriedDraws - carriedSeen;
@@ -57,6 +59,7 @@ final class MoveScenes {
         blockSeen = CarriedDraw.blockDraws;
         carriedSeen = CarriedDraw.carriedDraws;
         if (SelfTest.capturing()) stamps.append(Moves.now()).append('\n');
+        if (eachFrame != null) eachFrame.accept(Minecraft.getInstance());
         if (!probing) return;
         frames++;
         if (carried > 1) twice++;
@@ -95,7 +98,9 @@ final class MoveScenes {
             p.getInventory().clearContent();
             int g = Scenarios.ground;
             Scenarios.command(server, "fill -8 " + (g - 1) + " -8 8 " + (g - 1) + " 8 minecraft:grass_block");
-            Scenarios.command(server, "fill -8 " + g + " -8 8 " + (g + 5) + " 8 minecraft:air");
+            // bags other scenes left standing would be counted as a second one
+            Scenarios.command(server, "fill -32 " + g + " -32 32 " + (g + 5) + " 32 minecraft:air");
+            Scenarios.command(server, "kill @e[type=armor_stand]");
             Scenarios.command(server, "gamerule spawn_mobs false");
             Scenarios.command(server, "time set noon");
             level(server).getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(64)).forEach(ItemEntity::discard);
@@ -214,7 +219,8 @@ final class MoveScenes {
             for (boolean far : new boolean[] {false, true}) {
                 String name = (far ? "far " : "near ") + (outside ? "outside" : "first person");
                 stage(s);
-                s.run(mc -> mc.options.setCameraType(outside ? CameraType.THIRD_PERSON_FRONT : CameraType.FIRST_PERSON)).waitTicks(5);
+                // from behind: in front, the camera ends up against the bag and looks away from it, and Forge skips what is out of view
+                s.run(mc -> mc.options.setCameraType(outside ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON)).waitTicks(5);
                 if (far) s.run(mc -> mc.player.setXRot(28)).waitTicks(3);
                 probe(s, outside);
                 setDown(s, far);

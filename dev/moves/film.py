@@ -17,6 +17,6 @@ with tempfile.TemporaryDirectory() as tmp:
     for k, f in enumerate(pick):
         os.symlink(os.path.abspath(os.path.join(frames, f)), os.path.join(tmp, f'{k:05d}.png'))
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '60', '-i', os.path.join(tmp, '%05d.png'),
-                    '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', out], check=True)
+                    '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-crf', '12', '-pix_fmt', 'yuv420p', out], check=True)
 gaps = [b - a for a, b in zip(stamps, stamps[1:])]
 print(f'{len(pick)} frames, {len(pick)/60:.2f} s, from {n} shots, widest gap {max(gaps)/20*1000:.0f} ms of game time')

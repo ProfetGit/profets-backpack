@@ -8,11 +8,13 @@
 
 ![Features](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/desc/title-features.webp)
 
-![Three sizes, sixteen colours: leather, iron and netherite bags in every dye.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/dyes-fa01160d.webp)
+![Sneak and right-click the ground: the backpack swings off your shoulder and stands there like a chest. Open it, drop items in, and swing it back on.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/down-68a469a4.webp)
+
+![Three sizes, sixteen colours: leather, iron and netherite backpacks in every dye.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/sizes.webp)
+
+![The same through your own eyes: your hands set the backpack down, pull it back on by the straps, and toss it to spots further away. Animated on Minecraft 26.3 and newer.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/eyes.webp)
 
 ![Strap a tool to the side and swap it with one key. The lantern lights the way, worn or in your hand.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/gear2-ac48c7ef.webp)
-
-![Sneak and right-click the ground to set it down like a chest, then open it and drop items in.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/down.webp)
 
 ![Open a set-down bag and your items poke out. Hang a bag on an armour stand.](https://raw.githubusercontent.com/ProfetGit/profets-backpack/main/docs/page/show.webp)
 
@@ -30,7 +32,7 @@
 
 **Install:** put the jar in the **mods** folder of the game and of the server. On Fabric it also needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api).
 
-Minecraft 1.20.1 and 1.21.1 have no abandoned camps, so there are no lost backpacks to find there.
+Minecraft 1.20.1 and 1.21.1 have no abandoned camps, so there are no lost backpacks to find there. The set-down and take-up animations are on 26.3 and newer only.
 
 It adds new items and blocks, so empty your bags before you remove the mod.
 

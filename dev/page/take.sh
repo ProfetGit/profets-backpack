@@ -6,6 +6,12 @@ set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WS="$(cd "$HERE/../../../.." && pwd)"
 W="$WS/tools/ModTest/.work/ProfetsBackpack/26.4-fabric-1920-1080-film/out"
+# a film with a time stamp to every frame is cut to real speed by those
+if [ -f "$W/frames/$1/stamps.txt" ]; then
+  python3 -I "$HERE/../moves/film.py" "$W/frames/$1" "$HERE/takes/$1.mp4"
+  echo "$HERE/takes/$1.mp4"
+  exit
+fi
 FPS="$(python3 -c "
 import json,re,sys
 d=json.load(open('$W/results.json'))

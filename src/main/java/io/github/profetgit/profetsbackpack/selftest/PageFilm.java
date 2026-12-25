@@ -98,7 +98,7 @@ final class PageFilm {
                 if (!p.getFileName().toString().equals("session.lock")) Files.copy(p, to.resolve(set.relativize(p).toString()));
             }
             var at = com.google.gson.JsonParser.parseString(Files.readString(set.resolveSibling("markers.json"))).getAsJsonObject();
-            var pos = find(at, scene).getAsJsonArray();
+            var pos = find(at, java.util.Map.of("eyes", "down", "sizes", "dyes").getOrDefault(scene, scene)).getAsJsonArray();
             gx = (int) Math.floor(pos.get(0).getAsDouble());
             gy = (int) Math.floor(pos.get(1).getAsDouble()) - 1;
             gz = (int) Math.floor(pos.get(2).getAsDouble());
@@ -158,6 +158,8 @@ final class PageFilm {
             case "film-hero" -> hero(s);
             case "film-dyes" -> dyes(s);
             case "film-down" -> down(s);
+            case "film-eyes" -> eyes(s);
+            case "film-sizes" -> sizes(s);
             case "film-gear" -> gear(s);
             case "film-look" -> look(s);
             case "film-camp" -> camp(s);
@@ -331,7 +333,7 @@ final class PageFilm {
         actor.setShiftKeyDown(asneak);
         actor.setPose(asneak ? Pose.CROUCHING : Pose.STANDING);
         ItemStack worn = Bags.worn(mc.player);
-        if (!ItemStack.matches(Bags.worn(actor), worn)) {
+        if (--own < 0 && !ItemStack.matches(Bags.worn(actor), worn)) {
             if (worn.isEmpty()) Bags.put(actor, ItemStack.EMPTY);
             else Bags.put(actor, worn.copy());
         }
@@ -484,44 +486,193 @@ final class PageFilm {
         filmEnd(s, "dyes", 330);
     }
 
-    // ------------------------------------------------------------ down: set the bag down, it opens, items go in
+    // ------------------------------------------------------------ down: swing the bag off, it opens, items go in, back on it goes
+
+    /** Ticks in which the actor's bag is its own and not a copy of the player's: a move has just begun. */
+    private static int own;
+
+    /** Filmed slowed down, a time stamp to every frame, so no frame of a move is missed; dev/moves/film.py cuts it to real speed. */
+    private static void slow(Script s, String name) {
+        s.run(mc -> mc.options.framerateLimit().set(30))
+            .server(srv -> Scenarios.command(srv, "tick rate 8")).waitTicks(2)
+            .run(mc -> MoveScenes.stamps.setLength(0)).capture(name, 6000);
+    }
+
+    private static void slowEnd(Script s, String name) {
+        s.run(mc -> SelfTest.stopCapture(MoveScenes.stamps.toString()))
+            .server(srv -> Scenarios.command(srv, "tick rate 20"))
+            .until(name + " frames written", 4800, mc -> SelfTest.written())
+            .run(mc -> SelfTest.record("film " + name, true, MoveScenes.stamps.toString().lines().count() + " frames"));
+    }
+
+    private static BlockPos ahead() {
+        return new BlockPos(gx + 1, gy + 1, gz);
+    }
+
+    /** The real player does it unseen; the actor shows it, from the same tick on. */
+    private static void actorMove(Minecraft mc, boolean up) {
+        BlockPos at = ahead();
+        ItemStack bag = up ? ((io.github.profetgit.profetsbackpack.bag.BagBlockEntity) mc.level.getBlockEntity(at)).bag().copy() : Bags.worn(actor).copy();
+        own = 8;
+        Bags.put(actor, up ? bag.copy() : ItemStack.EMPTY);
+        if (!up) mc.level.setBlockAndUpdate(at, Bags.block(Tier.IRON).defaultBlockState()
+            .setValue(io.github.profetgit.profetsbackpack.bag.BagBlock.FACING, Direction.WEST));
+        io.github.profetgit.profetsbackpack.client.moves.Moves.start(
+            new io.github.profetgit.profetsbackpack.bag.BagMovePayload(actor.getId(), up, at, Direction.WEST.toYRot(), bag));
+    }
 
     private static void down(Script s) {
         s.server(srv -> {
             settleGround(srv);
-            clean(srv, bag(Tier.IRON, null, true));
+            // the lantern would hang on the far side, only its light would show and blot out the shadow
+            ItemStack bag = bag(Tier.IRON, null, false);
+            Bags.TOOL.set(bag, List.of(new ItemStack(Items.IRON_PICKAXE)));
+            clean(srv, bag);
             Scenarios.command(srv, "time set " + (TIME > 0 ? TIME : 11200));
+            Scenarios.command(srv, "effect give @p minecraft:invisibility infinite 0 true");
             ServerPlayer p = Scenarios.sp(srv);
             p.getInventory().setItem(0, new ItemStack(Items.DIAMOND, 12));
             p.getInventory().setItem(1, new ItemStack(Items.GOLDEN_CARROT, 24));
             p.getInventory().setItem(2, new ItemStack(Items.IRON_INGOT, 40));
             p.getInventory().setSelectedSlot(8);
-            Scenarios.command(srv, "tp @p " + (gx + 0.5) + " " + (gy + 1) + " " + (gz + 0.5) + " " + -90 * D + " 40");
+            Scenarios.command(srv, "tp @p " + (gx + 0.5) + " " + (gy + 1) + " " + (gz + 0.5) + " -90 12");
         }).waitTicks(60)
             .run(mc -> {
-                mc.options.guiScale().set(3);
+                mc.options.guiScale().set(4);
                 mc.resizeGui();
-                actorStart(mc, -90 * D, 40);
-                look(gx + 0.5 - 1.6 * D, gy + 2.5, gz + 0.5 - 3.9 * D, gx + 0.5 + 0.55 * D, gy + 1.65, gz + 0.5 - 0.2 * D);
+                closeUp(mc);
+                mc.options.fov().set(40);
+                actorStart(mc, -90, 12);
+                look(gx + 2.3, gy + 2.35, gz + 4.5, gx + 0.95, gy + 1.78, gz + 0.5);
                 snap(mc);
             }).waitTicks(120);
-        film(s, "down", 270);
+        slow(s, "down");
         s.each(8, PageFilm::idle)
-            .run(mc -> asneak = true).each(8, PageFilm::idle)
-            .run(mc -> io.github.profetgit.profetsbackpack.platform.Platform.get().toServer(new BagKeyPayload(true))).each(6, PageFilm::idle)
-            .run(mc -> asneak = false).each(14, PageFilm::idle)
+            .run(mc -> asneak = true).each(4, PageFilm::idle)
             .run(mc -> {
-                BlockPos spot = new BlockPos(gx + D, gy + 1, gz);
-                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(spot), Direction.UP, spot, false));
-            }).each(10, PageFilm::idle);
+                actorMove(mc, false);
+                io.github.profetgit.profetsbackpack.platform.Platform.get().toServer(new BagKeyPayload(true));
+            }).each(2, PageFilm::idle)
+            .run(mc -> asneak = false).each(25, PageFilm::idle)
+            .run(mc -> mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(ahead()), Direction.UP, ahead(), false)))
+            .each(9, PageFilm::idle);
         for (int i = 0; i < 3; i++) {
             int slot = 54 + i;
             s.run(mc -> mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, slot, 0, ContainerInput.QUICK_MOVE, mc.player))
-                .each(7, PageFilm::idle);
+                .each(5, PageFilm::idle);
         }
-        s.each(14, PageFilm::idle)
-            .run(mc -> mc.player.closeContainer()).each(26, PageFilm::idle);
-        filmEnd(s, "down", 270);
+        s.each(6, PageFilm::idle)
+            .run(mc -> mc.player.closeContainer()).each(18, PageFilm::idle)
+            .run(mc -> asneak = true).each(4, PageFilm::idle)
+            .run(mc -> actorMove(mc, true))
+            .server(srv -> {
+                ServerPlayer p = Scenarios.sp(srv);
+                p.setShiftKeyDown(true);
+                p.gameMode.useItemOn(p, srv.overworld(), p.getMainHandItem(), InteractionHand.MAIN_HAND,
+                    new BlockHitResult(Vec3.atCenterOf(ahead()), Direction.UP, ahead(), false));
+                p.setShiftKeyDown(false);
+            })
+            .run(mc -> asneak = false).each(33, PageFilm::idle);
+        slowEnd(s, "down");
+    }
+
+    // ------------------------------------------------------------ eyes: the same through your own eyes, near and then as a toss
+
+    private static double lookFrom, lookTo, lookAt, lookTakes;
+
+    /** Turns the head to {@code pitch} over {@code ticks}, smoothly in every frame. */
+    private static void nod(Script s, double pitch, double ticks) {
+        s.run(mc -> {
+            lookFrom = mc.player.getXRot();
+            lookTo = pitch;
+            lookTakes = ticks;
+            lookAt = io.github.profetgit.profetsbackpack.client.moves.Moves.now();
+        });
+    }
+
+    private static void nodding(Minecraft mc) {
+        double t = Math.clamp((io.github.profetgit.profetsbackpack.client.moves.Moves.now() - lookAt) / lookTakes, 0, 1);
+        mc.player.setXRot((float) (lookFrom + (lookTo - lookFrom) * t * t * (3 - 2 * t)));
+    }
+
+    /** A sneaking click with the empty hand on the block or bag at {@code z} blocks ahead. */
+    private static void click(Script s, int z, boolean ground) {
+        s.run(mc -> mc.options.keyShift.setDown(true)).waitTicks(4)
+            .run(mc -> {
+                BlockPos at = new BlockPos(gx, gy + (ground ? 0 : 1), gz - z);
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at).add(0, ground ? 0.5 : -0.1, 0), Direction.UP, at, false));
+            }).waitTicks(1)
+            .run(mc -> mc.options.keyShift.setDown(false));
+    }
+
+    private static void eyes(Script s) {
+        s.server(srv -> {
+            settleGround(srv);
+            clean(srv, bag(Tier.LEATHER, null, true));
+            Scenarios.command(srv, "time set " + (TIME > 0 ? TIME : 11200));
+            Scenarios.command(srv, "gamemode creative @p");
+            StringBuilder there = new StringBuilder();
+            for (int z = 0; z < 5; z++) for (int y = -1; y < 3; y++) there.append(srv.overworld().getBlockState(new BlockPos(gx, gy + y, gz - z)).getBlock().getName().getString()).append(y == 2 ? "; " : ", ");
+            SelfTest.record("film ground", true, there.toString());
+            for (int z = 1; z < 4; z++) {
+                Scenarios.command(srv, "setblock " + gx + " " + gy + " " + (gz - z) + " grass_block");
+                Scenarios.command(srv, "setblock " + gx + " " + (gy + 1) + " " + (gz - z) + " air");
+            }
+            Scenarios.sp(srv).getInventory().setSelectedSlot(4);
+            Scenarios.command(srv, "tp @p " + (gx + 0.5) + " " + (gy + 1) + " " + (gz + 0.5) + " 180 40");
+        }).waitTicks(20).run(mc -> {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            mc.setCameraEntity(mc.player);
+            mc.options.fov().set(70);
+            if (mc.gui.hud.isHidden()) mc.gui.hud.toggle(); // without it the game draws no hands
+            mc.gui.setScreen(null);
+        }).waitTicks(140);
+        nod(s, 40, 1);
+        s.run(mc -> MoveScenes.eachFrame = PageFilm::nodding);
+        slow(s, "eyes");
+        s.waitTicks(8);
+        click(s, 1, true);
+        s.waitTicks(23);
+        click(s, 1, false);
+        s.waitTicks(22);
+        nod(s, 27, 9);
+        s.waitTicks(7);
+        click(s, 3, true);
+        s.waitTicks(27);
+        click(s, 3, false);
+        s.waitTicks(20);
+        nod(s, 40, 9);
+        s.waitTicks(14);
+        slowEnd(s, "eyes");
+        s.run(mc -> MoveScenes.eachFrame = null);
+    }
+
+    /** Every size in every dye, in one picture. */
+    private static void sizes(Script s) {
+        s.server(srv -> {
+            settleGround(srv);
+            clean(srv, null);
+            Scenarios.command(srv, "time set " + (TIME > 0 ? TIME : 10800));
+            for (int t = 0; t < 3; t++) for (int c = 0; c < 16; c++) stand(srv, gx - 8 + c, gz - t * 2, TIERS[t], DYES[c], false, false);
+            for (int c = 0; c < 16; c++) stand(srv, gx - 6 + c % 4, gz + 4 + c / 4, TIERS[(c + c / 4) % 3], DYES[c], false, false);
+            Scenarios.command(srv, "tp @p " + (gx + 8) + " " + (gy + 12) + " " + (gz + 30) + " 180 0");
+        }).run(mc -> {
+            closeUp(mc);
+            mc.options.fov().set(45);
+        }).waitTicks(140);
+        still(s, "sizes-all", 0, 7.5, 8.5, -0.6);
+        still(s, "sizes-low", 0, 4.6, 9.5, -0.2);
+        s.run(mc -> {
+            look(gx - 4, gy + 5.6, gz + 12.2, gx - 4, gy + 1.1, gz + 5.9);
+            snap(mc);
+        }).waitTicks(6).capture("sizes-square", 1).waitTicks(4);
+        s.server(srv -> {
+            for (int c = 0; c < 16; c++) Scenarios.command(srv, "setblock " + (gx - 6 + c % 4) + " " + (gy + 1) + " " + (gz + 4 + c / 4) + " air");
+            for (int t = 0; t < 3; t++) stand(srv, gx - 1 + t, gz + 4, TIERS[t], null, true, false);
+        }).run(mc -> {
+            look(gx + 0.5, gy + 2.4, gz + 8.0, gx + 0.5, gy + 1.45, gz + 4.5);
+            snap(mc);
+        }).waitTicks(40).capture("sizes-three", 1).waitTicks(4);
     }
 
     private static void idle(Minecraft mc) {
