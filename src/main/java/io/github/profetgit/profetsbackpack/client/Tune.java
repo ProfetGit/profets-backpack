@@ -19,6 +19,8 @@ final class Tune {
     static float lanternSway = 1.0F;
     static float lanternPace = 7.0F;
     static float lanternCalm = 0.6F;
+    /** Arms and bag move when a bag is set down or taken up. */
+    static boolean moves = true;
 
     private static FileTime seen;
     private static long checked;
@@ -31,7 +33,7 @@ final class Tune {
         checked = now;
         Path file = Platform.get().configDir().resolve("profets_backpack.json");
         try {
-            if (!Files.exists(file) || !Files.readString(file).contains("lanternSway")) {
+            if (!Files.exists(file) || !Files.readString(file).contains("\"moves\"")) {
                 if (Files.exists(file)) take(JsonParser.parseString(Files.readString(file)).getAsJsonObject());
                 JsonObject json = new JsonObject();
                 json.addProperty("stiffness", stiffness);
@@ -41,6 +43,7 @@ final class Tune {
                 json.addProperty("lanternSway", lanternSway);
                 json.addProperty("lanternPace", lanternPace);
                 json.addProperty("lanternCalm", lanternCalm);
+                json.addProperty("moves", moves);
                 Files.writeString(file, new GsonBuilder().setPrettyPrinting().create().toJson(json));
             }
             FileTime time = Files.getLastModifiedTime(file);
@@ -60,6 +63,7 @@ final class Tune {
         lanternSway = read(json, "lanternSway", lanternSway, 0, 3);
         lanternPace = read(json, "lanternPace", lanternPace, 2, 20);
         lanternCalm = read(json, "lanternCalm", lanternCalm, 0.2F, 2);
+        moves = !json.has("moves") || json.get("moves").getAsBoolean();
     }
 
     private static float read(JsonObject json, String key, float fallback, float min, float max) {

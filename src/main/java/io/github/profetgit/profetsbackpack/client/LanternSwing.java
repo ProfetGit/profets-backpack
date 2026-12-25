@@ -47,6 +47,24 @@ public final class LanternSwing {
         return s == null ? null : new float[] {s.a1, s.b1, s.a2, s.b2};
     }
 
+    /** Goes on from where another lantern was: one that changed hooks keeps its momentum. */
+    void take(LanternSwing from) {
+        System.arraycopy(from.angle, 0, angle, 0, 4);
+        System.arraycopy(from.speed, 0, speed, 0, 4);
+        a1 = from.a1;
+        b1 = from.b1;
+        a2 = from.a2;
+        b2 = from.b2;
+        vx = from.vx;
+        vy = from.vy;
+        vz = from.vz;
+        lax = from.lax;
+        lay = from.lay;
+        laz = from.laz;
+        last = from.last;
+        fresh = false;
+    }
+
     static LanternSwing of(LivingEntity entity) {
         return ALL.computeIfAbsent(entity, e -> new LanternSwing());
     }

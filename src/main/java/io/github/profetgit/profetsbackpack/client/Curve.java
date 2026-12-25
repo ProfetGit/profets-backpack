@@ -1,10 +1,10 @@
 package io.github.profetgit.profetsbackpack.client;
 
 /** A keyed curve: (time, value) pairs joined by a smooth line that never overshoots a key. */
-final class Curve {
+public final class Curve {
     private final float[] t, v, m;
 
-    Curve(float... pairs) {
+    public Curve(float... pairs) {
         int n = pairs.length / 2;
         t = new float[n];
         v = new float[n];
@@ -23,7 +23,14 @@ final class Curve {
         return t[t.length - 1];
     }
 
-    float at(float time) {
+    /** Arrives at the last key at speed, a hit instead of an ease. */
+    public Curve hard() {
+        int n = t.length;
+        m[n - 1] = 1.5F * (v[n - 1] - v[n - 2]) / (t[n - 1] - t[n - 2]);
+        return this;
+    }
+
+    public float at(float time) {
         int n = t.length;
         if (time <= t[0]) return v[0];
         if (time >= t[n - 1]) return v[n - 1];

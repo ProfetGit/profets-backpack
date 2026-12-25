@@ -28,6 +28,11 @@ public interface Platform {
     /** Does nothing for a player whose game doesn't know the message. */
     void toPlayer(ServerPlayer player, CustomPacketPayload payload);
 
+    /** Whether this player's game takes this message. */
+    default boolean knows(ServerPlayer player, CustomPacketPayload payload) {
+        return false;
+    }
+
     /** The bag's menu; {@code opening} goes to the client before its screen is built. */
     MenuType<BagMenu> menuType();
 

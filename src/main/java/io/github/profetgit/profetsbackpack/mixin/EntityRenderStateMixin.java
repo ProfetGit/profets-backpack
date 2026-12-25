@@ -10,6 +10,17 @@ import org.spongepowered.asm.mixin.Unique;
 abstract class EntityRenderStateMixin implements DrawnState {
     @Unique private ItemStack profets_backpack$bag = ItemStack.EMPTY;
     @Unique private boolean profets_backpack$covered;
+    @Unique private Object profets_backpack$move;
+
+    @Override
+    public Object profets_backpack$move() {
+        return profets_backpack$move;
+    }
+
+    @Override
+    public void profets_backpack$move(Object move) {
+        profets_backpack$move = move;
+    }
 
     @Override
     public ItemStack profets_backpack$bag() {

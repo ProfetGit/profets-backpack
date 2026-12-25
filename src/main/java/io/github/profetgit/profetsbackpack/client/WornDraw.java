@@ -64,6 +64,9 @@ public final class WornDraw {
         float back = fit.back, anchorY = fit.anchorY, size = Tier.SIZE;
 
         seat(out, pose, model, type, fit, light, outline);
+//? if >=26.1 {
+        CarriedDraw.wornDrawn(pose);
+//?}
 
         if (!lantern.isEmpty()) {
             // the hook tip in the world: left of the body, behind it, at the bag's height; asked of the player, not of the
@@ -103,6 +106,10 @@ public final class WornDraw {
         pose.translate(0.0F, -1.5F, 1 / 16.0F);
     }
 
+    public static Fit jacket(ItemStack chest) {
+        return fit(chest, BACK_JACKET, FRONT_JACKET);
+    }
+
     /** Where the bag meets the wearer, in body pixels: the back and front the straps go round, half the width, lift, height. */
     public record Fit(float back, float front, float side, float lift, float anchorY) {}
 
@@ -135,9 +142,20 @@ public final class WornDraw {
         BagDraw.part(out, pose, type, model.straps(), light, outline);
         pose.popPose();
 
-        // the bag grows from the shoulders, its back face staying on the wearer
+        grow(pose);
+    }
+
+    /** The bag grows from the shoulders, its back face staying on the wearer. */
+    private static void grow(PoseStack pose) {
         pose.translate(0.0F, -(SHOULDER + RAISE * 2) / 16.0F, -4 / 16.0F);
         pose.scale(Tier.SIZE, Tier.SIZE, Tier.SIZE);
         pose.translate(0.0F, SHOULDER / 16.0F, 4 / 16.0F);
+    }
+
+    /** {@link #seat} without the straps: from the torso's own place to the worn bag. */
+    static void place(PoseStack pose, Fit fit) {
+        pose.translate(0.0F, fit.anchorY / 16.0F, (fit.back + 2) / 16.0F);
+        pose.scale(0.5F, 0.5F, 0.5F);
+        grow(pose);
     }
 }

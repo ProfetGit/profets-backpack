@@ -136,6 +136,13 @@ public final class NeoForgeEntry implements Platform {
         if (player.connection != null && player.connection.hasChannel(payload)) PacketDistributor.sendToPlayer(player, payload);
     }
 
+//? if >=26.1 {
+    @Override
+    public boolean knows(ServerPlayer player, CustomPacketPayload payload) {
+        return player.connection != null && player.connection.hasChannel(payload);
+    }
+//?}
+
     @Override
     public MenuType<BagMenu> menuType() {
         return IMenuTypeExtension.create((id, inventory, buf) -> new BagMenu(id, inventory, buf.readVarInt()));

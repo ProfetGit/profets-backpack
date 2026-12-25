@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.14.1
+- Setting your backpack down and taking it back up is now animated, seen through your own eyes and from outside: the bag swings off your shoulder into your hands, goes to the ground with a little thump and dust, and a pull on the straps sits it back on your back. Far spots get a toss.
+- You can switch it off with `moves` in the config. Minecraft 26.1 and newer only.
+
+## 1.13.1
+- Right-clicking a backpack you just set down now opens it, even if you are still sneaking, instead of putting it back on. Let go of sneak and sneak again to pick it up.
+- A backpack with a bedroll now opens when you click its top and you cannot sleep there, such as in daytime.
+
 ## 1.13.0
 - Now also for Minecraft 26.3, 1.21.1 and 1.20.1, and for NeoForge and Forge (26.4, 26.3, 1.21.1, 1.20.1), with the same smooth lantern light everywhere.
 - The backpack goes in the back slot of Trinkets (Fabric, and NeoForge on 26.3 and 26.4) or Curios (NeoForge, and Forge on 1.20.1) when one of them is installed.

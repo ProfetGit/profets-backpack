@@ -16,6 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class AvatarRendererMixin {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))
     private void profets_backpack$covered(Avatar entity, AvatarRenderState state, float partial, CallbackInfo info) {
+        io.github.profetgit.profetsbackpack.client.moves.ThirdPerson.extract(entity, state, partial);
         BlockPos bed = entity.getSleepingPos().orElse(null);
         boolean covered = bed != null && Bedroll.under(entity.level(), bed) != null;
         ((DrawnState) state).profets_backpack$covered(covered);

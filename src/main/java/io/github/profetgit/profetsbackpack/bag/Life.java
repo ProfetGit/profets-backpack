@@ -24,6 +24,7 @@ public final class Life {
         Magnet.tick(server);
         Refill.tick(server);
         Snack.tick(server);
+        Carry.tick(server);
     }
 
     public static void joined(ServerPlayer player) {
@@ -39,6 +40,7 @@ public final class Life {
     public static void left(ServerPlayer player) {
         WornLight.left(player);
         OwnBackStore.left(player);
+        Carry.left(player);
     }
 
     /** An entity came into a server world. */

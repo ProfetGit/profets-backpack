@@ -11,6 +11,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MinecraftMixin {
     @Inject(method = "runTick", at = @At("TAIL"))
     private void profets_backpack$frame(boolean advance, CallbackInfo ci) {
+//? if >=26.1 {
+        io.github.profetgit.profetsbackpack.client.moves.Moves.frame();
+//?}
         if (SelfTest.active()) SelfTest.onFrame((Minecraft) (Object) this);
     }
 

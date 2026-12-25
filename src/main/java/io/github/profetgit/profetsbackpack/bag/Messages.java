@@ -19,6 +19,9 @@ public final class Messages {
 
     /** Set by the client. */
     public static Consumer<BackPayload> onBack = payload -> {};
+//? if >=26.1 {
+    public static Consumer<BagMovePayload> onMove = payload -> {};
+//?}
 
     public static final List<ToServer<?>> TO_SERVER = List.of(
         new ToServer<>(BagKeyPayload.class, BagKeyPayload.TYPE, BagKeyPayload.CODEC, (player, m) -> Carry.key(player, m.setDown())),
@@ -33,6 +36,9 @@ public final class Messages {
 
     public static final List<ToClient<?>> TO_CLIENT = List.of(
         new ToClient<>(SettingsPayload.class, SettingsPayload.TYPE, SettingsPayload.CODEC, m -> Config.use(m.settings())),
+//? if >=26.1 {
+        new ToClient<>(BagMovePayload.class, BagMovePayload.TYPE, BagMovePayload.CODEC, m -> onMove.accept(m)),
+//?}
         new ToClient<>(BackPayload.class, BackPayload.TYPE, BackPayload.CODEC, m -> onBack.accept(m)));
 
     private Messages() {}

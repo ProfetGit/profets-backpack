@@ -53,6 +53,12 @@ final class Scenarios {
             .check("world loaded", mc -> mc.player.isAlive() ? null : "player not alive")
             .run(mc -> ground = mc.player.blockPosition().getY());
         String only = System.getProperty("profets_backpack.selftest.scene", "all");
+//? if >=26.1 {
+        if (only.equals("moves")) MoveScenes.moves(s);
+        if (only.equals("moves-look")) MoveScenes.look(s);
+        if (only.equals("moves-film")) MoveScenes.film(s);
+        if (only.startsWith("moves")) return s;
+//?}
         if (only.equals("all") || only.contains("smoke")) smoke(s);
         if (only.equals("all") || only.contains("wear")) wear(s);
         if (only.equals("all") || only.contains("place")) place(s);

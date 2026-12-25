@@ -9,12 +9,22 @@
   "props": {
     "profets_backpack.selftest.mode": "{mode}",
     "profets_backpack.selftest.scene": "{scene}",
-    "profets_backpack.selftest.light": "{light}"
+    "profets_backpack.selftest.light": "{light}",
+    "profets_backpack.selftest.views": "{views}",
+    "profets_backpack.selftest.tier": "{tier}",
+    "profets_backpack.selftest.left": "{left}",
+    "profets_backpack.selftest.fov": "{fov}",
+    "profets_backpack.selftest.held": "{held}"
   },
   "defaults": {
     "mode": "full",
     "scene": "all",
-    "light": "gpu"
+    "light": "gpu",
+    "views": "fp+far+front+back",
+    "tier": "leather",
+    "left": "",
+    "fov": "70",
+    "held": ""
   },
   "fabric_api": true,
   "warm": true,
@@ -133,6 +143,16 @@
       "jars": [
         "dev/compat/{mc}-{loader}/curios-*.jar"
       ]
+    },
+    "skin": {
+      "profile": "/home/emppu/Projects/Minecraft Datapacks/mods/ProfetsBackpack/dev/page/look",
+      "mods": [],
+      "packs": ["profet-skin.zip"]
+    },
+    "punchy": {
+      "profile": {"26.3": "Fabric 26.3"},
+      "mods": ["punchy-3.2c-*.jar"],
+      "packs": []
     },
     "shaders": {
       "profile": "/home/emppu/Projects/Minecraft Datapacks/mods/ProfetsBackpack/dev/page/look",

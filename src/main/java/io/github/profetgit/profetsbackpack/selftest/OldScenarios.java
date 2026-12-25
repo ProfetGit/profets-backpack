@@ -552,6 +552,7 @@ final class OldScenarios {
         }).waitTicks(10);
         roll(s, at);
         check(s, "bedroll: refused in daylight", "false", server -> sp(server).isSleeping());
+        s.run(mc -> mc.player.closeContainer()).waitTicks(5);
         s.server(server -> command(server, "time set 14000")).waitTicks(10)
             .run(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT)).waitTicks(10);
         roll(s, at);
