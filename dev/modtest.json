@@ -160,7 +160,7 @@
         "sodium-*.jar", "skinlayers3d-*.jar", "punchy-moves-*.jar"
       ],
       "packs": [
-        "profet-skin.zip", "fluid-foolish.zip"
+        "profet-skin.zip", "fluid-foolish.zip", "plain-chest.zip"
       ],
       "shaders": true
     }

@@ -77,6 +77,7 @@ final class Scenarios {
         if (only.contains("trinkets")) PackScenes.trinkets(s);
         if (only.contains("button")) ExtraScenes.button(s);
         if (only.contains("ui")) ExtraScenes.ui(s);
+        if (only.contains("recipes")) ExtraScenes.recipes(s);
         if (only.contains("bedroll")) ExtraScenes.bedroll(s);
         if (only.contains("setdown")) ExtraScenes.setdown(s);
         if (only.contains("wash")) ExtraScenes.wash(s);

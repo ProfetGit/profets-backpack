@@ -333,6 +333,46 @@ final class ExtraScenes {
         s.run(mc -> hover(mc, pointer)).waitTicks(4).capture(name, 1).waitTicks(4);
     }
 
+    // ------------------------------------------------------------ recipes (pictures for the page)
+
+    private static void table(Script s, String name, net.minecraft.world.level.block.Block block, java.util.function.Consumer<net.minecraft.world.inventory.AbstractContainerMenu> fill, Tier made, int result) {
+        s.server(server -> {
+            ExtraScenes.clean(server);
+            ServerPlayer p = Scenarios.sp(server);
+            p.setShiftKeyDown(false);
+            BlockPos at = new BlockPos(0, Scenarios.ground, Z);
+            server.overworld().setBlockAndUpdate(at, block.defaultBlockState());
+        }).waitTicks(5).run(mc -> mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
+            new BlockHitResult(new Vec3(0.5, Scenarios.ground + 1.0, Z + 0.5), Direction.UP, new BlockPos(0, Scenarios.ground, Z), false)))
+            .waitTicks(15)
+            .server(server -> fill.accept(Scenarios.sp(server).containerMenu))
+            .waitTicks(15)
+            .check(name + " makes the " + made.id + " backpack", mc -> mc.player.containerMenu.getSlot(result).getItem().is(Bags.item(made)) ? null : "result is " + mc.player.containerMenu.getSlot(result).getItem())
+            .capture(name, 1).waitTicks(6)
+            .run(mc -> mc.player.closeContainer()).waitTicks(5);
+    }
+
+    static void recipes(Script s) {
+        s.run(mc -> {
+            mc.options.guiScale().set(3);
+            mc.resizeGui();
+        }).waitTicks(5);
+        net.minecraft.world.item.Item[] leather = {net.minecraft.world.item.Items.LEATHER, net.minecraft.world.item.Items.STRING, net.minecraft.world.item.Items.LEATHER,
+            net.minecraft.world.item.Items.LEATHER, net.minecraft.world.item.Items.CHEST, net.minecraft.world.item.Items.LEATHER,
+            net.minecraft.world.item.Items.LEATHER, net.minecraft.world.item.Items.LEATHER, net.minecraft.world.item.Items.LEATHER};
+        table(s, "recipe-leather", net.minecraft.world.level.block.Blocks.CRAFTING_TABLE, menu -> {
+            for (int i = 0; i < 9; i++) menu.getSlot(i + 1).set(new net.minecraft.world.item.ItemStack(leather[i]));
+        }, Tier.LEATHER, 0);
+        table(s, "recipe-iron", net.minecraft.world.level.block.Blocks.CRAFTING_TABLE, menu -> {
+            for (int i = 0; i < 9; i++) menu.getSlot(i + 1).set(i == 4 ? new net.minecraft.world.item.ItemStack(Bags.item(Tier.LEATHER)) : new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT));
+        }, Tier.IRON, 0);
+        table(s, "recipe-netherite", net.minecraft.world.level.block.Blocks.SMITHING_TABLE, menu -> {
+            menu.getSlot(0).set(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE));
+            menu.getSlot(1).set(new net.minecraft.world.item.ItemStack(Bags.item(Tier.IRON)));
+            menu.getSlot(2).set(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.NETHERITE_INGOT));
+        }, Tier.NETHERITE, 3);
+    }
+
     // ------------------------------------------------------------ bedroll
 
     private static final int Z = 2;
