@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.13.1
+- The leather backpack recipe is in your recipe book from the moment you join, with the usual "recipe unlocked" pop-up, so you can see how to craft it. Before, it only showed up after you picked up leather.
+
 ## 1.13.0
 - Now also for Minecraft 26.3, 1.21.1 and 1.20.1, and for NeoForge and Forge (26.4, 26.3, 1.21.1, 1.20.1), with the same smooth lantern light everywhere.
 - The backpack goes in the back slot of Trinkets (Fabric, and NeoForge on 26.3 and 26.4) or Curios (NeoForge, and Forge on 1.20.1) when one of them is installed.
