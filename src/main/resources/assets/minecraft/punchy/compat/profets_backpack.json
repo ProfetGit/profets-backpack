@@ -1,0 +1,190 @@
+{
+  "itemSpecific": {
+    "profets_backpack:leather_backpack": {
+      "transforms": {
+        "right": {
+          "scale": 2.7,
+          "offX": -0.45,
+          "offY": 0.48,
+          "offZ": 0.0,
+          "rotX": -90,
+          "rotY": -6,
+          "rotZ": -105,
+          "pivotX": 0,
+          "pivotY": 0.2,
+          "pivotZ": -0.4
+        },
+        "left": {
+          "scale": 2.7,
+          "offX": -0.8,
+          "offY": 0.2,
+          "offZ": 0.05,
+          "rotX": -90,
+          "rotY": 0,
+          "rotZ": -20,
+          "pivotX": 0,
+          "pivotY": 0.2,
+          "pivotZ": -0.4
+        }
+      },
+      "customAnimation": [
+        {
+          "type": "hand_in",
+          "name": "profets_backpack_hand_in"
+        },
+        {
+          "type": "useItem",
+          "name": "profets_backpack_use"
+        },
+        {
+          "type": "idle",
+          "name": "profets_backpack_idle"
+        }
+      ],
+      "disable_sprint_lateral_tilt": true,
+      "poses": [
+        {
+          "states": [
+            "sprinting"
+          ],
+          "transforms": {
+            "right": {
+              "scale": 1,
+              "offY": 0.03,
+              "offZ": -0.15
+            },
+            "left": {
+              "scale": 1,
+              "offZ": -0.1
+            }
+          },
+          "blend": 0.2
+        }
+      ]
+    },
+    "profets_backpack:iron_backpack": {
+      "transforms": {
+        "right": {
+          "scale": 2.7,
+          "offX": -0.45,
+          "offY": 0.48,
+          "offZ": 0.0,
+          "rotX": -90,
+          "rotY": -6,
+          "rotZ": -105,
+          "pivotX": 0,
+          "pivotY": 0.2,
+          "pivotZ": -0.4
+        },
+        "left": {
+          "scale": 2.7,
+          "offX": -0.8,
+          "offY": 0.2,
+          "offZ": 0.05,
+          "rotX": -90,
+          "rotY": 0,
+          "rotZ": -20,
+          "pivotX": 0,
+          "pivotY": 0.2,
+          "pivotZ": -0.4
+        }
+      },
+      "customAnimation": [
+        {
+          "type": "hand_in",
+          "name": "profets_backpack_hand_in"
+        },
+        {
+          "type": "useItem",
+          "name": "profets_backpack_use"
+        },
+        {
+          "type": "idle",
+          "name": "profets_backpack_idle"
+        }
+      ],
+      "disable_sprint_lateral_tilt": true,
+      "poses": [
+        {
+          "states": [
+            "sprinting"
+          ],
+          "transforms": {
+            "right": {
+              "scale": 1,
+              "offY": 0.03,
+              "offZ": -0.15
+            },
+            "left": {
+              "scale": 1,
+              "offZ": -0.1
+            }
+          },
+          "blend": 0.2
+        }
+      ]
+    },
+    "profets_backpack:netherite_backpack": {
+      "transforms": {
+        "right": {
+          "scale": 2.7,
+          "offX": -0.45,
+          "offY": 0.48,
+          "offZ": 0.0,
+          "rotX": -90,
+          "rotY": -6,
+          "rotZ": -105,
+          "pivotX": 0,
+          "pivotY": 0.2,
+          "pivotZ": -0.4
+        },
+        "left": {
+          "scale": 2.7,
+          "offX": -0.8,
+          "offY": 0.2,
+          "offZ": 0.05,
+          "rotX": -90,
+          "rotY": 0,
+          "rotZ": -20,
+          "pivotX": 0,
+          "pivotY": 0.2,
+          "pivotZ": -0.4
+        }
+      },
+      "customAnimation": [
+        {
+          "type": "hand_in",
+          "name": "profets_backpack_hand_in"
+        },
+        {
+          "type": "useItem",
+          "name": "profets_backpack_use"
+        },
+        {
+          "type": "idle",
+          "name": "profets_backpack_idle"
+        }
+      ],
+      "disable_sprint_lateral_tilt": true,
+      "poses": [
+        {
+          "states": [
+            "sprinting"
+          ],
+          "transforms": {
+            "right": {
+              "scale": 1,
+              "offY": 0.03,
+              "offZ": -0.15
+            },
+            "left": {
+              "scale": 1,
+              "offZ": -0.1
+            }
+          },
+          "blend": 0.2
+        }
+      ]
+    }
+  }
+}

@@ -4,7 +4,8 @@
   "package": "io.github.profetgit.profetsbackpack.mixin.iris",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "HeldItemMixin"
+    "HeldItemMixin",
+    "TidyPocketsMixin"
   ],
   "injectors": {
     "defaultRequire": 0

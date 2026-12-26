@@ -25,6 +25,7 @@
   "tooltip.profets_backpack.magnet.2": "Put it in a gadget slot of a worn bag.",
   "tooltip.profets_backpack.refill.2": "Put it in a gadget slot of a worn bag.",
   "tooltip.profets_backpack.bedroll.2": "Put it in a gadget slot, then set the bag down.",
+  "message.profets_backpack.one_backpack": "You can only carry one backpack",
   "message.profets_backpack.not_yours": "This backpack belongs to someone else",
   "message.profets_backpack.bedroll_dimension": "You can only sleep on a bedroll in the Overworld",
   "gui.profets_backpack.magnet_on_tip": "Click to turn off",

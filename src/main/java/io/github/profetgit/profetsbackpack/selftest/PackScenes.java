@@ -300,7 +300,7 @@ final class PackScenes {
             bag.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND))));
             return bag;
         });
-        s.run(mc -> Config.use(new Config.Shared(2, 3, 6, 4, List.of("void"), List.of("minecraft:bedrock", "#minecraft:logs"))))
+        s.run(mc -> Config.use(new Config.Shared(2, 3, 6, 4, List.of("void"), List.of("minecraft:bedrock", "#minecraft:logs"), false)))
             .server(server -> {
                 Scenarios.sp(server).getInventory().setItem(0, new ItemStack(Items.BEDROCK, 3));
                 Scenarios.sp(server).getInventory().setItem(1, new ItemStack(Items.OAK_LOG, 3));

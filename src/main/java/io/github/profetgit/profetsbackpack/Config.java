@@ -34,12 +34,16 @@ public final class Config {
     private static volatile Shared shared = Shared.DEFAULT;
 
     /** What the screen and tooltips need as well: the server sends these to every player who joins. */
-    public record Shared(int rowsLeather, int rowsIron, int rowsNetherite, int stackMultiplier, List<String> disabledGadgets, List<String> bannedItems) {
-        static final Shared DEFAULT = new Shared(1, 3, 6, 4, List.of(), List.of());
-        public static final StreamCodec<ByteBuf, Shared> CODEC = StreamCodec.composite(
+    public record Shared(int rowsLeather, int rowsIron, int rowsNetherite, int stackMultiplier, List<String> disabledGadgets, List<String> bannedItems, boolean oneBackpack) {
+        static final Shared DEFAULT = new Shared(1, 3, 6, 4, List.of(), List.of(), false);
+        // composite takes no more than six fields on 1.21.1, so the seventh is added around it
+        private static final StreamCodec<ByteBuf, Shared> SIX = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, Shared::rowsLeather, ByteBufCodecs.VAR_INT, Shared::rowsIron, ByteBufCodecs.VAR_INT, Shared::rowsNetherite,
             ByteBufCodecs.VAR_INT, Shared::stackMultiplier, ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), Shared::disabledGadgets,
-            ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), Shared::bannedItems, Shared::new);
+            ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), Shared::bannedItems,
+            (leather, iron, netherite, stacks, gadgets, banned) -> new Shared(leather, iron, netherite, stacks, gadgets, banned, false));
+        public static final StreamCodec<ByteBuf, Shared> CODEC = StreamCodec.composite(SIX, settings -> settings, ByteBufCodecs.BOOL, Shared::oneBackpack,
+            (six, one) -> new Shared(six.rowsLeather, six.rowsIron, six.rowsNetherite, six.stackMultiplier, six.disabledGadgets, six.bannedItems, one));
     }
 
     public static Shared shared() {
@@ -57,6 +61,11 @@ public final class Config {
     /** How many normal stacks fit in one slot with Deep Pockets. */
     public static int stackMultiplier() {
         return shared.stackMultiplier;
+    }
+
+    /** A player in survival or adventure may have only one backpack on them. */
+    public static boolean oneBackpack() {
+        return shared.oneBackpack;
     }
 
     public static boolean gadgetEnabled(String id) {
@@ -106,9 +115,9 @@ public final class Config {
             }
         }
         shared = new Shared(rows(json, "rowsLeather", 1), rows(json, "rowsIron", 3), rows(json, "rowsNetherite", 6),
-            (int) Math.clamp(number(json, "stackMultiplier", 4), 1, 16), strings(json, "disabledGadgets"), strings(json, "bannedItems"));
+            (int) Math.clamp(number(json, "stackMultiplier", 4), 1, 16), strings(json, "disabledGadgets"), strings(json, "bannedItems"), bool(json, "oneBackpack", false));
         boolean complete = json.has("rowsLeather") && json.has("rowsIron") && json.has("rowsNetherite") && json.has("stackMultiplier")
-            && json.has("disabledGadgets") && json.has("bannedItems") && json.has("magnetRange") && json.has("magnetEnabled") && json.has("ownerOnly") && json.has("sneakSetDown");
+            && json.has("disabledGadgets") && json.has("bannedItems") && json.has("magnetRange") && json.has("magnetEnabled") && json.has("ownerOnly") && json.has("sneakSetDown") && json.has("oneBackpack");
         magnetRange = Math.max(1.0, Math.min(32.0, number(json, "magnetRange", 5.0)));
         magnetEnabled = bool(json, "magnetEnabled", true);
         ownerOnly = bool(json, "ownerOnly", false);
@@ -122,6 +131,7 @@ public final class Config {
             if (!json.has("stackMultiplier")) json.addProperty("stackMultiplier", 4);
             if (!json.has("disabledGadgets")) json.add("disabledGadgets", new JsonArray());
             if (!json.has("bannedItems")) json.add("bannedItems", new JsonArray());
+            if (!json.has("oneBackpack")) json.addProperty("oneBackpack", false);
             try (Writer out = Files.newBufferedWriter(file)) {
                 GSON.toJson(json, out);
             } catch (IOException e) {

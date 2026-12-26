@@ -56,6 +56,7 @@ final class Scenarios {
 //? if >=26.1 {
         if (only.equals("moves-look")) MoveScenes.look(s);
         if (only.equals("moves-film")) MoveScenes.film(s);
+        if (only.equals("moves-held")) MoveScenes.held(s);
         if (only.startsWith("moves-")) return s;
 //?}
         if (only.equals("all") || only.contains("smoke")) smoke(s);
@@ -67,6 +68,7 @@ final class Scenarios {
 //? if >=26.1 {
         if (only.contains("swing")) LanternScenes.swing(s);
         if (only.contains("glow")) LanternScenes.glow(s);
+        if (only.contains("lamps")) LanternScenes.lamps(s);
         if (only.contains("mine")) LanternScenes.mine(s);
         if (only.contains("climb")) LanternScenes.climb(s);
         if (only.contains("inhand")) LanternScenes.inhand(s);
@@ -76,9 +78,11 @@ final class Scenarios {
         if (only.contains("hopper")) hopper(s);
         if (only.contains("magnet")) GadgetScenes.magnet(s);
         if (only.contains("overflow")) GadgetScenes.overflow(s);
+        if (only.contains("onebag")) GadgetScenes.onebag(s);
         if (only.contains("snack")) GadgetScenes.snack(s);
         if (only.contains("refill")) GadgetScenes.refill(s);
         if (only.contains("pack")) PackScenes.pack(s);
+        if (only.contains("sort")) SortScene.sort(s);
 //? if !forge {
         if (only.contains("jei")) JeiScene.jei(s, Scenarios::openKey);
 //?}

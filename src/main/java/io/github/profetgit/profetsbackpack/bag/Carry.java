@@ -19,6 +19,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -149,10 +150,76 @@ public final class Carry {
             ServerPlayer player = server.getPlayerList().getPlayer(id);
             return player == null || !player.isShiftKeyDown();
         });
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) dropExtras(player);
     }
 
     static void left(ServerPlayer player) {
         SAME_SNEAK.remove(player.getUUID());
+        TOLD.remove(player.getUUID());
+    }
+
+    /** Whether the server's one-backpack rule holds this player: creative and spectators are free of it. */
+    private static boolean limited(ServerPlayer player) {
+        return Config.oneBackpack() && !player.hasInfiniteMaterials() && !player.isSpectator();
+    }
+
+    /** Whether the player may not take another bag: one is on the back, in the inventory or on the cursor already. */
+    public static boolean oneTooMany(ServerPlayer player) {
+        if (!limited(player)) return false;
+        if (!Bags.worn(player).isEmpty() || Bags.isBag(player.containerMenu.getCarried())) return true;
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) if (Bags.isBag(inventory.getItem(i))) return true;
+        return false;
+    }
+
+    /** When each player last ran into the one-backpack rule. */
+    private static final java.util.Map<java.util.UUID, Integer> TOLD = new java.util.HashMap<>();
+
+    /** Says why a bag stays where it is, once for as long as they keep touching it. */
+    public static void tellOne(ServerPlayer player) {
+        int now = player.level().getServer().getTickCount();
+        Integer last = TOLD.put(player.getUUID(), now);
+        if (last == null || now - last < 0 || now - last > 40) say(player, "one_backpack");
+    }
+
+    /**
+     * However a second bag got in (a chest, a command, a craft), it lands at the player's feet. The worn one stays, else
+     * the first in the inventory.
+     */
+    private static void dropExtras(ServerPlayer player) {
+        if (!limited(player) || !player.isAlive()) return;
+        ServerLevel level = player.level();
+        // under the world a dropped bag would be gone for good
+        if (player.getY() < level.getMinY()) return;
+        boolean kept = !Bags.worn(player).isEmpty(), dropped = false;
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (!Bags.isBag(stack)) continue;
+            if (kept && drop(player, stack)) {
+                inventory.setItem(i, ItemStack.EMPTY);
+                dropped = true;
+            }
+            kept = true;
+        }
+        ItemStack cursor = player.containerMenu.getCarried();
+        if (kept && Bags.isBag(cursor) && drop(player, cursor)) {
+            player.containerMenu.setCarried(ItemStack.EMPTY);
+            dropped = true;
+        }
+        if (!dropped) return;
+        player.containerMenu.broadcastChanges();
+        tellOne(player);
+    }
+
+    /** Puts the stack itself into the world; on true the caller empties the place it came from. */
+    private static boolean drop(ServerPlayer player, ItemStack bag) {
+        ServerLevel level = player.level();
+        close(level, bag);
+        ItemEntity item = new ItemEntity(level, player.getX(), player.getY() + 0.25, player.getZ(), bag);
+        item.setDeltaMovement(Vec3.ZERO);
+        item.setDefaultPickUpDelay();
+        return level.addFreshEntity(item);
     }
 
     /** A sneaking click on a placed bag: it takes the bag back, but in the sneak that set it down it opens it. */
@@ -183,6 +250,10 @@ public final class Carry {
 
     static void pickUp(ServerPlayer player, BagBlockEntity bag) {
         if (stillHeld(player) || !player.mayBuild() || bag.bag().isEmpty() || !allowed(player, bag)) return;
+        if (oneTooMany(player)) {
+            tellOne(player);
+            return;
+        }
         if (!Bags.worn(player).isEmpty()) {
             say(player, "back_full");
             return;

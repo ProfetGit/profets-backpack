@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.15.3
+- New server setting: one backpack per player. Set `oneBackpack` to true in `config/profets_backpack_server.json` and a player in survival or adventure can only have one, on the back or in the inventory. A second one stays on the ground, or drops at your feet with everything still inside. Off unless you turn it on.
+- With Punchy, your hand now holds a backpack at its side in first person, big enough to see all of it, with the lantern clear of your hand and swinging as you move and look around. It also has its own motions for drawing, using and holding it, and it stays in your hand while you sprint (needs Punchy 3.2 or newer). Tried on Minecraft 26.3 with Fabric.
+- Sorting a backpack with Tidy Pockets no longer pulls the lantern, the tool, the gadgets or the crafting grid out of their slots, and its other buttons leave them alone too. With Deep Pockets, stacks over the normal size stay where they are and the rest is sorted.
+- Just Enough Items: looking up the backpack now shows how to craft it straight away, instead of pages of dye recipes first. Each dyed leather backpack shows its own dye recipe.
+- On Minecraft 26.3 and newer, the iron backpack recipe in JEI and the recipe book now shows all 8 iron ingots. Before, it showed one.
+- Fixed a crash on NeoForge and Forge in big modpacks: when another mod failed while loading, the game crashed with an error naming this mod's tool swap key. Now you get to see the loading error from the mod that actually failed.
+- Checked with LambDynamicLights on Fabric (26.4, 26.3, 1.21.1 and 1.20.1): the lantern lights the way as before, and the light is not doubled.
+
 ## 1.14.2
 - New: setting your backpack down and taking it back up is animated, seen through your own eyes and from outside. The bag swings off your shoulder into your hands and lands with a little thump and dust; a pull on the straps sits it back on your back. Far spots get a toss. On Minecraft 26.3 and newer. To switch it off, set `moves` to false in the config.
 - Right-clicking a backpack you just set down now opens it, even if you are still sneaking, instead of putting it back on. Let go of sneak and sneak again to pick it up.

@@ -56,6 +56,8 @@ public final class ProfetsBackpackClient {
 //? if >=26.1 {
         io.github.profetgit.profetsbackpack.client.moves.Moves.tick(mc);
 //?}
+        // NeoForge and Forge never ask for the keys when another mod's loading failed, but still tick
+        keys();
         while (swapTool.consumeClick()) {
             if (mc.player != null && !Bags.worn(mc.player).isEmpty()) Platform.get().toServer(new SwapToolPayload());
         }

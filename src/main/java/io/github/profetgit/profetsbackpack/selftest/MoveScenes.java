@@ -1,10 +1,12 @@
 package io.github.profetgit.profetsbackpack.selftest;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.github.profetgit.profetsbackpack.bag.BagBlockEntity;
 import io.github.profetgit.profetsbackpack.bag.BagKeyPayload;
 import io.github.profetgit.profetsbackpack.bag.BagMenu;
 import io.github.profetgit.profetsbackpack.bag.Carry;
 import io.github.profetgit.profetsbackpack.bag.Bags;
+import io.github.profetgit.profetsbackpack.bag.SwapToolPayload;
 import io.github.profetgit.profetsbackpack.bag.Tier;
 import io.github.profetgit.profetsbackpack.client.CarriedDraw;
 import io.github.profetgit.profetsbackpack.client.moves.FirstPerson;
@@ -13,6 +15,7 @@ import io.github.profetgit.profetsbackpack.client.moves.Shown;
 import io.github.profetgit.profetsbackpack.platform.Platform;
 import java.util.List;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -317,6 +320,174 @@ final class MoveScenes {
                 .capture(String.format("%s-%02d", name, i), 1)
                 .until("still written", 200, mc -> !SelfTest.capturing());
         }
+    }
+
+    /** The bag in the hand, the tool swap and opening it, filmed through the player's own eyes, with Punchy when it is there. */
+    static void held(Script s) {
+        punchy(s);
+        stage(s);
+        s.server(server -> {
+            ServerPlayer p = Scenarios.sp(server);
+            p.getInventory().setSelectedSlot(0);
+            p.getInventory().setItem(0, Bags.worn(p).copy());
+            Bags.put(p, ItemStack.EMPTY);
+        }).run(mc -> {
+            mc.player.getInventory().setSelectedSlot(0);
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            mc.player.setXRot(10);
+        }).waitTicks(60).run(mc -> mc.gui.setScreen(null)).waitTicks(20);
+        if (prop("views", "").equals("sprint")) {
+            sprintOfHeld(s);
+            return;
+        }
+        if (prop("views", "").equals("swing")) {
+            swingOfHeld(s);
+            return;
+        }
+        if (prop("views", "").equals("still")) {
+            stillsOfHeld(s);
+            return;
+        }
+        filmed(s, "held-bag");
+        s.waitTicks(30)
+            .run(mc -> mc.options.keyUp.setDown(true)).waitTicks(30)
+            .run(mc -> mc.options.keySprint.setDown(true)).waitTicks(30)
+            .run(mc -> {
+                mc.options.keyUp.setDown(false);
+                mc.options.keySprint.setDown(false);
+            }).waitTicks(20)
+            .run(mc -> mc.options.keyJump.setDown(true)).waitTicks(2)
+            .run(mc -> mc.options.keyJump.setDown(false)).waitTicks(20)
+            .run(mc -> KeyMapping.click(InputConstants.Type.MOUSE.getOrCreate(0))).waitTicks(20)
+            .run(mc -> mc.player.getInventory().setSelectedSlot(1)).waitTicks(25)
+            .run(mc -> mc.player.getInventory().setSelectedSlot(0)).waitTicks(35)
+            .run(mc -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND)).waitTicks(30)
+            .check("used from the hand: on the back", mc -> !Bags.worn(mc.player).isEmpty() ? null : "not worn");
+        cut(s);
+        s.server(server -> {
+            ServerPlayer p = Scenarios.sp(server);
+            ItemStack bag = Bags.worn(p).copy();
+            Bags.put(p, ItemStack.EMPTY);
+            p.setItemInHand(InteractionHand.OFF_HAND, bag);
+        }).waitTicks(30);
+        filmed(s, "held-off");
+        s.waitTicks(20)
+            .run(mc -> mc.options.keyUp.setDown(true)).waitTicks(30)
+            .run(mc -> mc.options.keyUp.setDown(false)).waitTicks(20);
+        cut(s);
+        s.server(server -> {
+            ServerPlayer p = Scenarios.sp(server);
+            Bags.put(p, p.getOffhandItem().copy());
+            p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        }).waitTicks(30);
+        filmed(s, "held-swap");
+        s.waitTicks(20)
+            .run(mc -> Platform.get().toServer(new SwapToolPayload())).waitTicks(30)
+            .check("swap: the pickaxe is in the hand", mc -> mc.player.getMainHandItem().is(Items.IRON_PICKAXE) ? null : "holding " + mc.player.getMainHandItem())
+            .run(mc -> Platform.get().toServer(new SwapToolPayload())).waitTicks(30)
+            .check("swap: and back on the bag", mc -> mc.player.getMainHandItem().isEmpty() ? null : "holding " + mc.player.getMainHandItem());
+        cut(s);
+        filmed(s, "held-open");
+        s.waitTicks(10)
+            .run(mc -> Platform.get().toServer(new BagKeyPayload(false))).waitTicks(20)
+            .check("the worn bag opens", mc -> mc.player.containerMenu instanceof BagMenu ? null : "no bag screen")
+            .run(mc -> mc.player.closeContainer()).waitTicks(20)
+            .run(mc -> Platform.get().toServer(new BagKeyPayload(true))).waitTicks(35)
+            .run(mc -> {
+                BlockPos at = BlockPos.betweenClosedStream(mc.player.blockPosition().offset(-4, -2, -4), mc.player.blockPosition().offset(4, 2, 4))
+                    .filter(p -> mc.level.getBlockState(p).is(Bags.block(tier()))).map(BlockPos::immutable).findFirst().orElse(mc.player.blockPosition());
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+            }).waitTicks(20)
+            .check("the set-down bag opens", mc -> mc.player.containerMenu instanceof BagMenu ? null : "no bag screen")
+            .run(mc -> mc.player.closeContainer()).waitTicks(30);
+        cut(s);
+    }
+
+    /** A sprint with the bag in the main hand, then in the off hand, to see that it stays in the fist. */
+    private static void sprintOfHeld(Script s) {
+        sprint(s, "bag");
+        s.server(server -> {
+            ServerPlayer p = Scenarios.sp(server);
+            ItemStack bag = p.getInventory().getItem(0);
+            p.getInventory().setItem(0, ItemStack.EMPTY);
+            p.setItemInHand(InteractionHand.OFF_HAND, bag);
+        });
+        sprint(s, "off");
+    }
+
+    private static void sprint(Script s, String name) {
+        s.waitTicks(30).capture("sprint-" + name + "-still", 1).until("still written", 200, mc -> !SelfTest.capturing())
+            .run(mc -> {
+                mc.options.keyUp.setDown(true);
+                mc.options.keySprint.setDown(true);
+            }).waitTicks(15).capture("sprint-" + name, 90).until("frames", 600, mc -> !SelfTest.capturing())
+            .check("still sprinting: " + name, mc -> mc.player.isSprinting() ? null : "not sprinting")
+            .run(mc -> {
+                mc.options.keyUp.setDown(false);
+                mc.options.keySprint.setDown(false);
+            });
+    }
+
+    /** How far the held lantern moves while the player only turns, then only looks up and down, then only walks. */
+    private static void swingOfHeld(Script s) {
+        String[] parts = {"turn", "look", "walk"};
+        for (String part : parts) {
+            float[] low = {9, 9, 9, 9}, high = {-9, -9, -9, -9};
+            int[] tick = {0};
+            s.run(mc -> {
+                mc.player.setYRot(0);
+                mc.player.setXRot(10);
+            }).waitTicks(60).run(mc -> mc.options.keyUp.setDown(part.equals("walk")));
+            s.capture("swing-" + part, 120).each(100, mc -> {
+                int t = tick[0]++;
+                if (part.equals("turn")) mc.player.setYRot(mc.player.getYRot() + (t / 20 % 2 == 0 ? 9 : -9));
+                if (part.equals("look")) mc.player.setXRot(10 + 35 * (float) Math.sin(t * 0.25));
+                float[] a = io.github.profetgit.profetsbackpack.client.HeldSwing.probe(mc.player);
+                if (a == null) return;
+                for (int i = 0; i < 4; i++) {
+                    low[i] = Math.min(low[i], a[i]);
+                    high[i] = Math.max(high[i], a[i]);
+                }
+            }).until("frames", 600, mc -> !SelfTest.capturing())
+                .run(mc -> mc.options.keyUp.setDown(false))
+                .check("held lantern on " + part, mc -> {
+                    String text = String.format(java.util.Locale.ROOT, "chain %.2f/%.2f lamp %.2f/%.2f rad", high[0] - low[0], high[1] - low[1], high[2] - low[2], high[3] - low[3]);
+                    SelfTest.record("held swing " + part, true, text);
+                    return Math.max(high[2] - low[2], high[3] - low[3]) > 0.15F ? null : text;
+                });
+        }
+    }
+
+    private static void stillsOfHeld(Script s) {
+        for (Tier tier : Tier.values()) still(s, tier.name().toLowerCase(java.util.Locale.ROOT), tier, true);
+        still(s, "bare", Tier.values()[0], false);
+    }
+
+    private static void still(Script s, String name, Tier tier, boolean dressed) {
+        s.server(server -> {
+            ServerPlayer p = Scenarios.sp(server);
+            ItemStack bag = new ItemStack(Bags.item(tier));
+            if (dressed) {
+                Bags.LANTERN.set(bag, List.of(new ItemStack(Items.LANTERN)));
+                Bags.TOOL.set(bag, List.of(new ItemStack(Items.IRON_PICKAXE)));
+            }
+            p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            p.getInventory().setItem(0, bag);
+        }).waitTicks(30).capture("still-" + name, 1).until("still written", 200, mc -> !SelfTest.capturing())
+            .server(server -> {
+                ServerPlayer p = Scenarios.sp(server);
+                ItemStack bag = p.getInventory().getItem(0);
+                p.getInventory().setItem(0, ItemStack.EMPTY);
+                p.setItemInHand(InteractionHand.OFF_HAND, bag);
+            }).waitTicks(30).capture("still-" + name + "-off", 1).until("still written", 200, mc -> !SelfTest.capturing());
+    }
+
+    private static void filmed(Script s, String name) {
+        s.run(mc -> stamps.setLength(0)).capture(name, 6000);
+    }
+
+    private static void cut(Script s) {
+        s.run(mc -> SelfTest.stopCapture(stamps.toString())).until("frames written", 2400, mc -> SelfTest.written()).waitTicks(5);
     }
 
     /** The game runs at a quarter of its speed while it is filmed, so no frame of the move is missed. */

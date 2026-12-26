@@ -17,7 +17,8 @@
     "ServerPlayerGameModeMixin",
     "ServerPlayerMixin",
     "StructureStartMixin",
-    "SupportBlocksMixin"
+    "SupportBlocksMixin",
+    "TransmuteRecipeMixin"
   ],
   "client": [
     "ArmorStandRendererLayerMixin",

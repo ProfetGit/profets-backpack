@@ -122,6 +122,60 @@ final class LanternScenes {
             .run(mc -> mc.options.keyUp.setDown(false)).waitTicks(10);
     }
 
+    /** Night, the lantern bag worn, held, dropped and set down, with what each spot's light comes to: for running beside dynamic light mods. */
+    static void lamps(Script s) {
+        wear(s, "midnight");
+        s.server(server -> {
+            int g = Scenarios.ground;
+            Scenarios.command(server, "fill -6 " + g + " 9 6 " + (g + 3) + " 9 minecraft:stone");
+            Scenarios.command(server, "gamerule spawn_mobs false");
+        }).run(mc -> {
+            var mods = io.github.profetgit.profetsbackpack.platform.Platform.get();
+            SelfTest.record("lamps: dynamic light mod", true, mods.isModLoaded("lambdynlights") ? "LambDynamicLights" : "none");
+        }).waitTicks(40);
+        lamp(s, "worn");
+        s.server(server -> {
+            ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, Bags.worn(p).copy());
+            Bags.put(p, ItemStack.EMPTY);
+        }).run(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON)).waitTicks(40);
+        lamp(s, "held");
+        for (String what : new String[] {"dropped", "dropped-bare", "dropped-lantern"}) {
+            s.server(server -> {
+                ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+                p.getInventory().clearContent();
+                int g = Scenarios.ground;
+                Scenarios.command(server, "kill @e[type=item]");
+                ItemStack item = new ItemStack(what.equals("dropped-lantern") ? Items.LANTERN : Bags.item(Tier.IRON));
+                if (what.equals("dropped")) Bags.LANTERN.set(item, List.of(new ItemStack(Items.LANTERN)));
+                var entity = new net.minecraft.world.entity.item.ItemEntity(p.level(), 0.5, g, 3.5, item, 0, 0, 0);
+                entity.setNeverPickUp();
+                p.level().addFreshEntity(entity);
+            }).waitTicks(40);
+            lamp(s, what);
+        }
+        s.server(server -> {
+            ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
+            int g = Scenarios.ground;
+            Scenarios.command(server, "kill @e[type=item]");
+            ItemStack bag = new ItemStack(Bags.item(Tier.IRON));
+            Bags.LANTERN.set(bag, List.of(new ItemStack(Items.LANTERN)));
+            Bags.put(p, bag);
+        }).waitTicks(5).run(mc -> io.github.profetgit.profetsbackpack.platform.Platform.get().toServer(new io.github.profetgit.profetsbackpack.bag.BagKeyPayload(true))).waitTicks(30)
+            .server(server -> Scenarios.command(server, "tp @p 0.5 " + Scenarios.ground + " -2.5 0 25")).waitTicks(40);
+        lamp(s, "setdown");
+    }
+
+    private static void lamp(Script s, String name) {
+        s.run(mc -> {
+            var at = new net.minecraft.core.BlockPos(2, Scenarios.ground, 3);
+            var wall = new net.minecraft.core.BlockPos(0, Scenarios.ground + 1, 8);
+            SelfTest.record("lamps: " + name, true, String.format(Locale.ROOT, "block light beside %.1f, at the wall %.1f",
+                (net.minecraft.util.LightCoordsUtil.getLightCoords(mc.level, at) & 0xFF) / 16.0,
+                (net.minecraft.util.LightCoordsUtil.getLightCoords(mc.level, wall) & 0xFF) / 16.0));
+        }).capture("lamps-" + name, 1).waitTicks(10);
+    }
+
     static void mine(Script s) {
         wear(s, "midnight");
         MineScene.mine(s, () -> Scenarios.ground, Scenarios::command);

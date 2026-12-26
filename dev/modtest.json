@@ -136,6 +136,16 @@
         "dev/compat/{mc}-{loader}/mezz_config-*.jar"
       ]
     },
+    "ldl": {
+      "jars": [
+        "dev/compat/{mc}-{loader}/lambdynamiclights-*.jar"
+      ]
+    },
+    "tidy": {
+      "jars": [
+        "../TidyPockets/versions/{mc}-{loader}/build/libs/tidypockets-1.4.2+{mc}-{loader}.jar"
+      ]
+    },
     "trinkets": {
       "jars": [
         "dev/compat/{mc}-{loader}/trinkets-*.jar"

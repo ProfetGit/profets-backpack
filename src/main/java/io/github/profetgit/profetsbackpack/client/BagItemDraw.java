@@ -20,6 +20,10 @@ public final class BagItemDraw {
         ClientLevel level = Minecraft.getInstance().level;
         if (level != null && !Bags.lantern(stack).isEmpty()) {
             for (Player player : level.players()) if (player.getMainHandItem() == stack || player.getOffhandItem() == stack) return player;
+            // Punchy draws your own hands with a copy of the stack
+            Player me = Minecraft.getInstance().player;
+            if (me != null && Minecraft.getInstance().options.getCameraType().isFirstPerson()
+                && (ItemStack.matches(me.getMainHandItem(), stack) || ItemStack.matches(me.getOffhandItem(), stack))) return me;
         }
         return null;
     }

@@ -58,6 +58,7 @@ public final class Magnet {
         for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(range))) {
             if (item.position().distanceToSqr(player.position()) > range * range || !wanted(player, item)) continue;
             ItemStack stack = item.getItem();
+            if (Bags.isBag(stack) && Carry.oneTooMany(player)) continue;
             if (filtered && Gadgets.listed(magnet, stack) == except) continue;
             boolean inventory = Surplus.eats(player, stack) || fits(player.getInventory(), stack);
             if (!inventory) {

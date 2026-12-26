@@ -87,7 +87,7 @@ final class ExtraScenes {
 
     private static final String BAG = "bags=1 diamonds=5 magnets=1";
 
-    private static Object field(Object owner, Class<?> type, String name) {
+    static Object field(Object owner, Class<?> type, String name) {
         try {
             var f = type.getDeclaredField(name);
             f.setAccessible(true);

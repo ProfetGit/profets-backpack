@@ -1,5 +1,7 @@
 package io.github.profetgit.profetsbackpack.mixin;
 
+import io.github.profetgit.profetsbackpack.bag.Bags;
+import io.github.profetgit.profetsbackpack.bag.Carry;
 import io.github.profetgit.profetsbackpack.bag.Magnet;
 import io.github.profetgit.profetsbackpack.bag.Surplus;
 import java.util.UUID;
@@ -27,6 +29,15 @@ abstract class ItemEntityMixin {
             || !item.isAlive() || !Surplus.eats(server, item.getItem())) return;
         player.take(item, item.getItem().getCount());
         item.discard();
+        info.cancel();
+    }
+
+    /** With the one-backpack rule, a second bag stays lying. */
+    @Inject(method = "playerTouch", at = @At("HEAD"), cancellable = true)
+    private void profets_backpack$oneBackpack(Player player, CallbackInfo info) {
+        ItemEntity item = (ItemEntity) (Object) this;
+        if (!(player instanceof ServerPlayer server) || !Bags.isBag(item.getItem()) || !Carry.oneTooMany(server)) return;
+        if (pickupDelay == 0 && item.isAlive()) Carry.tellOne(server);
         info.cancel();
     }
 

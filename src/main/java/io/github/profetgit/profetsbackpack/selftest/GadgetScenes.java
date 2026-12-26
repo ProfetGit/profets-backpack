@@ -1,5 +1,7 @@
 package io.github.profetgit.profetsbackpack.selftest;
 
+import io.github.profetgit.profetsbackpack.Config;
+import io.github.profetgit.profetsbackpack.bag.BagBlockEntity;
 import io.github.profetgit.profetsbackpack.bag.BagMenu;
 import io.github.profetgit.profetsbackpack.bag.Bags;
 import io.github.profetgit.profetsbackpack.bag.Gadgets;
@@ -7,6 +9,8 @@ import io.github.profetgit.profetsbackpack.bag.MagnetPayload;
 import io.github.profetgit.profetsbackpack.bag.Tier;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -15,6 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -22,6 +27,8 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /** Scenes for the gadget slots, the magnet and the refill. */
 final class GadgetScenes {
@@ -129,6 +136,173 @@ final class GadgetScenes {
             })
             .check("overflow: a full bag leaves the rest lying, nothing lost", mc -> result.equals("448/192") ? null : result)
             .server(GadgetScenes::clean);
+    }
+
+    private static void oneBackpack(boolean on) {
+        Config.use(new Config.Shared(1, 3, 6, 4, List.of(), List.of(), on));
+    }
+
+    private static ItemStack filled(Item item, ItemStack content) {
+        ItemStack bag = new ItemStack(item);
+        bag.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(content)));
+        return bag;
+    }
+
+    /** Where every bag is: worn, inventory, cursor, ground, and the emeralds and diamonds inside them all. */
+    private static String bags(MinecraftServer server) {
+        ServerPlayer p = Scenarios.sp(server);
+        List<ItemStack> all = new ArrayList<>();
+        int inventory = 0, ground = 0, emeralds = 0, diamonds = 0;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            ItemStack stack = p.getInventory().getItem(i);
+            if (!Bags.isBag(stack)) continue;
+            inventory++;
+            all.add(stack);
+        }
+        for (ItemEntity e : server.overworld().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(32))) {
+            if (!Bags.isBag(e.getItem())) continue;
+            ground++;
+            all.add(e.getItem());
+        }
+        ItemStack worn = Bags.worn(p), cursor = p.containerMenu.getCarried();
+        all.add(worn);
+        all.add(cursor);
+        for (ItemStack bag : all) {
+            for (ItemStack in : bag.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItemCopyStream().toList()) {
+                if (in.is(Items.EMERALD)) emeralds += in.getCount();
+                if (in.is(Items.DIAMOND)) diamonds += in.getCount();
+            }
+        }
+        return "worn " + (Bags.isBag(worn) ? 1 : 0) + " inv " + inventory + " cursor " + (Bags.isBag(cursor) ? 1 : 0) + " ground " + ground
+            + " e" + emeralds + " d" + diamonds;
+    }
+
+    private static void expect(Script s, String name, String wanted) {
+        s.server(server -> result = bags(server)).check("onebag: " + name, mc -> result.equals(wanted) ? null : result + ", wanted " + wanted);
+    }
+
+    private static void useBlock(Script s, int x, int up, int z) {
+        s.run(mc -> {
+            BlockPos pos = new BlockPos(x, Scenarios.ground + up, z);
+            mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.5, 0), Direction.UP, pos, false));
+        }).waitTicks(10);
+    }
+
+    private static void sneakUse(Script s, int up) {
+        s.run(mc -> mc.options.keyShift.setDown(false)).waitTicks(8).run(mc -> mc.options.keyShift.setDown(true)).waitTicks(8);
+        useBlock(s, 0, up, 1);
+        s.run(mc -> mc.options.keyShift.setDown(false)).waitTicks(8);
+    }
+
+    private static void slotClick(Script s, int slot, ContainerInput input) {
+        s.run(mc -> mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, slot, 0, input, mc.player)).waitTicks(5);
+    }
+
+    /** The server option that lets a player have one backpack only. */
+    static void onebag(Script s) {
+        s.server(server -> {
+            clean(server);
+            oneBackpack(true);
+            Bags.put(Scenarios.sp(server), filled(Bags.item(Tier.LEATHER), new ItemStack(Items.DIAMOND)));
+        }).waitTicks(5)
+            .server(server -> Scenarios.sp(server).getInventory().setItem(9, filled(Bags.item(Tier.LEATHER), new ItemStack(Items.EMERALD, 3))))
+            .waitTicks(10);
+        expect(s, "a second bag given to you lands on the ground with its things", "worn 1 inv 0 cursor 0 ground 1 e3 d1");
+        s.waitTicks(60);
+        expect(s, "walking over it does not pick it up", "worn 1 inv 0 cursor 0 ground 1 e3 d1");
+        s.server(server -> Scenarios.sp(server).setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Bags.item(Tier.IRON)))).waitTicks(10);
+        expect(s, "nor does the other hand hold one", "worn 1 inv 0 cursor 0 ground 2 e3 d1");
+
+        s.server(server -> {
+            clean(server);
+            Scenarios.sp(server).getInventory().setItem(9, filled(Bags.item(Tier.LEATHER), new ItemStack(Items.DIAMOND)));
+            ItemEntity loose = new ItemEntity(server.overworld(), 0.5, Scenarios.ground + 0.25, 0.5, filled(Bags.item(Tier.LEATHER), new ItemStack(Items.EMERALD, 3)));
+            loose.setDeltaMovement(0, 0, 0);
+            server.overworld().addFreshEntity(loose);
+        }).waitTicks(40);
+        expect(s, "a bag in the inventory, not worn, refuses a loose one too", "worn 0 inv 1 cursor 0 ground 1 e3 d1");
+
+        s.server(server -> {
+            clean(server);
+            Bags.put(Scenarios.sp(server), new ItemStack(Bags.item(Tier.NETHERITE)));
+            ItemStack magnet = bag(Tier.NETHERITE, Gadgets.MAGNET);
+            Bags.put(Scenarios.sp(server), magnet);
+            spawn(server, Bags.item(Tier.LEATHER), 1, 4.5, 0.5);
+        }).waitTicks(40)
+            .server(server -> result = String.valueOf(server.overworld().getEntitiesOfClass(ItemEntity.class, Scenarios.sp(server).getBoundingBox().inflate(32)).stream()
+                .anyMatch(e -> Bags.isBag(e.getItem()) && e.getX() > 3)))
+            .check("onebag: the magnet leaves a second bag lying", mc -> result.equals("true") ? null : "it was pulled");
+
+        BlockPos[] chest = new BlockPos[1];
+        s.server(server -> {
+            clean(server);
+            Bags.put(Scenarios.sp(server), filled(Bags.item(Tier.LEATHER), new ItemStack(Items.DIAMOND)));
+            chest[0] = new BlockPos(0, Scenarios.ground, 2);
+            Scenarios.command(server, "setblock 0 " + Scenarios.ground + " 2 minecraft:chest");
+            var box = (net.minecraft.world.Container) server.overworld().getBlockEntity(chest[0]);
+            box.setItem(0, filled(Bags.item(Tier.LEATHER), new ItemStack(Items.EMERALD, 3)));
+            box.setItem(1, filled(Bags.item(Tier.IRON), new ItemStack(Items.EMERALD, 2)));
+        }).waitTicks(10);
+        useBlock(s, 0, 0, 2);
+        slotClick(s, 0, ContainerInput.QUICK_MOVE);
+        expect(s, "shift-click from a chest puts the second bag at your feet", "worn 1 inv 0 cursor 0 ground 1 e3 d1");
+        slotClick(s, 1, ContainerInput.PICKUP);
+        expect(s, "one on the cursor falls too", "worn 1 inv 0 cursor 0 ground 2 e5 d1");
+        s.check("onebag: your own cursor is empty", mc -> mc.player.containerMenu.getCarried().isEmpty() ? null : "ghost " + mc.player.containerMenu.getCarried());
+        s.run(mc -> mc.player.closeContainer()).waitTicks(5);
+
+        s.server(server -> {
+            clean(server);
+            Bags.put(Scenarios.sp(server), filled(Bags.item(Tier.LEATHER), new ItemStack(Items.DIAMOND)));
+        }).waitTicks(10);
+        sneakUse(s, -1);
+        s.server(server -> Scenarios.sp(server).getInventory().setItem(9, new ItemStack(Bags.item(Tier.LEATHER)))).waitTicks(12);
+        sneakUse(s, 0);
+        s.server(server -> result = bags(server) + " " + (server.overworld().getBlockEntity(new BlockPos(0, Scenarios.ground, 1)) instanceof BagBlockEntity))
+            .check("onebag: a set-down bag stays down while you have one", mc -> result.equals("worn 0 inv 1 cursor 0 ground 0 e0 d0 true") ? null : result)
+            .server(server -> Scenarios.sp(server).getInventory().clearContent()).waitTicks(12);
+        sneakUse(s, 0);
+        expect(s, "and comes up once you have none", "worn 1 inv 0 cursor 0 ground 0 e0 d1");
+
+        s.server(server -> {
+            clean(server);
+            Scenarios.command(server, "setblock 0 " + Scenarios.ground + " 2 minecraft:crafting_table");
+        }).waitTicks(10);
+        useBlock(s, 0, 0, 2);
+        s.server(server -> {
+            var menu = Scenarios.sp(server).containerMenu;
+            menu.getSlot(1).set(filled(Bags.item(Tier.LEATHER), new ItemStack(Items.DIAMOND)));
+            for (int i = 2; i <= 9; i++) menu.getSlot(i).set(new ItemStack(Items.IRON_INGOT));
+            menu.broadcastChanges();
+        }).waitTicks(10);
+        slotClick(s, 0, ContainerInput.QUICK_MOVE);
+        s.server(server -> {
+            ServerPlayer p = Scenarios.sp(server);
+            result = bags(server) + " iron " + inInventory(p, Bags.item(Tier.IRON));
+        }).check("onebag: the iron upgrade works with one bag, by shift-click", mc -> result.equals("worn 0 inv 1 cursor 0 ground 0 e0 d1 iron 1") ? null : result)
+            .run(mc -> mc.player.closeContainer()).waitTicks(5);
+
+        s.server(server -> {
+            clean(server);
+            Scenarios.command(server, "gamemode creative @p");
+            Bags.put(Scenarios.sp(server), new ItemStack(Bags.item(Tier.LEATHER)));
+            Scenarios.sp(server).getInventory().setItem(9, new ItemStack(Bags.item(Tier.LEATHER)));
+        }).waitTicks(10);
+        expect(s, "creative may have more", "worn 1 inv 1 cursor 0 ground 0 e0 d0");
+
+        s.server(server -> {
+            Scenarios.command(server, "gamemode survival @p");
+            clean(server);
+            oneBackpack(false);
+            Bags.put(Scenarios.sp(server), filled(Bags.item(Tier.LEATHER), new ItemStack(Items.DIAMOND)));
+            Scenarios.sp(server).getInventory().setItem(9, filled(Bags.item(Tier.LEATHER), new ItemStack(Items.EMERALD, 3)));
+            spawn(server, Bags.item(Tier.LEATHER), 1, 0.5, 0.5);
+        }).waitTicks(40);
+        expect(s, "off: every bag stays and is picked up", "worn 1 inv 2 cursor 0 ground 0 e3 d1");
+        s.server(server -> {
+            clean(server);
+            Config.load();
+        });
     }
 
     private static void food(MinecraftServer server, int hunger, ItemStack... things) {
