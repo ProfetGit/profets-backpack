@@ -66,6 +66,10 @@ public final class BagBlockDraw {
     }
 
     public static void draw(Look state, PoseStack pose, SubmitNodeCollector out) {
+        DrawGuard.draw(pose, "the set-down bag", () -> whole(state, pose, out));
+    }
+
+    private static void whole(Look state, PoseStack pose, SubmitNodeCollector out) {
         if (state.bedroll.shown) BedrollDraw.draw(out, pose, state.bedroll, state.light);
 //? if >=26.1 {
         CarriedDraw.blockDrawn(pose, state.hidden);

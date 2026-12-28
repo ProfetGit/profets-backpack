@@ -1,5 +1,6 @@
 package io.github.profetgit.profetsbackpack.mixin;
 
+import io.github.profetgit.profetsbackpack.client.ProfetsBackpackClient;
 import io.github.profetgit.profetsbackpack.selftest.SelfTest;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,8 +18,14 @@ public abstract class MinecraftMixin {
         if (SelfTest.active()) SelfTest.onFrame((Minecraft) (Object) this);
     }
 
+    @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
+    private void profets_backpack$useSpent(CallbackInfo ci) {
+        if (ProfetsBackpackClient.useSpent) ci.cancel();
+    }
+
     @Inject(method = "tick", at = @At("TAIL"))
     private void profets_backpack$tick(CallbackInfo ci) {
+        if (!((Minecraft) (Object) this).options.keyUse.isDown()) ProfetsBackpackClient.useSpent = false;
         if (SelfTest.active()) SelfTest.onClientTick((Minecraft) (Object) this);
     }
 }

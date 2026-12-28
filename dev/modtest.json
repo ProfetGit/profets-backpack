@@ -141,6 +141,11 @@
         "dev/compat/{mc}-{loader}/lambdynamiclights-*.jar"
       ]
     },
+    "polymer": {
+      "jars": [
+        "dev/compat/{mc}-{loader}/polymer-*.jar"
+      ]
+    },
     "tidy": {
       "jars": [
         "../TidyPockets/versions/{mc}-{loader}/build/libs/tidypockets-1.4.2+{mc}-{loader}.jar"
@@ -149,6 +154,23 @@
     "trinkets": {
       "jars": [
         "dev/compat/{mc}-{loader}/trinkets-*.jar"
+      ]
+    },
+    "fpm": {
+      "jars": [
+        "dev/compat/{mc}-{loader}/firstperson-{loader}-*.jar",
+        "dev/compat/{mc}-{loader}/notenoughanimations-*.jar"
+      ]
+    },
+    "firstperson": {
+      "jars": [
+        "dev/compat/{mc}-{loader}/onlyjugs-firstperson-*.jar"
+      ]
+    },
+    "cosmetic": {
+      "jars": [
+        "dev/compat/{mc}-{loader}/cosmeticarmor*.jar",
+        "dev/compat/{mc}-{loader}/architectury-*.jar"
       ]
     },
     "curios": {

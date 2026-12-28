@@ -33,6 +33,7 @@
     "MoveArmorPoseMixin",
     "MoveHandsMixin",
     "MovePoseMixin",
+    "MultiPlayerGameModeMixin",
     "ParrotOnShoulderLayerMixin",
     "PlayerModelMixin",
     "light.ClientLevelMixin",

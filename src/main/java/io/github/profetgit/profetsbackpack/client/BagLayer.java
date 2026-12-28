@@ -32,6 +32,10 @@ public final class BagLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
 
     @Override
     public void submit(PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState state, float yRot, float xRot) {
+        DrawGuard.draw(pose, "the worn bag", () -> onBack(pose, out, light, state, yRot, xRot));
+    }
+
+    private void onBack(PoseStack pose, SubmitNodeCollector out, int light, AvatarRenderState state, float yRot, float xRot) {
         if (state.isInvisible || Minecraft.getInstance().level == null) return;
         if (!(Minecraft.getInstance().level.getEntity(state.id) instanceof Player player)) return;
         ItemStack worn = Bags.worn(player);
@@ -44,8 +48,10 @@ public final class BagLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
         getParentModel().body.translateAndRotate(pose);
         if (carried) CarriedDraw.seat(pose, state.chestEquipment);
         else WornDraw.player(out, pose, player, worn, tier, state.chestEquipment, state.walkAnimationSpeed, state.walkAnimationPos, light, state.outlineColor);
-        perch(out, pose, tier, state, state.parrotOnLeftShoulder, true, light, yRot, xRot);
-        perch(out, pose, tier, state, state.parrotOnRightShoulder, false, light, yRot, xRot);
+        DrawGuard.draw(pose, "the parrots on the bag", () -> {
+            perch(out, pose, tier, state, state.parrotOnLeftShoulder, true, light, yRot, xRot);
+            perch(out, pose, tier, state, state.parrotOnRightShoulder, false, light, yRot, xRot);
+        });
         pose.popPose();
     }
 

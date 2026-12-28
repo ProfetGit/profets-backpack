@@ -1,5 +1,8 @@
 package io.github.profetgit.profetsbackpack.selftest;
 
+//? if >=26.1 {
+import com.mojang.blaze3d.platform.InputConstants;
+//?}
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.util.function.Consumer;
@@ -44,11 +47,35 @@ final class TestCompat {
 //?} else if >=1.21.2 {
 /*        mc.disconnect(new net.minecraft.client.gui.screens.GenericMessageScreen(msg), false);
 *///?} else if >=1.21 {
-/*        mc.disconnect(new net.minecraft.client.gui.screens.GenericMessageScreen(msg));
+/*        if (mc.level != null) mc.level.disconnect();
+        mc.disconnect(new net.minecraft.client.gui.screens.GenericMessageScreen(msg));
 *///?} else {
 /*        mc.level.disconnect();
         mc.clearLevel(new net.minecraft.client.gui.screens.GenericMessageScreen(msg));
 *///?}
+    }
+
+    static void openWorld(Minecraft mc, String name) {
+//? if >=1.21 {
+        mc.createWorldOpenFlows().openWorld(name, () -> {});
+//?} else {
+/*        mc.createWorldOpenFlows().loadLevel(mc.screen, name);
+*///?}
+    }
+
+    /** 26.x asks whether to back up the test world before it opens it a second time: answer no. */
+    static void skipBackup(Minecraft mc) {
+//? if >=26.1 {
+        if (!(mc.gui.screen() instanceof net.minecraft.client.gui.screens.BackupConfirmScreen screen)) return;
+        var skip = net.minecraft.network.chat.Component.translatable("selectWorld.backupJoinSkipButton");
+        for (var child : screen.children()) {
+            if (child instanceof net.minecraft.client.gui.components.Button button && button.getMessage().equals(skip)) {
+                var click = new net.minecraft.client.input.MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0);
+                screen.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(button.getX() + 5, button.getY() + 5, click), false);
+                return;
+            }
+        }
+//?}
     }
 
     static void screenshot(RenderTarget target, Consumer<NativeImage> then) {

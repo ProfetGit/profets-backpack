@@ -575,6 +575,81 @@ final class ExtraScenes {
         s.waitTicks(10).capture("setdown-roll", 1).waitTicks(4)
             .check("setdown: a click on the roll in daytime opens it", mc -> mc.player.containerMenu instanceof BagMenu ? null : "no bag screen")
             .run(mc -> mc.player.closeContainer()).waitTicks(5);
+        offHand(s);
+    }
+
+    /** A real sneaking right-click on the set-down bag with something in one hand, held for longer than a tap. */
+    private static void sneakHold(Script s, net.minecraft.world.item.Item main, net.minecraft.world.item.Item off, boolean film) {
+        s.run(mc -> mc.options.keyShift.setDown(false)).waitTicks(10)
+            .server(server -> {
+                clean(server);
+                Scenarios.command(server, "fill -3 " + Scenarios.ground + " -1 3 " + (Scenarios.ground + 2) + " 5 minecraft:air");
+                Scenarios.command(server, "setblock 0 " + Scenarios.ground + " " + Z
+                    + " profets_backpack:iron_backpack[facing=north]{bag:{id:\"profets_backpack:iron_backpack\",count:1}}");
+                Scenarios.command(server, "tp @p 0.5 " + Scenarios.ground + " 0.5 0 27");
+                ServerPlayer p = Scenarios.sp(server);
+                p.getInventory().setSelectedSlot(0);
+                if (main != Items.AIR) p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(main, 5));
+                p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(off, off == Items.SHIELD || off == Items.AIR ? 1 : 5));
+            }).run(mc -> mc.player.getInventory().setSelectedSlot(0))
+            .run(mc -> mc.options.keyShift.setDown(true)).waitTicks(20)
+            .check("setdown: looking at the bag", mc -> mc.hitResult instanceof BlockHitResult hit && hit.getBlockPos().equals(new BlockPos(0, Scenarios.ground, Z))
+                ? null : "looking at " + mc.hitResult.getLocation());
+        if (film) s.capture("shield-click", 180).waitTicks(12);
+        s.run(mc -> {
+            mc.options.keyUse.setDown(true);
+            net.minecraft.client.KeyMapping.click(mc.options.keyUse.getDefaultKey());
+        }).waitTicks(14);
+    }
+
+    private static void letGo(Script s) {
+        s.run(mc -> mc.options.keyUse.setDown(false)).waitTicks(5)
+            .run(mc -> mc.options.keyShift.setDown(false)).waitTicks(5);
+    }
+
+    /** Bags on the back, in the inventory, on the ground and lying around. */
+    private static int bags(MinecraftServer server) {
+        ServerPlayer p = Scenarios.sp(server);
+        int n = Bags.worn(p).isEmpty() ? 0 : 1;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) if (Bags.isBag(p.getInventory().getItem(i))) n++;
+        n += server.overworld().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(64), e -> Bags.isBag(e.getItem())).size();
+        if (server.overworld().getBlockEntity(new BlockPos(0, Scenarios.ground, Z)) instanceof io.github.profetgit.profetsbackpack.bag.BagBlockEntity) n++;
+        return n;
+    }
+
+    private static int placed(MinecraftServer server, net.minecraft.world.level.block.Block... blocks) {
+        return (int) BlockPos.betweenClosedStream(-3, Scenarios.ground, -1, 3, Scenarios.ground + 2, 5)
+            .filter(pos -> List.of(blocks).contains(server.overworld().getBlockState(pos).getBlock())).count();
+    }
+
+    private static void offHand(Script s) {
+        sneakHold(s, Items.AIR, Items.SHIELD, true);
+        where(s, "shield in the other hand, a sneak click picks the bag up", "worn");
+        s.check("setdown: and the shield is not raised", mc -> !mc.player.isUsingItem() ? null : "using " + mc.player.getUseItem())
+            .server(server -> result = bags(server) + " " + Scenarios.sp(server).isUsingItem())
+            .check("setdown: one bag, and the server sees no shield up", mc -> result.equals("1 false") ? null : result);
+        letGo(s);
+        s.until("capture", 600, mc -> !SelfTest.capturing());
+
+        sneakHold(s, Items.AIR, Items.TORCH, false);
+        where(s, "torches in the other hand, a sneak click picks the bag up", "worn");
+        s.server(server -> result = placed(server, net.minecraft.world.level.block.Blocks.TORCH, net.minecraft.world.level.block.Blocks.WALL_TORCH)
+                + " " + Scenarios.sp(server).getOffhandItem().getCount() + " " + bags(server))
+            .check("setdown: and no torch is placed, not even by holding the button", mc -> result.equals("0 5 1") ? null : "torches placed, held, bags: " + result)
+            .check("setdown: nor on the client", mc -> mc.player.getOffhandItem().getCount() == 5 ? null : "holds " + mc.player.getOffhandItem());
+        letGo(s);
+        s.run(mc -> mc.options.keyUse.setDown(true))
+            .run(mc -> net.minecraft.client.KeyMapping.click(mc.options.keyUse.getDefaultKey())).waitTicks(3)
+            .run(mc -> mc.options.keyUse.setDown(false)).waitTicks(5)
+            .server(server -> result = "" + placed(server, net.minecraft.world.level.block.Blocks.TORCH, net.minecraft.world.level.block.Blocks.WALL_TORCH))
+            .check("setdown: the next click places a torch again", mc -> result.equals("1") ? null : "torches: " + result);
+
+        // a block in the main hand is placed against the bag, as anywhere in the game
+        sneakHold(s, Items.STONE, Items.AIR, false);
+        where(s, "a block in the main hand leaves the bag standing", "down");
+        s.server(server -> result = (placed(server, net.minecraft.world.level.block.Blocks.STONE) > 0) + " " + (Scenarios.sp(server).getMainHandItem().getCount() < 5))
+            .check("setdown: and is placed", mc -> result.equals("true true") ? null : result);
+        letGo(s);
     }
 
     // ------------------------------------------------------------ washing

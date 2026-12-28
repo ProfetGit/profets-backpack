@@ -49,19 +49,22 @@ final class ContentsDraw {
         float floor = big ? 12 : 11, half = big ? 3 : 1, back = -1.8F, front = switch (tier) { case LEATHER -> 1; case IRON -> 2; case NETHERITE -> 4; };
         int n = items.size();
         for (int i = 0; i < n; i++) {
-            ItemStackRenderState item = BagDraw.item(items.get(i));
+            ItemStack stack = items.get(i);
             float side = n == 1 ? 0 : 2.0F * i / (n - 1) - 1, depth = n == 1 ? 0.5F : (float) ROWS[n - 1][i] / (n - 1);
-            // blocks are drawn half as tall as flat things, in the middle: higher than this and they float over the rim
-            float up = (item.usesBlockLight() ? 1.5F - depth * 0.5F : (1 - depth) * STEP_UP) - SINK * (1 - rise);
-            pose.pushPose();
-            pose.translate(-side * half / 16, -(floor + up) / 16, (back + (front - back) * depth) / 16);
-            // upright while it slides past the rim, leaning out once it is up
-            pose.rotateDegrees(Axis.ZP, 180 - side * FAN * rise);
-            pose.translate(0.0F, 8 * SCALE / 16, 0.0F);
-            pose.rotateDegrees(Axis.YP, 180);
-            pose.scale(SCALE, SCALE, SCALE);
-            item.submit(pose, out, light, OverlayTexture.NO_OVERLAY, 0);
-            pose.popPose();
+            DrawGuard.draw(pose, "an item in the set-down bag", () -> {
+                ItemStackRenderState item = BagDraw.item(stack);
+                // blocks are drawn half as tall as flat things, in the middle: higher than this and they float over the rim
+                float up = (item.usesBlockLight() ? 1.5F - depth * 0.5F : (1 - depth) * STEP_UP) - SINK * (1 - rise);
+                pose.pushPose();
+                pose.translate(-side * half / 16, -(floor + up) / 16, (back + (front - back) * depth) / 16);
+                // upright while it slides past the rim, leaning out once it is up
+                pose.rotateDegrees(Axis.ZP, 180 - side * FAN * rise);
+                pose.translate(0.0F, 8 * SCALE / 16, 0.0F);
+                pose.rotateDegrees(Axis.YP, 180);
+                pose.scale(SCALE, SCALE, SCALE);
+                item.submit(pose, out, light, OverlayTexture.NO_OVERLAY, 0);
+                pose.popPose();
+            });
         }
     }
 }

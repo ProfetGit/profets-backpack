@@ -20,6 +20,8 @@ import org.slf4j.LoggerFactory;
 public final class ProfetsBackpackClient {
     public static final Logger LOG = LoggerFactory.getLogger("Profet's Backpack");
     public static KeyMapping open, swapTool;
+    /** A sneaking click went to a set-down bag: until the button is let go it does nothing else, or what the other hand holds would be used where the bag stood. */
+    public static boolean useSpent;
 
     private ProfetsBackpackClient() {}
 

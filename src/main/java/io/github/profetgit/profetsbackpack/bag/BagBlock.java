@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.network.chat.Component;
 //? if >=26.1 {
@@ -126,6 +127,15 @@ public final class BagBlock extends AbstractBedBlock implements EntityBlock {
 
     public Tier tier() {
         return tier;
+    }
+
+    /**
+     * The game gives a sneaking click to what the hands hold, either hand, instead of to the block.
+     * With the main hand empty it is meant for a bag all the same.
+     */
+    public static boolean takesClick(Player player, InteractionHand hand, BlockHitResult hit) {
+        return hand == InteractionHand.MAIN_HAND && player.getMainHandItem().isEmpty()
+            && player.level().getBlockState(hit.getBlockPos()).getBlock() instanceof BagBlock;
     }
 
     @Override

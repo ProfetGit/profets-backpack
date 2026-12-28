@@ -19,6 +19,10 @@ public final class StandBagLayer extends RenderLayer<ArmorStandRenderState, Armo
 
     @Override
     public void submit(PoseStack pose, SubmitNodeCollector out, int light, ArmorStandRenderState state, float yRot, float xRot) {
+        DrawGuard.draw(pose, "the bag on an armour stand", () -> onStand(pose, out, light, state));
+    }
+
+    private void onStand(PoseStack pose, SubmitNodeCollector out, int light, ArmorStandRenderState state) {
         // an invisible stand still shows what it wears, like its armour
         ItemStack worn = ((DrawnState) state).profets_backpack$bag();
         if (!(worn.getItem() instanceof BagItem item)) return;

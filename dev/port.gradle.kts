@@ -50,7 +50,7 @@ val oldest = !atLeast(1, 21)
 val oldestMixins = mapOf("mixins" to listOf("FriendlyByteBufMixin", "SimpleContainerAccessor"), "client" to listOf("AbstractContainerScreenMixin"))
 if (!oldest) left += oldestMixins.values.flatten().map { "**/mixin/old/$it.java" } + "**/profetsbackpack/old/net/**"
 if (old) left += listOf("ExtraScenes", "FilmScenes", "GadgetScenes", "MoveScenes", "PackScenes", "Scenarios", "SortScene").map { "**/selftest/$it.java" }
-else left += listOf("**/selftest/OldScenarios.java", "**/selftest/CreateScene.java")
+else left += listOf("**/selftest/OldScenarios.java", "**/selftest/DrawFail.java", "**/selftest/CreateScene.java")
 
 if (!newest) left += "**/ShaderPatcherTest.java"
 val support = atLeast(26, 3) && !newest

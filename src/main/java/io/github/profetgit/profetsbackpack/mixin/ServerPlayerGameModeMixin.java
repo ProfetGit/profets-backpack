@@ -1,6 +1,8 @@
 package io.github.profetgit.profetsbackpack.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import io.github.profetgit.profetsbackpack.bag.BagBlock;
 import io.github.profetgit.profetsbackpack.bag.Carry;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerPlayerGameMode;
@@ -18,5 +20,10 @@ public abstract class ServerPlayerGameModeMixin {
     @ModifyReturnValue(method = "useItemOn", at = @At("RETURN"))
     private InteractionResult profets_backpack$setDown(InteractionResult result, ServerPlayer player, Level level, ItemStack stack, InteractionHand hand, BlockHitResult hit) {
         return result == InteractionResult.PASS && Carry.setDown(player, hand, hit) ? InteractionResult.SUCCESS_SERVER : result;
+    }
+
+    @ModifyExpressionValue(method = "useItemOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;isSecondaryUseActive()Z"))
+    private boolean profets_backpack$reachBag(boolean sneaking, ServerPlayer player, Level level, ItemStack stack, InteractionHand hand, BlockHitResult hit) {
+        return sneaking && !BagBlock.takesClick(player, hand, hit);
     }
 }

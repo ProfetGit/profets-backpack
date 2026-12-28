@@ -15,7 +15,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 /*import net.minecraft.nbt.CompoundTag;
 *///?}
 
-/** The back slot of {@link OwnBackStore}, saved with whoever has it. Stays empty where the loader keeps it itself. */
+/** The back slot of {@link OwnBackStore}, saved with whoever has it. On a Fabric server it stays empty: the attachment has the bag. */
 @Mixin(LivingEntity.class)
 abstract class LivingEntityBackMixin implements OwnBackStore.Wearer {
     @Unique private static final String profets_backpack$KEY = "profets_backpack:back";

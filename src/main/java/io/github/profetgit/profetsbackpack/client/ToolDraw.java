@@ -44,7 +44,10 @@ final class ToolDraw {
     }
 
     static void draw(SubmitNodeCollector out, PoseStack pose, Tier tier, RenderType type, ItemStack tool, int light, int outline) {
-        if (tool.isEmpty()) return;
+        if (!tool.isEmpty()) DrawGuard.draw(pose, "the strapped tool", () -> strap(out, pose, tier, type, tool, light, outline));
+    }
+
+    private static void strap(SubmitNodeCollector out, PoseStack pose, Tier tier, RenderType type, ItemStack tool, int light, int outline) {
         float side = -tier.dims.x1;
         boolean sword = tool.is(ItemTags.SWORDS);
         boolean beside = tool.is(ItemTags.PICKAXES) || tool.is(ItemTags.AXES) || tool.is(ItemTags.SHOVELS) || tool.is(ItemTags.HOES);

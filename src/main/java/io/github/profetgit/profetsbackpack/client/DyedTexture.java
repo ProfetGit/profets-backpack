@@ -55,6 +55,8 @@ final class DyedTexture extends TextureProvider2d {
             PaletteMapping mapping = PaletteMapping.create(load(manager, key), load(manager, palette));
             NativeImage dyed = plain.image().mappedCopy(mapping);
             return new TextureContents(dyed, plain.metadata());
+        } catch (RuntimeException e) {
+            throw new IOException(e);
         } finally {
             plain.close();
         }
@@ -106,6 +108,8 @@ final class DyedTexture extends AbstractTexture {
             }
             TextureUtil.prepareImage(getId(), image.getWidth(), image.getHeight());
             image.upload(0, 0, 0, false);
+        } catch (RuntimeException e) {
+            throw new IOException(e);
         }
     }
 

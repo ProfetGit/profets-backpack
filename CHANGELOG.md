@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.15.7
+For Minecraft 26.4.1, 1.21.1 and 1.20.1.
+- On Fabric 1.21.1 and newer, update the game and the server together. With only one of them updated, a worn backpack does not show and cannot be opened.
+- Fixed "Invalid player data" locking players out of Fabric servers that run Polymer.
+- A set-down backpack can now be taken up with sneak and right-click while you hold a shield, torch or anything else in your other hand (your main hand has to be empty).
+- If another mod stops the backpack from being drawn, you now get a missing or half-drawn bag and a line in the log, instead of an empty inventory screen or a crash.
+- With a first-person body mod, such as First-person Model, setting the backpack down and taking it up no longer shows a second bag and pair of arms.
+
 ## 1.15.3
 - New server setting: one backpack per player. Set `oneBackpack` to true in `config/profets_backpack_server.json` and a player in survival or adventure can only have one, on the back or in the inventory. A second one stays on the ground, or drops at your feet with everything still inside. Off unless you turn it on.
 - With Punchy, your hand now holds a backpack at its side in first person, big enough to see all of it, with the lantern clear of your hand and swinging as you move and look around. It also has its own motions for drawing, using and holding it, and it stays in your hand while you sprint (needs Punchy 3.2 or newer). Tried on Minecraft 26.3 with Fabric.

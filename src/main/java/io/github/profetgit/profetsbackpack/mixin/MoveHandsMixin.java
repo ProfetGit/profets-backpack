@@ -3,6 +3,7 @@ package io.github.profetgit.profetsbackpack.mixin;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.PoseStack;
+import io.github.profetgit.profetsbackpack.client.DrawGuard;
 import io.github.profetgit.profetsbackpack.client.moves.FirstPerson;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -28,6 +29,6 @@ abstract class MoveHandsMixin {
             pose.popPose();
             state.handRenderSelection = shown;
         }
-        FirstPerson.draw(pose, out, player, state, partial);
+        DrawGuard.draw(pose, "the bag in your hands", () -> FirstPerson.draw(pose, out, player, state, partial));
     }
 }

@@ -16,6 +16,7 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -60,8 +61,10 @@ final class OldScenarios {
         if (all || only.contains("craft")) craft(s);
         if (all || only.contains("stand")) stand(s);
         if (all || only.contains("bedroll")) bedroll(s);
+        if (all || only.contains("drawfail")) drawFail(s);
         if (all || only.contains("ui")) ui(s);
         if (all || only.contains("death")) death(s);
+        if (all || only.contains("rejoin")) RejoinScene.rejoin(s);
         if (all || only.contains("glow")) glow(s);
         if (all || only.contains("mine")) night(s, () -> MineScene.mine(s, () -> ground, OldScenarios::command));
         if (only.contains("create")) night(s, () -> CreateScene.play(s, () -> ground, OldScenarios::command));
@@ -311,6 +314,60 @@ final class OldScenarios {
         s.server(server -> command(server, "summon tnt 0.5 " + ground + " 1.5")).waitTicks(110);
         same(s, "after TNT");
         s.capture("dropped", 1).waitTicks(5);
+        offHand(s);
+    }
+
+    /** A real sneaking right-click on a set-down bag with something in one hand, held for longer than a tap. */
+    private static void sneakHold(Script s, Item main, Item off) {
+        sneak(s, false);
+        fresh(s);
+        wearFromHand(s);
+        s.run(mc -> mc.player.setXRot(40)).waitTicks(5);
+        sneak(s, true);
+        openKey(s);
+        sneak(s, false);
+        s.waitTicks(20).server(server -> {
+            placed = new BlockPos(0, ground, 1);
+            command(server, "tp @p 0.5 " + ground + " -0.5 0 27");
+            ServerPlayer p = sp(server);
+            p.getInventory().clearContent();
+            p.getInventory().selected = 0;
+            if (main != Items.AIR) p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(main, 5));
+            p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(off, off == Items.SHIELD || off == Items.AIR ? 1 : 5));
+        }).run(mc -> mc.player.getInventory().selected = 0);
+        sneak(s, true);
+        s.waitTicks(10).check("looking at the bag", mc -> mc.hitResult instanceof BlockHitResult hit && hit.getBlockPos().equals(placed)
+            ? null : "looking at " + mc.hitResult.getLocation())
+            .run(mc -> {
+                mc.options.keyUse.setDown(true);
+                KeyMapping.click(mc.options.keyUse.getDefaultKey());
+            }).waitTicks(14);
+    }
+
+    private static void letGo(Script s) {
+        s.run(mc -> mc.options.keyUse.setDown(false)).waitTicks(5);
+        sneak(s, false);
+    }
+
+    private static int torches(MinecraftServer server) {
+        return (int) BlockPos.betweenClosedStream(-3, ground, -2, 3, ground + 2, 4)
+            .filter(pos -> server.overworld().getBlockState(pos).is(Blocks.TORCH) || server.overworld().getBlockState(pos).is(Blocks.WALL_TORCH)).count();
+    }
+
+    private static void offHand(Script s) {
+        sneakHold(s, Items.AIR, Items.SHIELD);
+        s.check("shield in the other hand picks the bag up", mc -> worn(mc) && mc.level.getBlockState(placed).isAir() ? null : "worn " + worn(mc))
+            .check("and the shield is not raised", mc -> !mc.player.isUsingItem() ? null : "using " + mc.player.getUseItem());
+        check(s, "the server sees no shield up", "false", server -> sp(server).isUsingItem());
+        letGo(s);
+        sneakHold(s, Items.AIR, Items.TORCH);
+        s.check("torches in the other hand: the bag is picked up", mc -> worn(mc) && mc.level.getBlockState(placed).isAir() ? null : "worn " + worn(mc));
+        check(s, "no torch placed, none used", "0 5", server -> torches(server) + " " + sp(server).getOffhandItem().getCount());
+        letGo(s);
+        sneakHold(s, Items.STONE, Items.AIR);
+        s.check("a block in the main hand leaves the bag standing", mc -> !worn(mc) && !mc.level.getBlockState(placed).isAir() ? null : "worn " + worn(mc));
+        check(s, "and is placed", "true", server -> sp(server).getMainHandItem().getCount() < 5);
+        letGo(s);
     }
 
     private static void lantern(Script s) {
@@ -415,6 +472,60 @@ final class OldScenarios {
         kill(s);
         same(s, "other slot: death");
         s.check("other slot: back empty after death", mc -> !worn(mc) ? null : "still worn");
+    }
+
+    /** A bag whose drawing throws, swallowed further out as another mod might: the inventory and the world stay whole. */
+    private static void drawFail(Script s) {
+        fresh(s);
+        wearFromHand(s);
+        look(s, "drawfail-real");
+        s.server(server -> {
+            clean(server);
+            Bags.put(sp(server), shining(true));
+            sp(server).getInventory().setItem(0, new ItemStack(Items.DIAMOND, 5));
+            sp(server).getInventory().setItem(8, new ItemStack(Items.APPLE, 3));
+        }).waitTicks(20);
+        look(s, "drawfail-own-slot");
+        s.run(DrawFail::install);
+        broken(s, "bag", "textures/entity/iron", true);
+        broken(s, "lantern", "lantern_chain", true);
+        broken(s, "tool", "atlas/blocks", false);
+        s.run(mc -> DrawFail.fault = null).check("drawfail: armour stand, item and set-down bag leave the pose as found", DrawFail::others);
+    }
+
+    private static ItemStack shining(boolean lantern) {
+        ItemStack bag = bag(Tier.IRON);
+        if (lantern) Bags.LANTERN.set(bag, List.of(new ItemStack(Items.LANTERN)));
+        Bags.TOOL.set(bag, List.of(new ItemStack(Items.IRON_PICKAXE)));
+        return bag;
+    }
+
+    /** The inventory, then the wearer from behind. */
+    private static void look(Script s, String name) {
+        s.run(mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player))).waitTicks(10)
+            .capture(name + "-inventory", 1).waitTicks(4);
+        frames(s);
+        s.run(mc -> mc.setScreen(null)).waitTicks(4)
+            .run(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK)).waitTicks(20)
+            .capture(name + "-world", 1).waitTicks(4)
+            .run(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        frames(s);
+    }
+
+    private static void broken(Script s, String what, String type, boolean lantern) {
+        s.server(server -> Bags.put(sp(server), shining(lantern))).waitTicks(20).run(mc -> DrawFail.start(type));
+        s.run(mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player))).waitTicks(10)
+            .capture("drawfail-" + what + "-inventory", 1).waitTicks(4);
+        frames(s);
+        s.check("drawfail " + what + ": the fault happened", mc -> DrawFail.thrown > 0 ? null : "nothing thrown")
+            .check("drawfail " + what + ": pose as found after the inventory portrait", mc -> !DrawFail.leaked ? null : "pose left behind")
+            .run(mc -> mc.setScreen(null)).waitTicks(4)
+            .run(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK)).waitTicks(20)
+            .capture("drawfail-" + what + "-world", 1).waitTicks(4)
+            .check("drawfail " + what + ": third person goes on", mc -> !DrawFail.leaked ? null : "pose left behind");
+        if (!what.equals("bag")) s.check("drawfail " + what + ": the rest of the bag is still drawn", mc -> DrawFail.after > 0 ? null : "nothing drawn after the fault");
+        s.run(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        frames(s);
     }
 
     private static void hopper(Script s) {

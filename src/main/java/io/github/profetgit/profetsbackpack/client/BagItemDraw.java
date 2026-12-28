@@ -29,6 +29,10 @@ public final class BagItemDraw {
     }
 
     public static void draw(SubmitNodeCollector out, PoseStack pose, Tier tier, ItemStack bag, Player holder, int light, int outline) {
+        DrawGuard.draw(pose, "the bag as an item", () -> whole(out, pose, tier, bag, holder, light, outline));
+    }
+
+    private static void whole(SubmitNodeCollector out, PoseStack pose, Tier tier, ItemStack bag, Player holder, int light, int outline) {
         BagDims d = tier.dims;
         RenderType type = BagDraw.type(tier, Bags.color(bag));
         ItemStack lantern = Bags.lantern(bag);

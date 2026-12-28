@@ -11,8 +11,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
-/** The back slot without Fabric's attachments: a field on every living thing ({@code LivingEntityBackMixin}) and a message of our own. */
-public final class OwnBackStore implements BackStore {
+/**
+ * The back slot: a field on every living thing ({@code LivingEntityBackMixin}) and a message of our own. Fabric 1.21 and
+ * newer keeps the server's side in an attachment instead, and uses the field on the client only.
+ */
+public class OwnBackStore implements BackStore {
     /** What the mixin adds to a living thing. */
     public interface Wearer {
         ItemStack profets_backpack$back();
@@ -32,11 +35,15 @@ public final class OwnBackStore implements BackStore {
 
     @Override
     public void set(LivingEntity wearer, ItemStack bag) {
-        ((Wearer) wearer).profets_backpack$back(bag);
+        keep(wearer, bag);
         if (!(wearer.level() instanceof ServerLevel level)) return;
         BackPayload payload = new BackPayload(wearer.getId(), bag.copy());
         // everyone in the world: a client that doesn't know the wearer ignores it, one that is about to is told again then
         for (ServerPlayer viewer : level.players()) Platform.get().toPlayer(viewer, payload);
+    }
+
+    protected void keep(LivingEntity wearer, ItemStack bag) {
+        ((Wearer) wearer).profets_backpack$back(bag);
     }
 
     /** Someone starts to see an entity. */

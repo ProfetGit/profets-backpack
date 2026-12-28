@@ -6,7 +6,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.item.ItemStack;
 
-/** What someone has on their back, where the loader has no way of its own to tell ({@link OwnBackStore}). */
+/** What someone has on their back ({@link OwnBackStore}). */
 public record BackPayload(int entity, ItemStack bag) implements CustomPacketPayload {
     public static final Type<BackPayload> TYPE = new Type<>(ProfetsBackpack.id("back"));
     public static final StreamCodec<RegistryFriendlyByteBuf, BackPayload> CODEC = StreamCodec.of((buf, value) -> {

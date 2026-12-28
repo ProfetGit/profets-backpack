@@ -168,7 +168,7 @@ public final class Bags {
         return best;
     }
 
-    /** A bag stack changed in place: tell the clients who see it worn (the attachment only syncs when set). */
+    /** A bag stack changed in place: tell the clients who see it worn (they have a copy of their own). */
     public static void resync(Player player, ItemStack worn) {
         if (worn.isEmpty() || player.level().isClientSide()) return;
         if (Platform.get().back().get(player) == worn) put(player, worn);

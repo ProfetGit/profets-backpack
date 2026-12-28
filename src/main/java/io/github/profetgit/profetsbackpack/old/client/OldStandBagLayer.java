@@ -3,6 +3,7 @@ package io.github.profetgit.profetsbackpack.old.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.profetgit.profetsbackpack.bag.BagItem;
 import io.github.profetgit.profetsbackpack.bag.Bags;
+import io.github.profetgit.profetsbackpack.client.DrawGuard;
 import io.github.profetgit.profetsbackpack.client.WornDraw;
 import net.minecraft.client.model.ArmorStandArmorModel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -21,6 +22,10 @@ public final class OldStandBagLayer extends RenderLayer<ArmorStand, ArmorStandAr
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, ArmorStand stand, float walkPos, float walkSpeed,
                        float partial, float age, float headYaw, float headPitch) {
+        DrawGuard.draw(pose, "the bag on an armour stand", () -> onStand(pose, buffers, light, stand));
+    }
+
+    private void onStand(PoseStack pose, MultiBufferSource buffers, int light, ArmorStand stand) {
         ItemStack worn = Bags.worn(stand);
         if (!(worn.getItem() instanceof BagItem item)) return;
         pose.pushPose();

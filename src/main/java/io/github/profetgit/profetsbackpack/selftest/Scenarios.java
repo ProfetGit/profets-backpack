@@ -94,6 +94,7 @@ final class Scenarios {
         if (only.contains("setdown")) ExtraScenes.setdown(s);
         if (only.contains("wash")) ExtraScenes.wash(s);
         if (only.contains("owner")) ExtraScenes.owner(s);
+        if (only.contains("rejoin")) RejoinScene.rejoin(s);
         return s;
     }
 

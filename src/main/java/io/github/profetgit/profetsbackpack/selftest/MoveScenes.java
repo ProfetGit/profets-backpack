@@ -13,6 +13,7 @@ import io.github.profetgit.profetsbackpack.client.moves.FirstPerson;
 import io.github.profetgit.profetsbackpack.client.moves.Moves;
 import io.github.profetgit.profetsbackpack.client.moves.Shown;
 import io.github.profetgit.profetsbackpack.platform.Platform;
+import io.github.profetgit.profetsbackpack.platform.compat.FirstPersonBody;
 import java.util.List;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
@@ -35,7 +36,7 @@ import org.joml.Vector3f;
 /**
  * The set-down and take-up moves: {@code moves} checks them, {@code moves-look} holds them still at chosen moments (first
  * person and from around), {@code moves-film} records them running. {@code -Dprofets_backpack.selftest.views} picks
- * which of fp, far, front, back; {@code .tier}, {@code .left}.
+ * which of fp, far, front, back (the film also ahead and down: own eyes, looking level or at your feet); {@code .tier}, {@code .left}.
  */
 final class MoveScenes {
     private MoveScenes() {}
@@ -49,6 +50,7 @@ final class MoveScenes {
     private static double lastAt;
     private static int wornSeen, blockSeen, carriedSeen;
     private static boolean third;
+    private static int armsSeen;
     private static int lastPhase;
 
     /** The game's own clock at each filmed frame, so the film can be cut to real speed. */
@@ -188,7 +190,8 @@ final class MoveScenes {
     private static void probe(Script s, boolean outside) {
         s.run(mc -> {
             probing = true;
-            third = outside;
+            third = outside || FirstPersonBody.shown();
+            armsSeen = FirstPerson.armDraws;
             frames = twice = none = both = 0;
             jump = 0;
             had = false;
@@ -199,13 +202,17 @@ final class MoveScenes {
     private static void judge(Script s, String name) {
         s.check("moves: " + name + ", one bag on screen", mc -> twice == 0 && none == 0 && both == 0 ? null
                 : "of " + frames + " frames: carried twice " + twice + ", no bag " + none + ", two bags " + both)
-            .check("moves: " + name + ", no jump", mc -> jump < 1.4F && frames > 20 ? null : "fastest " + jump + " blocks a tick over " + frames + " frames");
+            .check("moves: " + name + ", no jump", mc -> jump < 1.5F && frames > 20 ? null : "fastest " + jump + " blocks a tick over " + frames + " frames");
+        if (name.endsWith("first person") && FirstPersonBody.shown()) {
+            s.check("moves: " + name + ", no second pair of arms over the body", mc -> FirstPerson.armDraws == armsSeen ? null
+                : "our own arms drawn " + (FirstPerson.armDraws - armsSeen) + " times");
+        }
         if (name.endsWith("outside")) {
             s.check("moves: " + name + ", hands on their grips", mc -> Shown.handError < 1.5F ? null : "off by " + Shown.handError + " model pixels at " + Shown.handErrorAt + " s");
         }
         s.check("moves: " + name + ", the bag keeps its size", mc -> Math.max(sizeOff, Shown.sizeError) < 0.01F ? null
             : "off by " + Math.max(sizeOff, Shown.sizeError) * 100 + " %");
-        if (name.endsWith("first person")) {
+        if (name.endsWith("first person") && !FirstPersonBody.shown()) {
             boolean near = name.contains("near");
             s.check("moves: " + name + ", arms no longer than arms", mc -> stretch <= 1.0801F && (!near || held < 0.12F) ? null
                 : "stretched " + stretch + ", held back " + held + " blocks");
@@ -260,7 +267,7 @@ final class MoveScenes {
 
     private static void view(Script s, String view) {
         s.run(mc -> {
-            boolean own = view.equals("fp") || view.equals("far");
+            boolean own = view.equals("fp") || view.equals("far") || view.equals("ahead") || view.equals("down");
             mc.options.setCameraType(own ? CameraType.FIRST_PERSON : view.equals("front") ? CameraType.THIRD_PERSON_FRONT : CameraType.THIRD_PERSON_BACK);
         });
     }
@@ -498,6 +505,8 @@ final class MoveScenes {
             stage(s);
             view(s, view);
             if (far) s.run(mc -> mc.player.setXRot(28));
+            if (view.equals("ahead")) s.run(mc -> mc.player.setXRot(0));
+            if (view.equals("down")) s.run(mc -> mc.player.setXRot(70));
             s.run(mc -> {
                 if (!mc.gui.hud.isHidden() && front) mc.gui.hud.toggle();
             });

@@ -76,6 +76,11 @@ final class LanternDraw {
      */
     static void draw(SubmitNodeCollector out, PoseStack pose, ItemStack lantern, float a1, float b1, float a2, float b2,
                      int light, int outline) {
+        DrawGuard.draw(pose, "the hung lantern", () -> hang(out, pose, lantern, a1, b1, a2, b2, light, outline));
+    }
+
+    private static void hang(SubmitNodeCollector out, PoseStack pose, ItemStack lantern, float a1, float b1, float a2, float b2,
+                     int light, int outline) {
         pose.pushPose();
         pose.rotate(Axis.ZP, b1);
         pose.rotate(Axis.XP, a1);

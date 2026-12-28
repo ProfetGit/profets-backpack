@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import io.github.profetgit.profetsbackpack.client.CarriedDraw;
 import io.github.profetgit.profetsbackpack.client.StrapDraw;
 import io.github.profetgit.profetsbackpack.platform.Platform;
+import io.github.profetgit.profetsbackpack.platform.compat.FirstPersonBody;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -24,7 +25,8 @@ import org.joml.Vector3f;
 
 /**
  * A move seen through the player's own eyes. An empty hand of the game's becomes ours where it is and goes back there; hands
- * with something in them, or animated by another mod, sink and come back.
+ * with something in them, or animated by another mod, sink and come back. Where another mod shows your own body, the move
+ * is the body's alone: nothing is drawn over the view and the game's hands only sink.
  */
 public final class FirstPerson {
     private static final float HAND = 9 / 16.0F;
@@ -35,6 +37,8 @@ public final class FirstPerson {
     public static final Vector3f lastCarried = new Vector3f();
     /** Tests: how far a hand was held back from where it is keyed; how much an arm was stretched; how big the bag was drawn. */
     public static float held, stretch, size;
+    /** Tests: how often an arm of ours was drawn over the view. */
+    public static int armDraws;
     private static long drawn = -1;
 
     private FirstPerson() {}
@@ -51,7 +55,7 @@ public final class FirstPerson {
 
     /** The game's own empty hand is drawn by us for as long as the move lasts. */
     public static boolean ours(PlayerRenderState player, FirstPersonHandsAndItemsRenderState hands) {
-        return !ANIMATED && move() != null && player.avatarRenderState != null && !player.avatarRenderState.isInvisible
+        return !ANIMATED && !FirstPersonBody.shown() && move() != null && player.avatarRenderState != null && !player.avatarRenderState.isInvisible
             && hands.mainHandItem.isEmpty() && hands.handRenderSelection != null && hands.handRenderSelection.renderMainHand;
     }
 
@@ -64,7 +68,7 @@ public final class FirstPerson {
         Move move = move();
         AvatarRenderState state = player.avatarRenderState;
         // a shader pack has the hands drawn more than once a frame
-        if (move == null || state == null || drawn == Moves.frameNumber()) return;
+        if (move == null || state == null || drawn == Moves.frameNumber() || FirstPersonBody.shown()) return;
         drawn = Moves.frameNumber();
         Minecraft mc = Minecraft.getInstance();
         Camera camera = mc.gameRenderer.mainCamera();
@@ -202,6 +206,7 @@ public final class FirstPerson {
             .translate(-handX(state, side), -HAND, 0)
             .rotateZ(-0.1F * side)
             .translate(5 * side / 16.0F, -2 / 16.0F, 0);
+        armDraws++;
         pose.pushPose();
         pose.mulPose(at);
         var skin = state.skin.body().texturePath();
