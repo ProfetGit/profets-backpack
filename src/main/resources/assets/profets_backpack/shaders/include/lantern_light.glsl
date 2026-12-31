@@ -3,8 +3,8 @@
 
 // The light of worn lanterns, in the vertex stage of the terrain shaders: it raises the block light a corner already has,
 // and the one lightmap lookup the shader does anyway turns that into brightness. The including shader defines PB_LEVEL
-// (how its lightmap coordinate counts levels: scale, offset) and PB_SAMPLE (its lookup). Positions are relative to the
-// camera. client/light/LightBuffers writes the block, client/light/LightMap the map.
+// (how its lightmap coordinate counts levels: scale, offset) and, for pb_lightmap, PB_SAMPLE (its lookup). Positions are
+// relative to the camera. client/light/LightBuffers writes the block, client/light/LightMap the map.
 
 #ifndef OIT_ALPHA_ONLY
 
@@ -41,12 +41,20 @@ float pb_map(vec3 pos) {
     return weight > 0.0 ? sum / weight : 0.0;
 }
 
-vec4 pb_lightmap(vec3 pos, vec2 uv) {
-    if (pbMeta.x == 0 && pbCamera.w <= 0.0) return PB_SAMPLE(uv);
+/** The lightmap coordinate of a corner with the lanterns' light in it. */
+vec2 pb_raise(vec3 pos, vec2 uv) {
+    if (pbMeta.x == 0 && pbCamera.w <= 0.0) return uv;
     float level = pbCamera.w > 0.0 ? pb_map(pos) : 0.0;
     for (int n = 0; n < pbMeta.x; n++) level = max(level, pbLantern[n].w - max(distance(pos, pbLantern[n].xyz) - 0.25, 0.0));
-    return PB_SAMPLE(vec2(max(uv.x, level * PB_LEVEL.x + PB_LEVEL.y), uv.y));
+    return vec2(max(uv.x, level * PB_LEVEL.x + PB_LEVEL.y), uv.y);
 }
+
+#ifdef PB_SAMPLE
+vec4 pb_lightmap(vec3 pos, vec2 uv) {
+    vec2 raised = pb_raise(pos, uv);
+    return PB_SAMPLE(raised);
+}
+#endif
 
 #endif
 #endif

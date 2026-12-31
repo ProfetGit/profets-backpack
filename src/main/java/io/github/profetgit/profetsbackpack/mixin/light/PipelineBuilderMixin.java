@@ -2,6 +2,7 @@ package io.github.profetgit.profetsbackpack.mixin.light;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.pipeline.PipelineBuilder;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.ShaderSource;
@@ -11,6 +12,9 @@ import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 //?}
 import io.github.profetgit.profetsbackpack.client.light.ShaderPatcher;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Every pipeline compile ends here: vanilla's own terrain pipelines from ShaderManager's resource reload (they never go
@@ -31,4 +35,9 @@ public abstract class PipelineBuilderMixin {
         return ShaderPatcher.compile(pipeline, source, s -> original.call(pipeline, s, executor));
     }
 *///?}
+
+    @Inject(method = "generateBackendCreateInfo", at = @At("RETURN"))
+    private void profets_backpack$failed(CallbackInfoReturnable<?> cir, @Local(argsOnly = true) ShaderSource source) {
+        if (cir.getReturnValue() == null) ShaderPatcher.failed(source);
+    }
 }

@@ -19,24 +19,32 @@ import net.minecraft.resources.Identifier;
 public final class ShaderPatcher {
     private static final String MAIN = "void main()";
 
-    /** What a vertex shader does to light a corner, the same with our light in it, and how it counts and looks up light. */
-    private record Patch(String lit, String patched, String level, String sample) {}
+    /**
+     * The line that lights a corner, what goes before and after it, how its coordinate counts light levels, and what the
+     * shader needs besides. The line itself stays as it is: other mods (Decocraft) look for it after us and change only
+     * the fragment shader when it is gone, which then fits no vertex shader.
+     */
+    private record Patch(String lit, String before, String after, String level, String extra) {}
 
     private static final Map<Identifier, Patch> PATCHES = Map.of(
         Identifier.withDefaultNamespace("core/terrain"), new Patch(
 //? if >=26.4 {
             "vertexColor = vertexData.color * sample_lightmap(Sampler2, vertexData.UV2);",
-            "vertexColor = vertexData.color * pb_lightmap(pos, vertexData.UV2);",
-            "vec2(16.0 / 255.0, 0.0)", "sample_lightmap(Sampler2, uv)"),
+            "vertexData.UV2 = pb_raise(pos, vertexData.UV2);\n", "", "vec2(16.0 / 255.0, 0.0)", ""),
 //?} else {
 /*            "vertexColor = Color * sample_lightmap(Sampler2, UV2);",
-            "vertexColor = Color * pb_lightmap(pos, vec2(UV2) / 256.0 + vec2(0.5 / 16.0));",
-            "vec2(16.0 / 256.0, 0.5 / 16.0)", "texture(Sampler2, clamp(uv, vec2(0.5 / 16.0), vec2(15.5 / 16.0)))"),
+            "vec2 pb_uv = pb_raise(pos, vec2(UV2));\n#define UV2 pb_uv\n", "\n#undef UV2\n", "vec2(16.0, 0.0)", """
+            #ifndef OIT_ALPHA_ONLY
+            vec4 sample_lightmap(sampler2D lightMap, vec2 uv) {
+                return texture(lightMap, clamp(uv / 256.0 + 0.5 / 16.0, vec2(0.5 / 16.0), vec2(15.5 / 16.0)));
+            }
+            #endif
+            """),
 *///?}
         Identifier.fromNamespaceAndPath("sodium", "blocks/block_layer_opaque"), new Patch(
             "v_Color = _vert_color * texture(u_LightTex, _vert_tex_light_coord);",
-            "v_Color = _vert_color * pb_lightmap(position, _vert_tex_light_coord);",
-            "vec2(16.0 / 256.0, 8.0 / 256.0)", "texture(u_LightTex, uv)"));
+            "_vert_tex_light_coord = pb_raise(position, _vert_tex_light_coord);\n", "",
+            "vec2(16.0 / 256.0, 8.0 / 256.0)", ""));
 
     /** Shaders compiled with the light in, and the ones given up on. Filled from the compile threads. */
     public static final Set<String> PATCHED = ConcurrentHashMap.newKeySet();
@@ -64,7 +72,7 @@ public final class ShaderPatcher {
         if (!wants(shader) || SKIPPED.contains(shader.toString())) return compiler.apply(source);
         Patching patching = new Patching(source);
         CompiledRenderPipeline.Pending pending = compiler.apply(patching);
-        if (!patching.missed && pending != CompiledRenderPipeline.Pending.NULL) {
+        if (!patching.missed && !patching.failed && pending != CompiledRenderPipeline.Pending.NULL) {
             PATCHED.add(shader.toString());
             return pending;
         }
@@ -80,7 +88,7 @@ public final class ShaderPatcher {
         if (!wants(shader) || SKIPPED.contains(shader.toString())) return compiler.apply(source);
         Patching patching = new Patching(source);
         return compiler.apply(patching).thenCompose(pending -> {
-            if (!patching.missed && pending != CompiledRenderPipeline.Pending.NULL) {
+            if (!patching.missed && !patching.failed && pending != CompiledRenderPipeline.Pending.NULL) {
                 PATCHED.add(shader.toString());
                 return java.util.concurrent.CompletableFuture.completedFuture(pending);
             }
@@ -92,14 +100,18 @@ public final class ShaderPatcher {
     }
 *///?}
 
+    /** This source did not compile. */
+    public static void failed(ShaderSource source) {
+        if (source instanceof Patching patching) patching.failed = true;
+    }
+
     static String vertex(String text, Patch p) {
         if (!once(text, MAIN) || !once(text, p.lit)) return null;
         return text.replace(MAIN, """
             #define PB_LEVEL %s
-            #define PB_SAMPLE(uv) %s
             #include <profets_backpack:lantern_light.glsl>
-
-            """.formatted(p.level, p.sample) + MAIN).replace(p.lit, p.patched);
+            %s
+            """.formatted(p.level, p.extra) + MAIN).replace(p.lit, p.before + p.lit + p.after);
     }
 
     private static boolean once(String text, String anchor) {
@@ -110,6 +122,8 @@ public final class ShaderPatcher {
     static final class Patching implements ShaderSource {
         private final ShaderSource source;
         boolean missed;
+        /** Set by PipelineBuilderMixin: Iris wraps what a failed compile returns, so Pending.NULL never comes out. */
+        volatile boolean failed;
 
         Patching(ShaderSource source) {
             this.source = source;

@@ -130,6 +130,7 @@
     }
   },
   "addons": {
+    "decocraft": {"jars": ["dev/compat/{mc}-{loader}/*.jar"]},
     "jei": {
       "jars": [
         "dev/compat/{mc}-{loader}/jei-*.jar",
