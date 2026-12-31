@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.15.10
+For Minecraft 26.4.1, 1.21.1 and 1.20.1.
+- Fixed the game not starting with Decocraft, Sodium and Iris installed together with this mod.
+- If another mod clashes with the lantern light, the game now starts anyway and the lantern lights the way with light blocks. Before, that did not work with Iris installed.
+
+## 1.15.3.1
+For Minecraft 26.3: 1.15.3 with only the two fixes of 1.15.10.
+
+## 1.15.9
+For Minecraft 26.4.1, 1.21.1 and 1.20.1.
+- The lantern on your backpack swings like a real one. It hangs from the bag as you see it, falls behind when you set off, runs on when you stop, flies out when you whip round, twists on its chain, bumps off the bag, jolts when you land, and settles by itself.
+- It follows mods that animate your body, such as Punchy Moves, and moves out of the way of your swinging arm.
+- It streams behind you while you swim, and hangs clear of the wings when you fly with an elytra.
+- The lantern settings in `config/profets_backpack.json` have new names: `lanternAmount`, `lanternSpeed` and `lanternSettle`. 1 is the normal feel.
+
 ## 1.15.7
 For Minecraft 26.4.1, 1.21.1 and 1.20.1.
 - On Fabric 1.21.1 and newer, update the game and the server together. With only one of them updated, a worn backpack does not show and cannot be opened.

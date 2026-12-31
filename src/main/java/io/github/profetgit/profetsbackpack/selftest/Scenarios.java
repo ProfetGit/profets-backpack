@@ -67,6 +67,10 @@ final class Scenarios {
         if (only.contains("lantern")) lantern(s);
 //? if >=26.1 {
         if (only.contains("swing")) LanternScenes.swing(s);
+        if (only.contains("sway")) {
+            LanternScenes.wear(s, "noon");
+            SwayScene.sway(s, () -> ground, Scenarios::command);
+        }
         if (only.contains("glow")) LanternScenes.glow(s);
         if (only.contains("lamps")) LanternScenes.lamps(s);
         if (only.contains("mine")) LanternScenes.mine(s);

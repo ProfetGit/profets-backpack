@@ -31,13 +31,16 @@ final class BagMotion {
     }
 
     /** A carried bag was just put here: it lands now, with its lantern as it arrived. */
-    void land(float a1, float b1, float a2, float b2) {
+    void land(float[] lantern) {
         down = LAND - STEP;
-        this.a1 = a1;
-        this.b1 = b1;
-        this.a2 = a2;
-        this.b2 = b2;
-        va1 = vb1 = va2 = vb2 = 0;
+        a1 = lantern[0];
+        b1 = lantern[1];
+        a2 = lantern[2];
+        b2 = lantern[3];
+        va1 = lantern[4];
+        vb1 = lantern[5];
+        va2 = lantern[6];
+        vb2 = lantern[7];
         // put down by hand: straight into the ground, so it gives a little more
         thump = 1.45F;
     }

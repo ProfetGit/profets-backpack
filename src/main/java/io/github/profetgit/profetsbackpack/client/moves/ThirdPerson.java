@@ -189,8 +189,7 @@ float off = q.transform(new Vector3f(hand)).add(pivot).distance(grip);
         }
         move.drawn = Moves.frameNumber();
         Matrix4f whole = new Matrix4f(shown.model).mul(shown.bag);
-        Vector3f hook = whole.transformPosition(CarriedDraw.hook(move.tier));
-        move.hang.update(shown.feet.add(hook.x, hook.y, hook.z), whole.transformDirection(new Vector3f(1, 0, 0)), Moves.now());
+        move.hang.update(move.tier, whole, shown.feet, Moves.now());
         whole.transformPosition(CarriedDraw.middle(move.tier), Shown.lastCarried);
         pose.pushPose();
         pose.mulPose(shown.bag);

@@ -47,7 +47,8 @@ public final class BagLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
         getParentModel().root().translateAndRotate(pose);
         getParentModel().body.translateAndRotate(pose);
         if (carried) CarriedDraw.seat(pose, state.chestEquipment);
-        else WornDraw.player(out, pose, player, worn, tier, state.chestEquipment, state.walkAnimationSpeed, state.walkAnimationPos, light, state.outlineColor);
+        else WornDraw.player(out, pose, player, worn, tier, state.chestEquipment, state.walkAnimationSpeed, state.walkAnimationPos,
+            Stance.base(state), Stance.arm(getParentModel().body, getParentModel().leftArm), light, state.outlineColor);
         DrawGuard.draw(pose, "the parrots on the bag", () -> {
             perch(out, pose, tier, state, state.parrotOnLeftShoulder, true, light, yRot, xRot);
             perch(out, pose, tier, state, state.parrotOnRightShoulder, false, light, yRot, xRot);

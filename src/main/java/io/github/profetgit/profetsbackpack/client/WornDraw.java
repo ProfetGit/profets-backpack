@@ -14,6 +14,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /** A bag on somebody's back, the same on every version: the layers that hang it on players and armour stands call this. */
 public final class WornDraw {
@@ -23,14 +25,14 @@ public final class WornDraw {
     private static final float SIDE_JACKET = 4.3F, SIDE_ARMOUR = 4.9F;
     /** The models are drawn for a shoulder 23 units above the ground: with this anchor it is the wearer's shoulder. */
     private static final float ANCHOR = 11.25F;
+    /** Folded wings reach past the bag: the lantern leans out this far to hang clear of them. */
+    private static final double WING = 0.14;
     /** The shoulder above the anchor, in model units. */
     private static final float SHOULDER = 23;
     /** Pixels the bag sits above hanging from the shoulders, so a running leg passes under it. */
     private static final float RAISE = 2;
     /** How far from the middle of the roll a parrot stands, in model units. */
     private static final float PERCH = 4;
-    /** Blocks the lantern may swing ahead of its hook before it meets the back of the arm. */
-    private static final double ARM_GAP = 0.09;
 
     /** The shoulder bar is thinner than a torso: pixels to its back and front. */
     private static final float BACK_WOOD = 1.6F, FRONT_WOOD = 1.8F;
@@ -47,52 +49,57 @@ public final class WornDraw {
         if (!lantern.isEmpty()) {
             pose.pushPose();
             pose.translate(-model.lanternX() / 16.0F, -model.lanternY() / 16.0F, model.lanternZ() / 16.0F);
-            LanternDraw.draw(out, pose, lantern, 0.0F, 0.0F, 0.0F, 0.0F, light, outline);
+            LanternDraw.draw(out, pose, lantern, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, light, outline);
             pose.popPose();
         }
         ToolDraw.draw(out, pose, tier, type, Bags.tool(worn), light, outline);
         BagDraw.body(out, pose, tier, type, !lantern.isEmpty(), false, true, 0.0F, 0.0F, light, outline);
     }
 
-    /** The bag with straps, lantern and tool, for a pose that stands at the torso. Leaves the pose where the bag is drawn. */
+    /**
+     * The bag with straps, lantern and tool, for a pose that stands at the torso. Leaves the pose where the bag is drawn.
+     * {@code base}: where the drawing of the player began, or null; {@code arm}: the left arm's line, both {@link Stance}.
+     */
     public static void player(SubmitNodeCollector out, PoseStack pose, Player player, ItemStack worn, Tier tier, ItemStack chest,
-                              float walkSpeed, float walkPos, int light, int outline) {
+                              float walkSpeed, float walkPos, Matrix4f base, Vector3f[] arm, int light, int outline) {
         RenderType type = BagDraw.type(tier, Bags.color(worn));
         ItemStack lantern = Bags.lantern(worn);
         BagModel model = BagDraw.model(tier);
         Fit fit = fit(chest, BACK_JACKET, FRONT_JACKET);
-        float back = fit.back, anchorY = fit.anchorY, size = Tier.SIZE;
-
+        Matrix4f torso = new Matrix4f(pose.last().pose());
         seat(out, pose, model, type, fit, light, outline);
 //? if >=26.1 {
         CarriedDraw.wornDrawn(pose);
 //?}
 
         if (!lantern.isEmpty()) {
-            // the hook tip in the world: left of the body, behind it, at the bag's height; asked of the player, not of the
-            // state, which the inventory's portrait turns its own way
-            float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
-            float turn = Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot);
-            double yaw = Math.toRadians(turn);
-            double unit = 0.5 * size / 16;
-            double left = -model.lanternX() * unit, behind = back / 16 + (model.lanternZ() + 4) * unit;
-            double down = (anchorY - RAISE - SHOULDER * 0.5) / 16 + (SHOULDER - model.lanternY()) * unit;
-            Vec3 feet = player.getPosition(partial);
-            Vec3 anchor = new Vec3(feet.x + Math.cos(yaw) * left + Math.sin(yaw) * behind,
-                feet.y + player.getBbHeight() - 0.3 - down, feet.z + Math.sin(yaw) * left - Math.cos(yaw) * behind);
-            double edge = (tier.dims.x1 + 3) * unit + 0.01;
-            LanternSwing hang = LanternSwing.of(player);
-            hang.update(anchor, turn, player.tickCount + partial, Math.min(1.0F, walkSpeed), walkPos * 0.6662F,
-                left - edge, ARM_GAP * size);
             pose.pushPose();
             pose.translate(-model.lanternX() / 16.0F, -model.lanternY() / 16.0F, model.lanternZ() / 16.0F);
-            LanternDraw.draw(out, pose, lantern, hang.a1, hang.b1, hang.a2, hang.b2, light, outline);
+            LanternSwing hang = LanternSwing.of(player);
+            float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+            double ticks = player.tickCount + partial;
+            // drawn a second time for the inventory: as it hangs in the world
+            if (base == null || !Stance.portrait(base) || Math.abs(ticks - hang.seen) > 4) {
+                if (base == null) base = upright(torso, Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot));
+                else if (!Stance.portrait(base)) hang.seen = ticks;
+                Matrix4f there = new Matrix4f(pose.last().pose()).invertAffine().mul(torso);
+                double unit = 0.5 * Tier.SIZE / 16, edge = (tier.dims.x1 + 3) * unit + 0.01;
+                hang.in(player.isInWater()).worn(LanternSwing.around(base, pose), player.getPosition(partial), ticks, Math.min(1.0F, walkSpeed), walkPos * 0.6662F,
+                    there.transformPosition(new Vector3f(arm[0])), there.transformPosition(new Vector3f(arm[1])),
+                    -model.lanternX() * unit - edge, fit.anchorY > ANCHOR ? WING : 0, Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot));
+            }
+            LanternDraw.draw(out, pose, lantern, hang.a1, hang.b1, hang.a2, hang.b2, hang.twist, light, outline);
             pose.popPose();
         }
 
         ToolDraw.draw(out, pose, tier, type, Bags.tool(worn), light, outline);
         // the bag sits still on the back; only the lantern moves
         BagDraw.body(out, pose, tier, type, !lantern.isEmpty(), false, true, 0.0F, 0.0F, light, outline);
+    }
+
+    /** Where the drawing would have begun for a body that stands straight. */
+    private static Matrix4f upright(Matrix4f torso, float yaw) {
+        return new Matrix4f(torso).mul(new Matrix4f().rotateY((float) Math.toRadians(180 - yaw)).scale(-0.9375F, -0.9375F, 0.9375F).translate(0, -1.501F, 0).invertAffine());
     }
 
     /** Moves from the bag to where a parrot stands on its roll, upright also when the wearer leans by {@code lean}. */

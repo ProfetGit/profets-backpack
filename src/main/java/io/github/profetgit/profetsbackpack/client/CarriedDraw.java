@@ -86,7 +86,7 @@ public final class CarriedDraw {
             Vector3f at = hook(tier);
             pose.translate(at.x, at.y, at.z);
             float[] a = hang.angles();
-            LanternDraw.draw(out, pose, lantern, a[0], a[1], a[2], a[3], light, outline);
+            LanternDraw.draw(out, pose, lantern, a[0], a[1], a[2], a[3], a[8], light, outline);
         }
         pose.popPose();
     }
@@ -95,14 +95,15 @@ public final class CarriedDraw {
     public static final class Hang {
         private final LanternSwing swing = new LanternSwing();
 
-        /** {@code side}: which way the bag's own x points in the world. */
-        public void update(Vec3 hook, Vector3f side, double ticks) {
-            Tune.reload();
-            swing.update(hook, (float) Math.toDegrees(Math.atan2(side.z, side.x)), ticks, 0, 0, 0.25, 0.25);
+        /** {@code bag}: the bag's frame around the spot {@code around}, in the world's directions. */
+        public void update(Tier tier, Matrix4f bag, Vec3 around, double ticks) {
+            swing.carried(new Matrix4f(bag).translate(hook(tier)), around, ticks);
         }
 
+        /** Chain a, b, lamp a, b, how fast each changes, and the lamp's twist. */
         public float[] angles() {
-            return new float[] {swing.a1, swing.b1, swing.a2, swing.b2};
+            double[] v = swing.hang.speed;
+            return new float[] {swing.a1, swing.b1, swing.a2, swing.b2, (float) v[0], (float) v[1], (float) v[2], (float) v[3], swing.twist};
         }
 
         public void from(LivingEntity wearer) {

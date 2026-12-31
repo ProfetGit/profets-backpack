@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.profetgit.profetsbackpack.bag.BagItem;
 import io.github.profetgit.profetsbackpack.bag.Bags;
 import io.github.profetgit.profetsbackpack.client.DrawGuard;
+import io.github.profetgit.profetsbackpack.client.Stance;
 import io.github.profetgit.profetsbackpack.client.WornDraw;
 import net.minecraft.client.model.ParrotModel;
 import net.minecraft.client.model.PlayerModel;
@@ -42,7 +43,8 @@ public final class OldBagLayer extends RenderLayer<AbstractClientPlayer, PlayerM
         if (player.isInvisible() || !(worn.getItem() instanceof BagItem item)) return;
         pose.pushPose();
         getParentModel().body.translateAndRotate(pose);
-        WornDraw.player(new SubmitNodeCollector(buffers), pose, player, worn, item.tier(), player.getItemBySlot(EquipmentSlot.CHEST), walkSpeed, walkPos, light, 0);
+        WornDraw.player(new SubmitNodeCollector(buffers), pose, player, worn, item.tier(), player.getItemBySlot(EquipmentSlot.CHEST), walkSpeed, walkPos,
+            Stance.base(player), Stance.arm(getParentModel().body, getParentModel().leftArm), light, 0);
         DrawGuard.draw(pose, "the parrots on the bag", () -> {
             for (boolean left : new boolean[] {true, false}) {
                 CompoundTag bird = left ? player.getShoulderEntityLeft() : player.getShoulderEntityRight();

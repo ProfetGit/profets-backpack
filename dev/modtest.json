@@ -36,6 +36,14 @@
     "volume": 0.0,
     "render_distance": 6
   },
+  "select": {
+    "scenes": {
+      "src/main/resources/assets/profets_backpack/textures/item/*": ["wear", "place", "ui"],
+      "src/main/resources/assets/profets_backpack/textures/entity/*": ["wear", "place", "ui"],
+      "src/main/resources/assets/profets_backpack/textures/palettes/*": ["wear", "place", "ui"],
+      "src/main/resources/assets/profets_backpack/textures/gui/*": ["ui", "button", "pack"]
+    }
+  },
   "tiers": {
     "quick": {
       "unit": [],
@@ -61,7 +69,6 @@
             "death",
             "tiers",
             "lantern",
-            "swing",
             "glow",
             "inhand",
             "hopper",
@@ -80,10 +87,11 @@
             "ui"
           ]
         },
+        {"mc": "26.4", "loader": "fabric", "scenes": ["sway"]},
         {"mc": "26.4", "loader": ["neoforge", "forge"], "scenes": ["smoke", "wear", "place", "death", "tiers", "lantern", "glow", "hopper", "armour", "magnet", "refill", "pack", "button", "bedroll", "moves", "ui"]},
         {"mc": "26.3", "loader": ["fabric", "neoforge", "forge"], "scenes": ["smoke", "wear", "place", "death", "tiers", "lantern", "glow", "hopper", "armour", "magnet", "refill", "pack", "button", "bedroll", "moves", "ui"]},
-        {"mc": "1.21.1", "loader": ["fabric", "neoforge", "forge"], "scenes": ["all"]},
-        {"mc": "1.20.1", "loader": ["fabric", "forge", "neoforge"], "scenes": ["all"]}
+        {"mc": "1.21.1", "loader": ["fabric", "neoforge", "forge"], "scenes": ["smoke", "tiers", "wear", "place", "lantern", "hopper", "magnet", "pack", "craft", "stand", "bedroll", "drawfail", "ui", "death", "rejoin", "glow", "mine"]},
+        {"mc": "1.20.1", "loader": ["fabric", "forge", "neoforge"], "scenes": ["smoke", "tiers", "wear", "place", "lantern", "hopper", "magnet", "pack", "craft", "stand", "bedroll", "drawfail", "ui", "death", "rejoin", "glow", "mine"]}
       ],
       "mp": []
     },
@@ -102,7 +110,6 @@
             "death",
             "tiers",
             "lantern",
-            "swing",
             "glow",
             "inhand",
             "hopper",
@@ -121,10 +128,11 @@
             "ui"
           ]
         },
+        {"mc": "26.4", "loader": "fabric", "scenes": ["sway"]},
         {"mc": "26.4", "loader": ["neoforge", "forge"], "scenes": ["smoke", "wear", "place", "death", "tiers", "lantern", "glow", "hopper", "armour", "magnet", "refill", "pack", "button", "bedroll", "moves", "ui"]},
         {"mc": "26.3", "loader": ["fabric", "neoforge", "forge"], "scenes": ["smoke", "wear", "place", "death", "tiers", "lantern", "glow", "hopper", "armour", "magnet", "refill", "pack", "button", "bedroll", "moves", "ui"]},
-        {"mc": "1.21.1", "loader": ["fabric", "neoforge", "forge"], "scenes": ["all"]},
-        {"mc": "1.20.1", "loader": ["fabric", "forge", "neoforge"], "scenes": ["all"]}
+        {"mc": "1.21.1", "loader": ["fabric", "neoforge", "forge"], "scenes": ["smoke", "tiers", "wear", "place", "lantern", "hopper", "magnet", "pack", "craft", "stand", "bedroll", "drawfail", "ui", "death", "rejoin", "glow", "mine"]},
+        {"mc": "1.20.1", "loader": ["fabric", "forge", "neoforge"], "scenes": ["smoke", "tiers", "wear", "place", "lantern", "hopper", "magnet", "pack", "craft", "stand", "bedroll", "drawfail", "ui", "death", "rejoin", "glow", "mine"]}
       ],
       "mp": []
     }
@@ -139,6 +147,11 @@
     "ldl": {
       "jars": [
         "dev/compat/{mc}-{loader}/lambdynamiclights-*.jar"
+      ]
+    },
+    "decocraft": {
+      "jars": [
+        "dev/compat/{mc}-{loader}/decocraft-*.jar"
       ]
     },
     "polymer": {
@@ -261,7 +274,8 @@
       "jars": [
         "../BeltLantern/dev/demo/.work/create/create-{mc}-*.jar"
       ]
-    }
+    },
+    "pmoves": {"profile": "/home/emppu/Projects/Minecraft Datapacks/mods/ProfetsBackpack/dev/page/look", "mods": ["punchy-moves-*.jar"], "packs": ["profet-skin.zip", "fluid-foolish.zip"]}
   },
   "mp": {
     "cases": {

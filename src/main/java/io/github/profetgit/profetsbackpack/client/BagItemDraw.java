@@ -47,8 +47,8 @@ public final class BagItemDraw {
         if (!lantern.isEmpty()) {
             BagModel model = BagDraw.model(tier);
             pose.translate(-model.lanternX() / 16.0F, -model.lanternY() / 16.0F, model.lanternZ() / 16.0F);
-            float[] a = holder == null ? new float[4] : HeldSwing.angles(holder, pose, tier, model);
-            LanternDraw.draw(out, pose, lantern, a[0], a[1], a[2], a[3], light, outline);
+            float[] a = holder == null ? new float[5] : HeldSwing.angles(holder, pose, tier, model);
+            LanternDraw.draw(out, pose, lantern, a[0], a[1], a[2], a[3], a[4], light, outline);
         }
         pose.popPose();
     }

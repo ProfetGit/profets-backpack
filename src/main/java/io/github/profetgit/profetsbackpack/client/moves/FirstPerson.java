@@ -114,10 +114,7 @@ public final class FirstPerson {
         boolean carrying = t < end && (move.rushed < 0 || t < move.rushed + Clips.RUSH);
         if (carrying) {
             move.drawn = Moves.frameNumber();
-            Vector3f hook = bag.transformPosition(CarriedDraw.hook(move.tier));
-            Matrix4f back = new Matrix4f(view).invert();
-            back.transformPosition(hook);
-            move.hang.update(eye.add(hook.x, hook.y, hook.z), back.transformDirection(bag.transformDirection(new Vector3f(1, 0, 0))), Moves.now());
+            move.hang.update(move.tier, new Matrix4f(view).invert().mul(bag), eye, Moves.now());
             bag.transformPosition(CarriedDraw.middle(move.tier), lastCarried);
             pose.pushPose();
             pose.mulPose(bag);

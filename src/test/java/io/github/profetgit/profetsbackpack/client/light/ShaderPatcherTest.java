@@ -33,7 +33,9 @@ class ShaderPatcherTest {
     @Test
     void patchesVanillaTerrain() throws IOException {
         var vertex = patching(vanilla("terrain.vsh"));
-        assertTrue(vertex.getShader(TERRAIN, ShaderType.VERTEX).contains("vertexData.color * pb_lightmap(pos, vertexData.UV2);"));
+        String lit = "vertexColor = vertexData.color * sample_lightmap(Sampler2, vertexData.UV2);";
+        // the game's own line stays, right after ours: Decocraft looks for it
+        assertTrue(vertex.getShader(TERRAIN, ShaderType.VERTEX).contains("vertexData.UV2 = pb_raise(pos, vertexData.UV2);\n" + lit));
         assertFalse(vertex.missed);
         String untouched = vanilla("terrain.fsh");
         assertEquals(untouched, patching(untouched).getShader(TERRAIN, ShaderType.FRAGMENT));

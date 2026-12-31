@@ -32,7 +32,7 @@ final class LanternScenes {
         if (a != null) SAMPLES.add(new Sample(System.nanoTime() / 1.0e9, a, part));
     }
 
-    private static void wear(Script s, String time) {
+    static void wear(Script s, String time) {
         s.server(server -> {
             ServerPlayer p = server.getPlayerList().getPlayers().getFirst();
             p.closeContainer();
@@ -198,6 +198,8 @@ final class LanternScenes {
             int g = Scenarios.ground;
             Scenarios.command(server, "fill 4 " + g + " 8 4 " + (g + 3) + " 14 minecraft:stone");
         }).run(mc -> {
+            // an animation mod's welcome screen
+            mc.gui.setScreen(null);
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             if (mc.gui.hud.isHidden()) mc.gui.hud.toggle();
         }).waitTicks(40)

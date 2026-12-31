@@ -90,3 +90,7 @@ extra["mcVersion"] = mc
 extra["loader"] = "neoforge"
 apply(from = rootProject.file("../../tools/Backport/renames.gradle.kts"))
 apply(from = rootProject.file("dev/port.gradle.kts"))
+
+// moddev keeps Minecraft off the test classpath: the unit tests run on the Fabric target of the same sources
+tasks.named("compileTestJava") { enabled = false }
+tasks.test { enabled = false }

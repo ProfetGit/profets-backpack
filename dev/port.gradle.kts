@@ -31,7 +31,7 @@ if (!jei) left += listOf("**/platform/compat/JeiCompat.java", "**/selftest/JeiSc
 // before 26: drawing and sleeping work differently, those files live in old/; no abandoned camps, no lost bags
 val old = !atLeast(26, 1)
 val modernMixins = listOf("ArmorStandRendererLayerMixin", "ArmorStandRendererMixin", "AvatarRendererLayerMixin", "AvatarRendererMixin", "CatRendererMixin",
-    "DispatcherInvoker", "EntityRenderStateMixin", "LivingEntityMixin", "MoveArmorPoseMixin", "MoveHandsMixin", "MovePoseMixin", "ParrotOnShoulderLayerMixin", "PlayerModelMixin", "RecipeMapMixin", "StructureStartMixin", "TransmuteRecipeMixin")
+    "DispatcherInvoker", "EntityRenderStateMixin", "LivingEntityMixin", "MoveArmorPoseMixin", "MoveHandsMixin", "MovePoseMixin", "ParrotOnShoulderLayerMixin", "PlayerModelMixin", "RecipeMapMixin", "StructureStartMixin", "TestCameraMixin", "TransmuteRecipeMixin")
 val oldMixins = mapOf("mixins" to listOf("BedBlockMixin", "LivingEntitySleepMixin", "PlayerMixin", "RecipeManagerMixin", "ServerPlayerSleepMixin"),
     "client" to listOf("ArmorStandRendererMixin", "BlockEntityWithoutLevelRendererMixin", "CatRendererMixin", "ItemRendererMixin", "ParrotOnShoulderLayerMixin",
         "PlayerModelMixin", "PlayerRendererMixin"))

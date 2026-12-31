@@ -50,7 +50,7 @@ public final class BagBlockDraw {
         BagMotion motion = (BagMotion) bag.motion;
 //? if >=26.1 {
         float[] landing = io.github.profetgit.profetsbackpack.client.moves.Moves.landing(bag.getBlockPos());
-        if (landing != null) motion.land(landing[0], landing[1], landing[2], landing[3]);
+        if (landing != null) motion.land(landing);
 //?}
         motion.update(bag.getBlockState().getValue(BagBlock.OPEN), bag.getLevel().getGameTime() - bag.placedAt() + partial);
         state.flap = motion.flap;
@@ -93,7 +93,7 @@ public final class BagBlockDraw {
             BagModel model = BagDraw.model(state.tier);
             pose.pushPose();
             pose.translate(-model.lanternX() / 16.0F, -model.lanternY() / 16.0F, model.lanternZ() / 16.0F);
-            LanternDraw.draw(out, pose, state.lantern, state.a1, state.b1, state.a2, state.b2, state.light, 0);
+            LanternDraw.draw(out, pose, state.lantern, state.a1, state.b1, state.a2, state.b2, 0.0F, state.light, 0);
             pose.popPose();
         }
         pose.popPose();

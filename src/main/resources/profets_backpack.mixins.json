@@ -36,6 +36,8 @@
     "MultiPlayerGameModeMixin",
     "ParrotOnShoulderLayerMixin",
     "PlayerModelMixin",
+    "StanceMixin",
+    "TestCameraMixin",
     "light.ClientLevelMixin",
     "light.EntityRendererMixin",
     "light.LevelExtractorMixin",

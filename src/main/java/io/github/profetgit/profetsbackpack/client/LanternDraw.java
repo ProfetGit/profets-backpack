@@ -30,6 +30,7 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Vector3f;
 
 /**
  * The hung lantern: a chain of three solid iron links, and the game's own lantern model, both at
@@ -71,31 +72,36 @@ final class LanternDraw {
     }
 
     /**
-     * Draws chain and lamp. Angles: (a, b) = turn about x then z, as the swing computes them; the lamp's are absolute
-     * (not relative to the chain).
+     * Draws chain and lamp. Angles: one turn from hanging straight down, a about x and b about z at once ({@link Pendulum});
+     * the lamp's are absolute (not relative to the chain). {@code twist}: how far the lamp is turned on its chain.
      */
-    static void draw(SubmitNodeCollector out, PoseStack pose, ItemStack lantern, float a1, float b1, float a2, float b2,
+    static void draw(SubmitNodeCollector out, PoseStack pose, ItemStack lantern, float a1, float b1, float a2, float b2, float twist,
                      int light, int outline) {
-        DrawGuard.draw(pose, "the hung lantern", () -> hang(out, pose, lantern, a1, b1, a2, b2, light, outline));
+        DrawGuard.draw(pose, "the hung lantern", () -> hang(out, pose, lantern, a1, b1, a2, b2, twist, light, outline));
     }
 
-    private static void hang(SubmitNodeCollector out, PoseStack pose, ItemStack lantern, float a1, float b1, float a2, float b2,
+    private static void hang(SubmitNodeCollector out, PoseStack pose, ItemStack lantern, float a1, float b1, float a2, float b2, float twist,
                      int light, int outline) {
         pose.pushPose();
-        pose.rotate(Axis.ZP, b1);
-        pose.rotate(Axis.XP, a1);
+        turn(pose, a1, b1);
+        pose.rotate(Axis.YP, twist / 2);
         out.submitModelPart(CHAIN_PART, pose, CHAIN_TYPE, light, OverlayTexture.NO_OVERLAY, null, -1, outline);
         pose.popPose();
 
-        float ex = -(float) (Math.sin(b1) * Math.cos(a1)) * CHAIN / 16.0F;
-        float ey = (float) (Math.cos(b1) * Math.cos(a1)) * CHAIN / 16.0F;
-        float ez = (float) Math.sin(a1) * CHAIN / 16.0F;
+        Vector3f end = Pendulum.way(a1, b1).mul(CHAIN / 16.0F);
         pose.pushPose();
-        pose.translate(ex, ey, ez);
-        pose.rotate(Axis.ZP, b2);
-        pose.rotate(Axis.XP, a2);
+        pose.translate(end.x, end.y, end.z);
+        turn(pose, a2, b2);
+        pose.rotate(Axis.YP, twist);
         lamp(out, pose, lantern, light, outline);
         pose.popPose();
+    }
+
+    private static void turn(PoseStack pose, float a, float b) {
+        float side = (float) Math.atan2(-b, a);
+        pose.rotate(Axis.YP, side);
+        pose.rotate(Axis.XP, (float) Math.hypot(a, b));
+        pose.rotate(Axis.YP, -side);
     }
 
     /** The vanilla standing lantern, hanging from the origin by its cap. */

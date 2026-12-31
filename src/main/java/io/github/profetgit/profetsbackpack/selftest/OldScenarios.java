@@ -55,6 +55,18 @@ final class OldScenarios {
         if (all || only.contains("wear")) wear(s);
         if (all || only.contains("place")) place(s);
         if (all || only.contains("lantern")) lantern(s);
+        if (only.contains("sway")) {
+            s.server(server -> {
+                clean(server);
+                command(server, "time set noon");
+                command(server, "tp @p 0.5 " + ground + " 0.5 0 12");
+            }).run(mc -> {
+                mc.options.bobView().set(false);
+                mc.options.hideGui = true;
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            }).waitTicks(20);
+            SwayScene.sway(s, () -> ground, OldScenarios::command);
+        }
         if (all || only.contains("hopper")) hopper(s);
         if (all || only.contains("magnet")) gadgets(s);
         if (all || only.contains("pack")) pack(s);

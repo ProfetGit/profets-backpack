@@ -38,6 +38,9 @@ public final class SelfTest {
 
     private SelfTest() {}
 
+    /** Yaw, pitch, distance and height above the feet of a camera that follows the player without turning, or null. */
+    public static float[] film;
+
     public static boolean active() {
         return out != null || WARM;
     }
@@ -82,6 +85,7 @@ public final class SelfTest {
     }
 
     public static void onFrame(Minecraft mc) {
+        SwayScene.onFrame(mc);
 //? if >=26.1 {
         LanternScenes.onFrame(mc);
         MoveScenes.onFrame();
